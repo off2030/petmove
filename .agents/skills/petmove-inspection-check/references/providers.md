@@ -25,6 +25,10 @@ Open eminwon in the user's Chrome and enter through the **광견병 항체검사
 
 ## KSVDL / KSVDL-R
 
-Use only the KSVDL or KSVDL-R application PDF supplied by the user for the current check. Compare that PDF's application fields with PETMOVE Work without editing or submitting it. Do not generate, download, or search for a replacement application through PETMOVE Work or another service. If the user has not supplied the relevant PDF, report that the provider was identified and ask the user to attach the application; do not search Gmail or Notion for it.
+현재 Work의 보호자·동물·칩·검사 회차를 기준으로 **네이버메일의 기존 KSVDL 신청 메일과 결제 후 발급 메일**을 확인한다. 발급 메일에 첨부된 FAVN Submission PDF 원본을 내려받아 전체 페이지의 보호자·동물·칩·채혈일·종/품종·성별·나이·접종 이력·목적지·병원 정보를 대조한다. 사용자가 해당 원본을 이미 제공했다면 그 파일을 사용할 수 있으며, 네이버메일에서 확보할 수 있는 원본을 다시 첨부해 달라고 요구하지 않는다.
 
-This PDF-only procedure covers application verification. For an explicitly requested laboratory-fee payment, follow the separate [KSVDL payment skill](../../petmove-ksvdl-payment/SKILL.md) using the current billing evidence and authorized payment scope.
+신청 시작 알림, 신청 저장 메일, 결제 확인, 발급 PDF는 구분한다. 메일의 수정·결제 상태 링크는 기존 신청 확인에 사용할 수 있으나 **수정 화면의 빈 표시만으로 발급 PDF의 누락을 단정하지 않는다.** 확인 요청에는 원본 수정·재제출·추가 결제를 하지 않는다. 기존 신청의 발급 원본을 끝내 확보하지 못했을 때만 확인 제한과 필요한 자료를 보고한다. Work에서 대체 신청서를 새로 생성하거나 무관한 Gmail/Notion을 탐색하지 않는다.
+
+메일은 대상 소유주·신청번호로 찾고, 첨부 PDF의 동물·칩·채혈일로 현재 회차를 확정한다. 병원 고객번호, 신청 메일 번호, PDF의 RequestNo는 서로 다른 번호일 수 있으므로 같은 값이라고 가정하지 않는다. 양식에 없는 공동보호자·생년월일·제품/로트 칸을 누락으로 판정하거나 원본에 임의 추가하지 않는다. 실제 항목의 일치·차이와 확인하지 못한 범위를 구분해 보고한다.
+
+검사비 결제 요청에는 현재 청구 근거와 승인 범위로 별도 [KSVDL 결제 스킬](../../petmove-ksvdl-payment/SKILL.md)을 적용한다.

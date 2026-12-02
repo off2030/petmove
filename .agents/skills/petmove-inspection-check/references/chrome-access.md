@@ -32,6 +32,14 @@ When browser access does not expose Chrome:
 
 This route was verified on 2026-10-02: `@oai/sky` imported successfully and `sky.list_apps()` returned a running Google Chrome window titled `펫무브워크 - Chrome`, despite Chrome being unavailable through `cua_repl` browser access. This verifies window discovery; provider login and application checks still require reading their pages.
 
+## 입력·첨부·다운로드 확인
+
+FedEx에서 DOM 입력값만 바뀌고 저장 후 이전 값으로 돌아오면 같은 채우기를 반복하지 않는다. 현재 화면을 읽고 지원되는 실제 키 입력·붙여넣기로 입력한 뒤 화면의 추가/업데이트 버튼을 누른다. 저장 화면을 다시 열어 품목 설명·선택값이 유지되는지 확인하며 공용 템플릿 업데이트 선택은 별도 지시가 없으면 해제한다.
+
+파일 업로드는 문서화된 file chooser를 먼저 사용한다. 보이는 업로드 버튼의 DOM 클릭이 선택창을 열지 않으면 새 화면을 확인하고 같은 버튼의 접근성 요소 또는 현재 스크린샷 좌표로 실제 클릭을 시도한다. 숨은 파일 입력을 강제로 보이게 하거나 페이지 스크립트로 파일을 주입하지 않는다. 실제 권한 오류가 있으면 도구 지침에 따라 해당 권한 문제만 안내하고, 첨부 후 파일명과 올바른 첨부 구역을 확인한다.
+
+다운로드 이벤트 대기 시간 초과만으로 파일 생성 실패를 단정하지 않는다. 현재 페이지와 실제 다운로드 폴더에서 방금 생성된 대상 파일을 확인한다. 이미 받은 파일이면 대상·생성 시각·내용을 대조해 사용하고 같은 생성·다운로드 동작을 반복하지 않는다. 기관·메일 링크는 실제 관찰한 주소를 사용하며 다른 호스트나 쿼리를 추측해 순회하지 않는다.
+
 ## 주소 검색 팝업 입력이 멈출 때
 
 KRSL의 `Kakao Postcode Service`와 APQA의 주소 검색 팝업에 적용한다. 사용자는 검사 신청 중 주소 검색 팝업을 **항상 일반 Chrome 창으로 옮겨 진행**하도록 상시 지시했다. 해당 주소 검색 탭의 일반 창 이동과 전면 전환은 별도 확인 없이 수행한다. 다른 탭의 이동·정리까지 허용한 지시로 확대하지 않는다.
