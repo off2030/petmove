@@ -1,4 +1,5 @@
 import type { CaseRow } from '../types'
+import type { VaccineLookups } from '../vaccine-lookup'
 
 export type CheckSeverity = 'blocker' | 'warning' | 'info'
 
@@ -46,6 +47,7 @@ export interface ProcedureCheck {
 }
 
 export interface CheckContext {
+  vaccineLookups?: VaccineLookups
   caseRow: CaseRow
   /**
    * 같은 조직(테넌트)의 다른 케이스 목록. 동일 보호자 다중 등록 검증(예: CN 1인 1마리)에 사용.

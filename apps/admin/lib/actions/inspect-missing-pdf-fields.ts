@@ -6,6 +6,7 @@ import { findDestinationToken, flattenCaseForDestination, getEffectiveVaccineEnt
 import mappingsRaw from '@/data/pdf-field-mappings.json'
 import { readSource } from '@/lib/pdf-fill'
 import { phForm1MissingLabels } from '@/lib/pdf-ph-form1'
+import { getOrgVaccineLookups } from '@/lib/vaccine-data'
 import {
   groupSourceKey,
   labelForSource,
@@ -300,6 +301,7 @@ export async function inspectMissingPdfFields(
     .filter((c): c is CaseRow => !!c)
 
   const result: CaseMissingFields[] = []
+  const phLookups = formKey === 'PH_Form1' ? await getOrgVaccineLookups() : undefined
   for (const raw of ordered) {
     // by_dest 평탄화 — generate-pdf.ts 와 동일
     const caseRow = flattenCaseForDestination(raw, destination)
@@ -317,7 +319,7 @@ export async function inspectMissingPdfFields(
     )
 
     const missingLabels = new Set<string>()
-    if (formKey === 'PH_Form1') for (const label of phForm1MissingLabels(caseRow)) missingLabels.add(label)
+    if (formKey === 'PH_Form1') for (const label of phForm1MissingLabels(caseRow, phLookups)) missingLabels.add(label)
 
     // 항체검사 기록은 배열 전체 유무가 아니라 폼이 출력하는 검사일·검사기관 칸 기준으로
     // 레코드별 누락까지 본다 (값만 입력하고 검사일·기관을 비운 레코드 포함).

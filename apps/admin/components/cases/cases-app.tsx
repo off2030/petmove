@@ -28,6 +28,7 @@ import { evaluateCase } from './verification-context'
 import { toastError } from '@/lib/toast-bus'
 import { listOrgDisabledChecks } from '@/lib/actions/org-disabled-checks'
 import { inspectMissingPdfFields } from '@/lib/actions/inspect-missing-pdf-fields'
+import { useVaccineLookups } from '@/components/providers/vaccine-data-provider'
 
 function downloadBase64Pdf(base64: string, filename: string) {
   const link = document.createElement('a')
@@ -119,6 +120,7 @@ function firstDestination(row: CaseRow): string | null {
 }
 
 function Inner({ moveTargetName = null }: { moveTargetName?: string | null }) {
+  const vaccineLookups = useVaccineLookups()
   const { cases, selectedId, selectCase, addLocalCase, removeLocalCase, updateLocalCaseField, activeDestination, certConfig, caseAssigneeEnabled, orgMembers, searchQuery, navCaseIds } = useCases()
   const confirm = useConfirm()
   const selectedCase = useMemo(
@@ -170,7 +172,7 @@ function Inner({ moveTargetName = null }: { moveTargetName?: string | null }) {
   const confirmIfFailing = useCallback(
     async (caseRow: CaseRow, destination: string | null, formKey?: string, titerIndices?: number[]): Promise<boolean> => {
       // 1) 절차 검증 — blocker/warning 만 노출 (info 는 안 묻고 통과)
-      const results = evaluateCase(caseRow, destination, disabledChecks)
+      const results = evaluateCase(caseRow, destination, disabledChecks, undefined, vaccineLookups)
       const failing = results.filter((r) => !r.result.ok && r.check.severity !== 'info')
 
       // 2) PDF 빈 필드 — formKey 있을 때만 검사
@@ -205,7 +207,7 @@ function Inner({ moveTargetName = null }: { moveTargetName?: string | null }) {
         variant: 'destructive',
       })
     },
-    [confirm, disabledChecks],
+    [confirm, disabledChecks, vaccineLookups],
   )
 
   /**
@@ -219,7 +221,7 @@ function Inner({ moveTargetName = null }: { moveTargetName?: string | null }) {
         .map((id) => cases.find((c) => c.id === id))
         .filter((c): c is CaseRow => !!c)
       const perCase = rows.map((row) => {
-        const results = evaluateCase(row, destination, disabledChecks)
+        const results = evaluateCase(row, destination, disabledChecks, undefined, vaccineLookups)
         const failing = results.filter((r) => !r.result.ok && r.check.severity !== 'info')
         return { row, failing: failing.map((f) => f.result.message) }
       })
@@ -262,7 +264,7 @@ function Inner({ moveTargetName = null }: { moveTargetName?: string | null }) {
         variant: 'destructive',
       })
     },
-    [cases, confirm, disabledChecks],
+    [cases, confirm, disabledChecks, vaccineLookups],
   )
 
   // Reset detail scroll to top when selected case changes

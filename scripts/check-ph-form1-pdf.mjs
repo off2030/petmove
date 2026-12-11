@@ -16,7 +16,7 @@ await build({
   plugins: [{ name: 'offline', setup(b) {
     b.onResolve({ filter: /^(@\/lib\/vaccine-data|server-only|@petmove\/auth\/server|@\/lib\/supabase\/active-org)$/ }, a => ({ path: a.path, namespace: 'offline' }))
     b.onLoad({ filter: /.*/, namespace: 'offline' }, a => ({ contents: a.path === '@/lib/vaccine-data'
-      ? `import {createVaccineLookups,emptyVaccineProductsData} from '@petmove/domain';export async function getOrgVaccineLookups(){return createVaccineLookups(emptyVaccineProductsData())}`
+      ? `import {createVaccineLookups,emptyVaccineProductsData} from '@petmove/domain';export async function getOrgVaccineLookups(){return createVaccineLookups(emptyVaccineProductsData(),{ph_validity_internal_panacur_cat:'14'})}`
       : a.path === 'server-only' ? '' : a.path === '@petmove/auth/server' ? `export function createClient(){throw Error('DB access forbidden in offline tests')}` : `export function getActiveOrgId(){throw Error('Org access forbidden in offline tests')}`, loader: 'ts', resolveDir: admin }))
   } }],
 })
@@ -48,6 +48,7 @@ await save('endorsed', { ...row, data: { ...row.data, ph_form1_endorsed_date: '2
 const overflow = { ...row, data: { ...row.data, general_vaccine_dates: Array.from({ length: 19 }, (_, i) => ({ date: '2026-10-01', product: `ExtraVaccine${i}`, manufacturer: 'Manufacturer', lot: `EXTRA-${i}` })) } }
 await save('overflow', overflow, {}, { pages: 3, contains: ['ExtraVaccine0', 'ExtraVaccine18', 'CONTINUATION SHEET', 'Official veterinarian endorsement'] })
 await save('long-address', { ...row, data: { ...row.data, address_overseas: 'Long importer address '.repeat(18) + 'IMPORTER-END', ph_government_office: 'Long government office address '.repeat(18) + 'OFFICE-END' } }, {}, { pages: 2, contains: ['See continuation', 'CONTINUATION OF DETAILS', 'IMPORTER-END', 'OFFICE-END'] })
+await save('calculated-parasites', { ...row, data: { ...row.data, internal_parasite_dates: [{ date: '2026-11-01', product_id: 'panacur_cat', product: 'Panacur' }], external_parasite_dates: [{ date: '2026-11-01', product_id: 'frontline_spray_cat', product: 'Frontline Spray' }] } }, {}, { pages: 1, contains: ['Panacur', 'Frontline Spray', '11/15/2026', '11/29/2026'] })
 assert.equal(JSON.stringify(row), before, 'Source records mutated')
 await writeFile(path.join(dir, 'specs.json'), JSON.stringify(specs))
 execFileSync('python', ['-c', String.raw`
@@ -65,6 +66,6 @@ for s in specs:
   assert d[0].search_for('Test Government Office')[0].y1 < 794,'Government office text overlaps the table border'
  if s['file'].endswith('cat.pdf'):
   d[0].get_pixmap(matrix=fitz.Matrix(1.5,1.5)).save(s['file']+'.png')
-print('PASS: 7 actual Form 1 PDFs; species, report selection, missing/low results, actual endorsement, all overflow records, complete long addresses, no mutation/widgets')
+print('PASS: 8 actual Form 1 PDFs; calculated treatment periods, species, report selection, endorsement, overflow records, long addresses, no mutation/widgets')
 `, path.join(dir, 'specs.json')], { stdio: 'inherit' })
 process.chdir(root)

@@ -1,5 +1,7 @@
 import type { CaseRow } from './types'
 import { destinationCountry, isRepeatDestination } from './destination-names'
+import { phParasiteValidUntil } from './parasite-validity'
+import type { VaccineLookups } from './vaccine-lookup'
 
 // BAI MC 60 (2026-10-26) / MC 61 (2026-11-04):
 // https://www.bai.gov.ph/Stakeholders/NewPetImport
@@ -128,8 +130,9 @@ export function validPhTiter(data: Record<string, unknown>, targetDate?: string)
 }
 
 /** Merge successive actual treatment protection intervals; batch expiry is never treatment validity. */
-export function hasPhParasiteCoverage(data: Record<string, unknown>, key: string, start: string, end: string): boolean {
-  const intervals = phRecords(data[key]).filter(r => phDate(r.date) <= phToday() && phDate(r.valid_until) >= phDate(r.date)).sort((a, b) => String(a.date).localeCompare(String(b.date)))
+export function hasPhParasiteCoverage(data: Record<string, unknown>, key: string, start: string, end: string, lookups?: VaccineLookups): boolean {
+  const kind = key === 'internal_parasite_dates' ? 'internal' : 'external'
+  const intervals = phRecords(data[key]).map(r => ({ date: phDate(r.date), valid_until: phParasiteValidUntil(data, kind, r, lookups) })).filter(r => r.date <= phToday() && phDate(r.valid_until) >= r.date).sort((a, b) => a.date.localeCompare(b.date))
   let covered = ''
   for (const record of intervals) {
     const from = phDate(record.date); const to = phDate(record.valid_until)

@@ -180,6 +180,29 @@ export function getParasiteFamily(id: string): ParasiteFamily | null {
   return PARASITE_FAMILIES.find(p => p.id === id) ?? null
 }
 
+export type ParasiteValidityKey = `ph_validity_${'internal' | 'external'}_${string}`
+/** PH document review periods, distinct from batch expiry and dosing instructions.
+ * External 28 days uses the conservative four-week tick window. Internal
+ * treatment periods must be set by the issuing clinic, not inferred from dosing frequency.
+ */
+export const PARASITE_VALIDITY_SLOTS = PARASITE_FAMILIES.flatMap(family =>
+  (family.kind === 'combo' ? ['internal', 'external'] as const : [family.kind]).map(kind => ({
+    key: `ph_validity_${kind}_${family.id}` as ParasiteValidityKey,
+    productId: family.id,
+    kind,
+    label: `${family.species === 'dog' ? '개' : '고양이'} · ${family.name} · ${kind === 'internal' ? '내부' : '외부'}`,
+    defaultDays: kind === 'external' ? 28 : null,
+  })),
+)
+export function parasiteValidityDays(defaults: VaccineDefaults, productId: string, kind: 'internal' | 'external'): number | null {
+  const slot = PARASITE_VALIDITY_SLOTS.find(s => s.productId === productId && s.kind === kind)
+  if (!slot) return null
+  const raw = defaults[slot.key]
+  if (raw == null || raw === '') return slot.defaultDays
+  const days = Number(raw)
+  return Number.isInteger(days) && days >= 1 && days <= 365 ? days : null
+}
+
 /**
  * Families applicable to a (species, kind) — defaults + combo (combo applies to both kinds).
  *
@@ -256,7 +279,7 @@ function isOtherVaccineCategory(category: string): boolean {
  * 값은 catalog row 의 product/vaccine 필드와 brand-normalized 매칭됨
  * (trailing `(...)` 성분 표기는 매칭 시 무시).
  */
-export interface VaccineDefaults {
+export type VaccineDefaults = Partial<Record<ParasiteValidityKey, string>> & {
   external_dog?: string
   external_cat?: string
   internal_dog?: string
@@ -272,6 +295,7 @@ function brandKey(name: string | undefined | null): string {
 }
 
 export interface VaccineLookups {
+  getParasiteValidityDays?: (productId: string, kind: 'internal' | 'external') => number | null
   lookupRabies: (vaccinationDate: string) => RabiesLookupResult | null
   lookupComprehensive: (species: 'dog' | 'cat', vaccinationDate: string) => VaccineProduct | null
   lookupCiv: (vaccinationDate: string) => VaccineProduct | null
@@ -598,6 +622,7 @@ export function createVaccineLookups(data: VaccineProductsData, defaults: Vaccin
   }
 
   return {
+    getParasiteValidityDays: (productId, kind) => parasiteValidityDays(defaults, productId, kind),
     lookupRabies,
     lookupComprehensive,
     lookupCiv,

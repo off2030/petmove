@@ -1,5 +1,5 @@
-import { phDate, phRecords, phToday, phVaccineUntil, validPhTiter, isPhForm1Endorsed, type VaccineProduct, type CaseRow } from '@petmove/domain'
-import { lookupRabies, lookupComprehensive, lookupCiv, lookupKennelCough, lookupExternalParasite, lookupInternalParasite, lookupParasiteById } from './vaccine-lookups-scoped'
+import { phDate, phRecords, phToday, phVaccineUntil, validPhTiter, isPhForm1Endorsed, phParasiteValidUntil, type VaccineProduct, type CaseRow } from '@petmove/domain'
+import { lookupRabies, lookupComprehensive, lookupCiv, lookupKennelCough, lookupExternalParasite, lookupInternalParasite, lookupParasiteById, getCurrentVaccineLookups } from './vaccine-lookups-scoped'
 import { VET_INFO } from './vet-info'
 import { PDFTextField, type PDFDocument, type PDFFont, type PDFForm } from 'pdf-lib'
 
@@ -30,7 +30,8 @@ export function phForm1Records(data: Record<string, unknown>): { vacc: PrintedRe
     for (const row of phRecords(data[key])) {
       const date = phDate(row.date)
       const product = row.product_id ? lookupParasiteById(String(row.product_id), { date, weightKg }) : !species ? null : kind === 'Internal' ? lookupInternalParasite(species, date, weightKg) : lookupExternalParasite(species, date, weightKg)
-      parasite.push(treatment(row, product, kind))
+      const valid_until = phParasiteValidUntil(data, kind === 'Internal' ? 'internal' : 'external', row, getCurrentVaccineLookups())
+      parasite.push(treatment({ ...row, valid_until }, product, kind))
     }
   }
   return { vacc, parasite }
@@ -66,7 +67,7 @@ export function resolvePhForm1(transform: string, data: Record<string, unknown>,
   }
   return ''
 }
-export function phForm1MissingLabels(row: CaseRow): string[] {
+export function phForm1MissingLabels(row: CaseRow, lookups = getCurrentVaccineLookups()): string[] {
   const data = row.data ?? {}
   const labels: string[] = []
   if (!resolvePhForm1('ph1:importer', data, row)) labels.push('Form 1 수입자 영문 이름')
@@ -78,7 +79,7 @@ export function phForm1MissingLabels(row: CaseRow): string[] {
   for (const [key, title] of [['internal_parasite_dates', '내부구충'], ['external_parasite_dates', '외부구충']] as const) {
     const records = phRecords(data[key])
     if (!records.length) labels.push(`${title} 처치 기록`)
-    else if (records.some(record => !phDate(record.valid_until))) labels.push(`${title} 효력 종료일`)
+    else if (records.some(record => !phParasiteValidUntil(data, key === 'internal_parasite_dates' ? 'internal' : 'external', record, lookups))) labels.push(`${title} 약품·서류 판정 기간 확인`)
   }
   if (!phDate(data.ph_form1_endorsed_date)) labels.push('Form 1 정부 확인일 (확인 전 출력본은 초안)')
   return labels

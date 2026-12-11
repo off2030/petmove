@@ -36,7 +36,7 @@ export const PH_2027_CHECKS: ProcedureCheck[] = [
     const { data, arrival, filed } = state(ctx)
     for (const [key, label] of [['internal_parasite_dates', '내부'], ['external_parasite_dates', '외부']] as const) {
       const end = arrival || filed || phToday()
-      if (!hasPhParasiteCoverage(data, key, filed || end, end)) return fail(`${label}구충 처치일과 효력 종료일을 입력하세요. SPSIC 신청 시 유효하고 필리핀 도착일까지 효력이 유지되어야 합니다.`, key)
+      if (!hasPhParasiteCoverage(data, key, filed || end, end, ctx.vaccineLookups)) return fail(`${label}구충의 약품별 유효기간과 처치 일정을 확인하세요. 신청일부터 도착일까지 여러 회차를 합쳐 확인하며, 미지정 약품은 설정에서 기간을 정해야 합니다.`, key)
     }
     return SKIP
   } }),

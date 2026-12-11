@@ -7,6 +7,8 @@ import { getChecksForCountry } from '@petmove/domain'
 import type { CheckResult, CheckSeverity, ProcedureCheck } from '@petmove/domain'
 import { listOrgDisabledChecks } from '@/lib/actions/org-disabled-checks'
 import { useCases } from './cases-context'
+import { useVaccineLookups } from '@/components/providers/vaccine-data-provider'
+import type { VaccineLookups } from '@petmove/domain'
 
 export interface CheckEntry {
   check: ProcedureCheck
@@ -61,9 +63,10 @@ export function VerificationProvider({
 
   // cross-case 검증(예: CN 1인 1마리)에 사용. 동일 조직의 모든 케이스 (자기 자신 포함, 룰 내부에서 제외).
   const { cases: relatedCases } = useCases()
+  const vaccineLookups = useVaccineLookups()
 
   const value = useMemo<VerificationValue>(() => {
-    const results = evaluateCase(caseRow, destination, disabledIds, relatedCases)
+    const results = evaluateCase(caseRow, destination, disabledIds, relatedCases, vaccineLookups)
     const pathMap = new Map<string, PathInfo>()
 
     for (const { check, result } of results) {
@@ -86,7 +89,7 @@ export function VerificationProvider({
       getForPath: (p) => pathMap.get(p) ?? null,
       results,
     }
-  }, [caseRow, destination, disabledIds, relatedCases])
+  }, [caseRow, destination, disabledIds, relatedCases, vaccineLookups])
 
   return <VerificationCtx.Provider value={value}>{children}</VerificationCtx.Provider>
 }
@@ -111,6 +114,7 @@ export function evaluateCase(
   destination: string | null | undefined,
   disabledIds: ReadonlySet<string>,
   relatedCases?: CaseRow[],
+  vaccineLookups?: VaccineLookups,
 ): CheckEntry[] {
   const country = detectCountryKey(destination ?? caseRow.destination)
   const checks = country ? getChecksForCountry(country) : getChecksForCountry('all')
@@ -123,7 +127,7 @@ export function evaluateCase(
     if (disabledIds.has(check.id)) continue
     let result: CheckResult
     try {
-      result = check.run({ caseRow, relatedCases, destination: ctxDestination })
+      result = check.run({ caseRow, relatedCases, destination: ctxDestination, vaccineLookups })
     } catch (e) {
       result = { ok: false, message: `검증 실행 오류: ${e instanceof Error ? e.message : String(e)}` }
     }

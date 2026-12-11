@@ -9,21 +9,15 @@
  * key naming: `<kind>_<species>` (kind ∈ external|internal|heartworm).
  */
 import 'server-only'
-
-export interface VaccineDefaults {
-  external_dog?: string
-  external_cat?: string
-  internal_dog?: string
-  internal_cat?: string
-  heartworm_dog?: string
-  heartworm_cat?: string
-}
+import { PARASITE_VALIDITY_SLOTS, type VaccineDefaults } from '@petmove/domain'
+export type { VaccineDefaults } from '@petmove/domain'
 
 const APP_SETTINGS_KEY = 'vaccine_defaults'
 const ALLOWED_KEYS: readonly (keyof VaccineDefaults)[] = [
   'external_dog', 'external_cat',
   'internal_dog', 'internal_cat',
   'heartworm_dog', 'heartworm_cat',
+  ...PARASITE_VALIDITY_SLOTS.map(slot => slot.key),
 ]
 
 function normalize(raw: unknown): VaccineDefaults {
@@ -33,6 +27,7 @@ function normalize(raw: unknown): VaccineDefaults {
   for (const k of ALLOWED_KEYS) {
     const v = src[k]
     if (typeof v === 'string' && v.trim()) {
+      if (k.startsWith('ph_validity_') && (!/^\d+$/.test(v.trim()) || Number(v) > 365)) continue
       out[k] = v.trim()
     }
   }
@@ -67,6 +62,7 @@ export async function saveVaccineDefaults(patch: Partial<VaccineDefaults>): Prom
   for (const k of ALLOWED_KEYS) {
     if (k in patch) {
       const v = patch[k]
+      if (k.startsWith('ph_validity_') && v && (!/^\d+$/.test(v.trim()) || Number(v) > 365)) throw new Error('서류 판정 기간은 0~365일로 입력하세요. 0은 기간 미지정입니다.')
       if (v && v.trim()) merged[k] = v.trim()
       else delete merged[k]
     }

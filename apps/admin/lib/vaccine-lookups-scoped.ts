@@ -50,6 +50,8 @@ const store = new AsyncLocalStorage<VaccineLookups>()
 function current(): VaccineLookups {
   return store.getStore() ?? DEFAULT_LOOKUPS
 }
+/** Current request's catalog and document-period settings. */
+export const getCurrentVaccineLookups = current
 
 /** org-scoped lookups 를 ALS 에 바인딩한 채로 fn 실행. */
 export function runWithOrgLookups<T>(lookups: VaccineLookups, fn: () => Promise<T>): Promise<T> {

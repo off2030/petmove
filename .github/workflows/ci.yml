@@ -51,7 +51,9 @@ jobs:
         run: pnpm tsx scripts/check-co-owner.ts
 
       - name: Check Philippines 2027 rules and legacy approvals
-        run: pnpm tsx scripts/check-ph-2027.ts
+        run: |
+          pnpm tsx scripts/check-ph-2027.ts
+          pnpm tsx scripts/check-ph-parasite-validity.ts
 
       - name: Check NZ importer and arrival port
         run: pnpm tsx scripts/check-nz-consignment.ts

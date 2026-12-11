@@ -9,6 +9,7 @@ import { useCases } from './cases-context'
 import { evaluateCase } from './verification-context'
 import { listOrgDisabledChecks } from '@/lib/actions/org-disabled-checks'
 import { destCode } from '@/lib/country-code'
+import { useVaccineLookups } from '@/components/providers/vaccine-data-provider'
 
 /**
  * 케이스 상세 상단 고정 헤더 (표시 전용).
@@ -21,6 +22,7 @@ import { destCode } from '@/lib/country-code'
  */
 export function CaseHeader({ caseRow }: { caseRow: CaseRow }) {
   const { fieldDefs, activeDestination, cases } = useCases()
+  const vaccineLookups = useVaccineLookups()
   const specs = useMemo(() => buildFieldSpecs(fieldDefs), [fieldDefs])
   const data = (caseRow.data ?? {}) as Record<string, unknown>
 
@@ -35,7 +37,7 @@ export function CaseHeader({ caseRow }: { caseRow: CaseRow }) {
   }, [])
   const viewDestination = activeDestination ?? caseRow.destination
   const verify = useMemo(() => {
-    const results = evaluateCase(caseRow, viewDestination, disabledIds, cases)
+    const results = evaluateCase(caseRow, viewDestination, disabledIds, cases, vaccineLookups)
     // info(안내·"적합")는 제외 — blocker/warning 만 문제로 집계 (PDF 발급 게이트와 동일 기준).
     const failing = results.filter((e) => !e.result.ok && e.check.severity !== 'info')
     // 첫 문제의 대상 필드 경로 — 배지 클릭 시 스크롤 목표. (예: 'rabies_dates[0].date' → 'rabies_dates')
@@ -50,7 +52,7 @@ export function CaseHeader({ caseRow }: { caseRow: CaseRow }) {
       messages: failing.map((e) => e.result.message),
       firstPath,
     }
-  }, [caseRow, viewDestination, disabledIds, cases])
+  }, [caseRow, viewDestination, disabledIds, cases, vaccineLookups])
 
   // 배지 클릭 → 첫 문제 필드로 스크롤 + 잠깐 강조. 필드 행에 data-field=키 를 붙여 찾는다.
   function scrollToFirstProblem() {

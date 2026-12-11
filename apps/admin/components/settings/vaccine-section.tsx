@@ -5,6 +5,7 @@ import { ChevronRight, Paperclip, Plus, X } from 'lucide-react'
 import { AttachButton } from '@/components/ui/attach-button'
 import {
   PARASITE_FAMILIES,
+  PARASITE_VALIDITY_SLOTS,
   daysUntilExpiry,
   getExpiryStatus,
   isValidExpiryDate,
@@ -1163,6 +1164,17 @@ function DefaultsSection({ products }: { products: OrgVaccineProduct[] }) {
             </div>
           )
         })}
+      </div>
+      <div className="mt-lg border-t border-border/60 pt-md">
+        <p className="font-serif text-[14px] mb-2">필리핀 서류 판정 기간</p>
+        <p className="text-xs text-muted-foreground mb-3">처치일에 아래 일수를 더해 주의와 Form 1을 계산합니다. 외부구충 기본은 28일(4주)이며, 내부구충은 병원에서 확인한 기간을 지정하세요. 투약 간격과 별도이며 0은 기간 미지정입니다.</p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-lg gap-y-2">
+          {PARASITE_VALIDITY_SLOTS.map(slot => <label key={slot.key} className="flex items-center gap-2 text-sm">
+            <span className="flex-1">{slot.label}</span>
+            <input key={`${slot.key}:${initial[slot.key] ?? ''}`} aria-label={`${slot.label} 서류 판정 기간`} type="number" min={0} max={365} defaultValue={values[slot.key] ?? slot.defaultDays ?? ''} placeholder="미지정" disabled={savingKey === slot.key} onBlur={e => { if (e.target.value !== (values[slot.key] ?? String(slot.defaultDays ?? ''))) void handleChange(slot.key, e.target.value) }} className="w-20 rounded border bg-background px-2 py-1" />
+            <span>일</span>
+          </label>)}
+        </div>
       </div>
       {msg && <p className="mt-2 font-serif text-[12px] text-destructive">{msg}</p>}
     </SettingsCard>
