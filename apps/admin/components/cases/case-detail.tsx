@@ -10,7 +10,7 @@ import {
   HIDDEN_EN_KEYS,
   readCaseField,
 } from '@petmove/domain'
-import { getAllowedFields, getVaccineList, getEffectiveVaccineEntries, getEffectiveExtraFieldEntries, getDestinationOverride, matchesDestinationKey, TOGGLEABLE_FIELDS, vaccineMatchesSpecies, findCustomDestination, EXTRA_FIELD_KEY_LABELS, readEffectiveExtraValue, resolveActiveDestination, getTripType, isRabiesTiterHiddenForOneWay, isDestinationScopedKey, applyDestinationFieldOverride, HARDCODED_VACCINE_SPECIES_DEFAULTS, type ExtraFieldDef } from '@petmove/domain'
+import { getAllowedFields, getEffectiveVaccineEntries, getEffectiveExtraFieldEntries, getDestinationOverride, matchesDestinationKey, TOGGLEABLE_FIELDS, vaccineMatchesSpecies, EXTRA_FIELD_KEY_LABELS, readEffectiveExtraValue, resolveActiveDestination, getTripType, isRabiesTiterHiddenForOneWay, isDestinationScopedKey, applyDestinationFieldOverride, HARDCODED_VACCINE_SPECIES_DEFAULTS, type ExtraFieldDef } from '@petmove/domain'
 import { buildShareFieldDescriptors, permitDeliverablesForDestination } from '@petmove/domain'
 import { EXTRA_FIELD_DEFS, readAuIdOption, type AuIdOption } from '@petmove/domain'
 import { useDestinationOverrides } from '@/components/providers/destination-overrides-provider'
@@ -112,11 +112,11 @@ export function CaseDetail({ caseRow, scrollRef }: { caseRow: CaseRow; scrollRef
 
   const allowedFields = getAllowedFields(viewDestination, extraFields)
   const vaccineEntries = getEffectiveVaccineEntries(viewDestination, extraFields, destOverridesConfig, caseRow)
-  // 커스텀 여행지가 매칭되면 baseVaccines = 커스텀의 entries — 토글 메뉴는 이미 들어간 키 제외하고 노출.
-  const customDest = findCustomDestination(viewDestination, destOverridesConfig)
-  const baseVaccineKeys = customDest
-    ? customDest.vaccines.map(v => v.key)
-    : getVaccineList(viewDestination)
+  // 메뉴도 화면과 같은 케이스별 규정을 적용한다. 추가 토글은 제외해야
+  // 2027 필리핀에서 기본 항목이 아닌 종합백신을 켜고 다시 끌 수 있다.
+  const baseVaccineKeys = getEffectiveVaccineEntries(
+    viewDestination, undefined, destOverridesConfig, caseRow,
+  ).map(v => v.key)
 
   /** vaccineEntries 중 해당 키가 현재 케이스 종에 적용되는지. */
   function showVaccine(key: string): boolean {
