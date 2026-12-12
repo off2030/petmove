@@ -55,6 +55,9 @@ jobs:
           pnpm tsx scripts/check-ph-2027.ts
           pnpm tsx scripts/check-ph-parasite-validity.ts
 
+      - name: Check UK and EU titer primary vaccination basis
+        run: pnpm tsx scripts/check-eu-titer-primary.ts
+
       - name: Check NZ importer and arrival port
         run: pnpm tsx scripts/check-nz-consignment.ts
 

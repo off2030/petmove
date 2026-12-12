@@ -6,6 +6,7 @@ import {
   validateIeAdvanceNoticeDate,
   validateNoAdvanceNoticeDate,
   EU_ENTRY_FAMILY,
+  validateEuTiterAfterVaccine,
 } from '../journey-steps/date-rules'
 import { TAPEWORM_DESTINATIONS } from '../destination-config'
 import type { ProcedureCheck } from './types'
@@ -42,7 +43,7 @@ import { msgMicrochipBeforeRabies, msgRabiesPrimeMinAge , msgTiterBeforeVaccine 
  * 한국 (Annex II Part 2 — listed third country) → EU/UK/CH 입국 공통 요건:
  *  ① 마이크로칩 ≤ 광견병 1차 접종
  *  ② 1차 접종 ≥ 생후 12주 (84일)
- *  ③ 항체 검사 ≥ 직전 접종 + 30일
+ *  ③ 항체 검사 ≥ 연속 유효한 접종군의 기초접종 + 30일
  *  ④ 출국 ≥ 항체 검사 + 3개월 (캘린더 기준, 90일 아님)
  *  ⑤ 출국 시 광견병 면역 유효
  *  ⑥ 내원·증명서 ≤ 출국 전 10일 이내
@@ -161,7 +162,7 @@ export const EU_CHECKS: ProcedureCheck[] = [
     category: '광견병',
     title: '항체 검사는 광견병 접종 30일 후',
     description:
-      'RNATT 채혈일은 직전(가장 최근) 광견병 접종으로부터 30일 이후여야 함. 직전 접종 이전의 접종은 무관 — 부스터 chain(연속 재접종)은 이미 합격한 검사를 재검사 면제할 뿐, 새 채혈의 30일 기산점을 더 이른 접종으로 당기지 않는다. (EU Reg 576/2013 Annex IV)',
+      'RNATT 채혈일은 연속 유효한 접종군의 기초접종으로부터 30일 이후여야 함. 유효기간 안의 추가 접종은 기산점을 유지하고, 만료 후 재접종은 새 기초접종부터 다시 계산한다. 타병원 접종도 동일한 기록으로 인정한다. (EU 공식 여행 안내·GB health certificate II.3.1)',
     severity: 'warning',
     addedAt: '2026-05-05',
     run: ({ caseRow, destination }) => {
@@ -191,13 +192,10 @@ export const EU_CHECKS: ProcedureCheck[] = [
           problems.push(msgTiterBeforeVaccine())
           continue
         }
-        // 30일 기산점 = 채혈 직전(가장 최근) 접종. 그 이전 접종은 무관 — chain 거슬러가기 X.
-        // (chain 은 합격 검사 재검사 면제 조항일 뿐 30일 기산을 더 이른 접종으로 당기지 않는다.)
-        const latest = priorDoses[priorDoses.length - 1]
-        const gap = daysBetween(latest.date, t.date)
-        if (gap === null || gap < 30) {
+        const message = validateEuTiterAfterVaccine(priorDoses, t.date)
+        if (message) {
           offendingPaths.push(`rabies_titer_records[${t.originalIndex}].date`)
-          problems.push('광견병 항체 검사는 직전 접종일로부터 30일이 지난 후에 받아야 해요.')
+          problems.push(message)
         }
       }
       if (offendingPaths.length > 0) {

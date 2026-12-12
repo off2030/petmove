@@ -1408,7 +1408,7 @@ export function StepDetailView({
         )
         if (orderErr) return orderErr
       }
-      // EU 패밀리 — 채혈은 직전 유효 접종 + 30일 이후 (chain 유지 시 시계 리셋 X).
+      // EU 패밀리 — 연속 유효한 접종군의 기초접종 + 30일 (추가 접종 시 시계 리셋 X).
       // procedure-check(eu.titer-min-30days-after-vaccine)와 같은 알고리즘의 입력 차단.
       // EU 하드코딩 목록 ∪ 프로파일 선언(titer.minDaysAfterVaccine) — 같은 30일 요건인
       // 모로코·우크라이나가 목록에 없어 차단이 빠져 있었다(2026-07-20). EU 프로파일에 선언을
@@ -1423,6 +1423,7 @@ export function StepDetailView({
           titerForm.date.trim(),
           // 목적지별 최소 대기(싱가포르 28일 등) — 없으면 EU 기본 30일.
           TITER_MIN_DAYS_AFTER_VACCINE[destinationKey] ?? 30,
+          EU_ENTRY_FAMILY.includes(destinationKey) && destinationKey !== 'israel',
         )
         if (errMin) return errMin
       }
@@ -1476,6 +1477,7 @@ export function StepDetailView({
             readRabiesDoseList(caseRow?.data),
             entry.date.trim(),
             TITER_MIN_DAYS_AFTER_VACCINE[destinationKey] ?? 30,
+            EU_ENTRY_FAMILY.includes(destinationKey) && destinationKey !== 'israel',
           )
           // 접두사('채혈일 날짜:') 없이 문구만 — 일본 차단 톤과 통일(2026-07-24 사용자안).
           if (minErr) return minErr

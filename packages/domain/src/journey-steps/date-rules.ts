@@ -700,11 +700,11 @@ export function validateChEntryDate(v: string, ctx: DateRuleContext): string | n
 }
 
 /**
- * 현재 유효한 광견병 '1차 접종'(operative primary) — 뉴질랜드 IHS 2.1.3 guidance 의 정의.
+ * 현재 연속 접종군의 '기초접종'(operative primary) — 뉴질랜드 대기와 EU·영국 채혈 기준에 사용.
  *
  * "A 'primary' rabies vaccination is the first vaccination ... **or** the first vaccination
  * given if the previous vaccination(s) did not remain continuously valid." — chain 이 끊기면
- * (직전 접종 유효기간 밖 재접종) 그 접종이 새 1차가 되고, 6개월 하한이 거기서 다시 시작한다.
+ * (직전 접종 유효기간 밖 재접종) 그 접종이 새 1차가 되어 해당 목적지의 대기를 다시 계산한다.
  *
  * nz.ts 의 nz.rabies-primary-min-6months-before 주의와 저장 거부(validateNzPrimaryRabiesWait)가
  * **같은 함수**를 쓴다 — 두 층이 각자 계산하면 기준이 갈린다(멕시코 대기 계산 사고와 같은 부류).
@@ -883,11 +883,10 @@ function readDateArray(data: Record<string, unknown>, key: string): string[] {
 }
 
 /**
- * EU 패밀리 — 항체 검사 채혈일은 **직전(가장 최근) 광견병 접종**으로부터 30일 이후여야 함.
- * (EU Reg 576/2013 Annex IV — "접종 후 30일 이후 채혈".) 부스터 chain(연속 재접종)은 *이미
- * 합격한 항체검사를 재검사 안 해도 되게* 하는 별개 조항일 뿐, 새 채혈의 30일 기산점을 더 이른
- * 접종으로 당기지 않는다 — 즉 직전 접종 이전의 접종은 무관. (eu.titer-min-30days-after-vaccine
- * 과 동일 알고리즘 — client 채혈 입력 차단용 단일 함수.)
+ * EU·영국 — 채혈 당시 연속 유효한 접종군의 기초접종부터 최소 30일.
+ * 유효기간 내 추가 접종은 기산점을 바꾸지 않으며, 만료 후 재접종은 새 기초접종이다.
+ * EU Your Europe rabies antibody titration guidance / GB health certificate II.3.1.
+ * procedure-check 주의와 포털 입력 차단이 이 함수를 함께 사용한다.
  *
  * doses = rabies_dates 형태의 [{date, valid_until}] (입력 순서 무관). 채혈·접종 한쪽 비면 통과.
  */
@@ -900,14 +899,20 @@ export function validateEuTiterAfterVaccine(
    * 싱가포르(28)에 안 맞아 저장 거부가 어긋났다(2026-07-24).
    */
   minDays = 30,
+  /** EU 이외에 최근 접종을 기준으로 하는 프로파일(싱가포르 등)은 false. */
+  usePrimarySeries = true,
 ): string | null {
   if (!titerDate) return null
   const prior = doses
     .filter((d) => typeof d.date === 'string' && d.date.length >= 10 && d.date <= titerDate)
     .sort((a, b) => a.date.localeCompare(b.date))
   if (prior.length === 0) return null // 접종-채혈 순서 자체는 validateTiterAfterBooster 담당
-  const latest = prior[prior.length - 1] // 채혈 직전(가장 최근) 접종 — 그 이전 접종은 무관
-  if (daysBetween(latest.date, titerDate) < minDays) {
+  const latest = prior[prior.length - 1]
+  const basis = usePrimarySeries ? findOperativeRabiesPrimary(prior)! : latest
+  if (usePrimarySeries && resolveValidUntil(latest.date, latest.valid_until) < titerDate) {
+    return '채혈일에 유효한 광견병 접종이 필요해요. 접종 유효기간을 확인하세요.'
+  }
+  if (daysBetween(basis.date, titerDate) < minDays) {
     // 문구는 일본식 차단 톤과 통일(2026-07-24 사용자안 1번) — 날짜를 찍지 않고 마무리를
     // '날짜를 확인하세요'로. 일수만 목적지별(싱가포르 28·EU 30 등)로 바뀐다.
     return `광견병 항체 검사는 접종 ${minDays}일 후에 받을 수 있어요. 날짜를 확인하세요.`
