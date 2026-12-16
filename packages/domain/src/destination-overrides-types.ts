@@ -81,6 +81,18 @@ export const EXTRA_FIELD_DEFS: Record<string, ExtraFieldDef> = {
   // ── 연락처 / 주소 ──
   address_overseas: { key: 'address_overseas', label: '해외주소', type: 'text' },
   nz_importer_name: { key: 'nz_importer_name', label: '수입자 영문명', type: 'text', placeholder: 'Name of importer (consignee)' },
+  nz_lepto_method: { key: 'nz_lepto_method', label: '렙토스피라 준비 방법', type: 'select', options: [
+    { value: 'mat', label: 'Canicola MAT 검사' }, { value: 'doxycycline', label: '독시사이클린 연속 14일 치료' },
+  ] },
+  nz_lepto_start: { key: 'nz_lepto_start', label: '독시사이클린 실제 투약 시작일', type: 'date' },
+  nz_lepto_end: { key: 'nz_lepto_end', label: '독시사이클린 실제 투약 종료일', type: 'date' },
+  nz_lepto_weight: { key: 'nz_lepto_weight', label: '치료 당시 체중 (kg)', type: 'text' },
+  nz_lepto_daily_dose: { key: 'nz_lepto_daily_dose', label: '독시사이클린 실제 일일 투여량', type: 'text', placeholder: '예: 220 mg/day (10 mg/kg/day)' },
+  nz_lepto_prescription_date: { key: 'nz_lepto_prescription_date', label: '독시사이클린 처방일', type: 'date' },
+  nz_lepto_certificate_date: { key: 'nz_lepto_certificate_date', label: '치료확인서 발급일', type: 'date' },
+  nz_desexing_date: { key: 'nz_desexing_date', label: '중성화 수술일 (확인된 경우)', type: 'date' },
+  nz_desexing_evidence: { key: 'nz_desexing_evidence', label: '중성화 확인 근거 (영문)', type: 'text', placeholder: 'Surgical record / clinical examination' },
+  nz_desexing_certificate_date: { key: 'nz_desexing_certificate_date', label: '중성화 증명서 발급일', type: 'date' },
   postal_code: { key: 'postal_code', label: '우편번호', type: 'text' },
   email: { key: 'email', label: '이메일', type: 'email' },
   overseas_phone: { key: 'overseas_phone', label: '해외 전화번호', type: 'text', placeholder: '+1-...' },

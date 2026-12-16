@@ -6,6 +6,7 @@ import { findDestinationToken, flattenCaseForDestination, getEffectiveVaccineEnt
 import mappingsRaw from '@/data/pdf-field-mappings.json'
 import { readSource } from '@/lib/pdf-fill'
 import { phForm1MissingLabels } from '@/lib/pdf-ph-form1'
+import { nz2026MissingLabels } from '@/lib/pdf-nz2026'
 import { getOrgVaccineLookups } from '@/lib/vaccine-data'
 import {
   groupSourceKey,
@@ -319,6 +320,7 @@ export async function inspectMissingPdfFields(
     )
 
     const missingLabels = new Set<string>()
+    for (const label of nz2026MissingLabels(effectiveKey, caseRow)) missingLabels.add(label)
     if (formKey === 'PH_Form1') for (const label of phForm1MissingLabels(caseRow, phLookups)) missingLabels.add(label)
 
     // 항체검사 기록은 배열 전체 유무가 아니라 폼이 출력하는 검사일·검사기관 칸 기준으로
@@ -331,6 +333,9 @@ export async function inspectMissingPdfFields(
 
     for (const fm of Object.values(mapping.fields)) {
       if (!fm.source) continue
+      // The shared checker below handles route-dependent treatment fields, not the inactive alternative.
+      if (fm.source.startsWith('nz_lepto_')) continue
+      if (fm.source === 'nz_desexing_date') continue // Surgery date is optional when other evidence exists.
       if (fm.source === 'rabies_titer_records') continue // 위에서 별도 처리
       if (shouldSkipSourceForMissingCheck(fm.source)) continue
       if (fm.speciesOnly && fm.speciesOnly !== species) continue

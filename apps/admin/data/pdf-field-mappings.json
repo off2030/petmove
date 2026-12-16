@@ -5669,6 +5669,8 @@
     "flatten": true,
     "fields": {
       "text_18zcrf": { "source": null, "transform": "vet:name_ko",     "note": "p1 신청인 — 성 명 (조직 대표 한글)" },
+      "nz_apqa_diseases": { "source": null, "transform": "nzlab:apqa_en" },
+      "nz_apqa_request": { "source": null, "transform": "nzlab:apqa_ko" },
       "text_19edhq": { "source": null, "transform": "vet:clinic_ko",   "note": "p1 신청인 — 업소명 (병원명 한글)" },
       "text_20kjdz": { "source": null, "transform": "vet:address_ko",  "note": "p1 신청인 — 주소 (조직 한글주소). 2026-04 템플릿 업데이트로 추가된 필드" },
       "text_20cujy": { "source": null, "transform": "vet:phone",       "note": "p1 신청인 — 일반전화 (유선)" },
@@ -5702,6 +5704,10 @@
     "flatten": true,
     "fields": {
       "text_1deys":  { "source": "infectious_date:apqa_hq", "note": "Date of Application — 신청일 (APQA HQ 검사일=채혈일, 없으면 내원일. dmy 포맷 자동 변환)" },
+      "nz_apqa_brucella_name": { "source": null, "transform": "nzlab:apqa_brucella_name" },
+      "nz_apqa_brucella_method": { "source": null, "transform": "nzlab:apqa_brucella_method" },
+      "nz_apqa_lepto_name": { "source": null, "transform": "nzlab:apqa_lepto_name" },
+      "nz_apqa_lepto_method": { "source": null, "transform": "nzlab:apqa_lepto_method" },
       "text_3qzrv":  { "source": "customer_name_en", "note": "Owner Name — 보호자 영문" },
       "text_4awig":  { "source": "address_en",       "note": "Owner Address" },
       "text_5arog":  { "source": "phone", "transform": "phone_intl_kr", "note": "Owner Tel" },
@@ -5816,7 +5822,7 @@
   },
   "VBDDL": {
     "template": "VBDDL.pdf",
-    "description": "Vector Borne Disease Diagnostic Lab (NC State) — Submission Form. 레이슈마니아 등 매개체 매개 질병 검사용. 2026-04 템플릿 업데이트로 CLINIC INFORMATION + PATIENT INFORMATION 섹션이 모두 form field 화 (23개 텍스트 필드). PATIENT ID·LAB REF NUMBER 는 수동 입력, SAMPLE TYPE 은 'Serum' 기본값, SPECIES 자동 채움.",
+    "description": "NCSU VBDDL 공식 August 2026 submission form. 신규정 뉴질랜드 개: Babesia serology(ELISA), Babesia PCR, Leishmania serology(IFA), SNAP4Dx Plus. Serum + EDTA whole blood. 결과·임상 건강상태는 자동 확정하지 않음. 재생성: scripts/build-nz-support-templates.py.",
     "filename": "VBDDL_{pet_name}.pdf",
     "dateFormat": "ymd_slash",
     "flatten": true,
@@ -5835,16 +5841,21 @@
       "text_12ossq": { "source": null, "default": "REPUBLIC OF KOREA",        "note": "COUNTRY" },
 
       "text_13tray": { "source": null, "default": "",                         "note": "LABORATORY REFERENCE NUMBER (IF APPLICABLE) — 수동 입력 예정" },
-      "text_14ftpb": { "source": "infectious_date:vbddl", "note": "SAMPLE DRAW DATE — VBDDL 검사일(채혈일) 우선, 없으면 내원일" },
-      "text_15wvkg": { "source": null, "default": "Serum",                    "note": "SAMPLE TYPE(S) — 혈청 기본값" },
+      "text_14ftpb": { "source": null, "transform": "nzlab:draw_date", "note": "VBDDL 채혈일만 사용 — 내원일/다른 기관 날짜로 대체하지 않음" },
+      "text_15wvkg": { "source": null, "transform": "nzlab:sample_type", "note": "신규정 뉴질랜드 개: Serum + EDTA whole blood" },
       "text_16pbkp": { "source": "pet_name_en",   "note": "PATIENT NAME" },
-      "text_17vsmh": { "source": "customer_name_en", "note": "OWNER FIRST & LAST NAME" },
       "text_18msdk": { "source": null, "default": "",                         "note": "PATIENT ID — 수동 입력 (병원 차트번호 등)" },
       "text_19llkr": { "source": "microchip",     "note": "MICROCHIP NUMBER" },
       "text_20onfl": { "source": "breed_en",      "note": "BREED" },
       "text_21srtl": { "source": "species", "transform": "en", "note": "SPECIES (Dog/Cat)" },
       "text_22xmfn": { "source": "sex", "transform": "sex_simple_en", "note": "SEX" },
-      "text_23ehd":  { "source": "birth_date",    "note": "DOB/AGE" }
+      "text_23ehd":  { "source": "birth_date",    "note": "DOB/AGE" },
+      "owner_first": { "source": "customer_first_name_en" },
+      "owner_last": { "source": "customer_last_name_en" },
+      "vb_babesia_serology": { "source": null, "transform": "nzlab:babesia_serology" },
+      "vb_babesia_pcr": { "source": null, "transform": "nzlab:babesia_pcr" },
+      "vb_leishmania": { "source": null, "transform": "nzlab:leishmania" },
+      "vb_snap": { "source": null, "transform": "nzlab:snap" }
     }
   },
   "ARC-OVI": {
@@ -6587,10 +6598,14 @@
       },
       "nz26_lepto_date": {
         "source": null,
-        "transform": "nz_infectious_date",
+        "transform": "nzsupport:lepto_mat_date",
         "speciesOnly": "dog",
         "note": "p8 (49) MAT 채혈일"
       },
+      "nz26_lepto_start": { "source": "nz_lepto_start", "transform": "nzsupport:lepto_start", "speciesOnly": "dog" },
+      "nz26_lepto_end": { "source": "nz_lepto_end", "transform": "nzsupport:lepto_end", "speciesOnly": "dog" },
+      "nz26_lepto_weight": { "source": "nz_lepto_weight", "transform": "nzsupport:lepto_weight", "speciesOnly": "dog" },
+      "nz26_lepto_daily_dose": { "source": "nz_lepto_daily_dose", "transform": "nzsupport:lepto_daily_dose", "speciesOnly": "dog" },
       "nz26_vet_name": {
         "source": null,
         "transform": "vet:name_en",
@@ -6608,6 +6623,41 @@
         "source": "vet_visit_date",
         "note": "p8 Date — 발급일 = 내원일(구 NZ 서식과 같은 규칙)"
       }
+    }
+  },
+  "NZ_DESEX": {
+    "template": "NZ_DESEX.pdf", "description": "병원 중성화 증명서 — MPI IHS 2026 2.8 근거. 수의사 확인·서명 전에는 초안.",
+    "filename": "NZ_Desexing_{pet_name}.pdf", "dateFormat": "dmy", "flatten": true,
+    "fields": {
+      "owner": { "source": "document_owner_names_en" }, "animal": { "source": "pet_name_en" },
+      "microchip": { "source": "microchip" }, "dob": { "source": "birth_date" },
+      "breed": { "source": null, "transform": "nzsupport:species_breed" }, "sex": { "source": "sex", "transform": "sex_desexed_en" },
+      "desexing_date": { "source": "nz_desexing_date" }, "desexing_evidence": { "source": "nz_desexing_evidence" },
+      "certificate_date": { "source": "nz_desexing_certificate_date" },
+      "vet_name": { "source": null, "transform": "vet:name_en" },
+      "vet_license": { "source": null, "transform": "vet:license_no" },
+      "vet_clinic": { "source": null, "transform": "vet:clinic_en" },
+      "vet_address": { "source": null, "transform": "vet:address_full_en" }
+    }
+  },
+  "NZ_LEPTO": {
+    "template": "NZ_LEPTO.pdf", "description": "병원 독시사이클린 치료확인서 — MPI IHS 2026 2.13, NZ26 51항의 처방·실제 투약 근거. 서명·투약 완료를 자동 생성하지 않음.",
+    "filename": "NZ_Doxycycline_{pet_name}.pdf", "dateFormat": "dmy", "flatten": true,
+    "fields": {
+      "owner": { "source": "document_owner_names_en" }, "animal": { "source": "pet_name_en" },
+      "microchip": { "source": "microchip" }, "dob": { "source": "birth_date" },
+      "breed": { "source": null, "transform": "nzsupport:species_breed" }, "sex": { "source": "sex", "transform": "sex_desexed_en" },
+      "medication": { "source": null, "default": "Doxycycline" },
+      "prescription_date": { "source": "nz_lepto_prescription_date", "transform": "nzsupport:lepto_prescription_date" },
+      "lepto_start": { "source": "nz_lepto_start", "transform": "nzsupport:lepto_start" },
+      "lepto_end": { "source": "nz_lepto_end", "transform": "nzsupport:lepto_end" },
+      "lepto_weight": { "source": "nz_lepto_weight", "transform": "nzsupport:lepto_weight" },
+      "lepto_daily_dose": { "source": "nz_lepto_daily_dose", "transform": "nzsupport:lepto_daily_dose" },
+      "certificate_date": { "source": "nz_lepto_certificate_date", "transform": "nzsupport:lepto_certificate_date" },
+      "vet_name": { "source": null, "transform": "vet:name_en" },
+      "vet_license": { "source": null, "transform": "vet:license_no" },
+      "vet_clinic": { "source": null, "transform": "vet:clinic_en" },
+      "vet_address": { "source": null, "transform": "vet:address_full_en" }
     }
   },
   "NZ_ID": {

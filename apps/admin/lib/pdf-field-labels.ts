@@ -63,6 +63,15 @@ export const SOURCE_LABELS: Record<string, string> = {
   nz_arrival_port: '도착 공항',
   nz_importer_address: '해외 주소',
   nz_importer_document_name: '뉴질랜드 수입자 영문명',
+  nz_lepto_method: '렙토스피라 준비 방법',
+  nz_lepto_start: '독시사이클린 실제 투약 시작일',
+  nz_lepto_end: '독시사이클린 실제 투약 종료일',
+  nz_lepto_weight: '치료 당시 체중',
+  nz_lepto_daily_dose: '독시사이클린 실제 일일 투여량',
+  nz_lepto_prescription_date: '독시사이클린 처방일',
+  nz_lepto_certificate_date: '치료확인서 발급일',
+  nz_desexing_evidence: '중성화 확인 근거',
+  nz_desexing_certificate_date: '중성화 증명서 발급일',
 
   // 일정
   departure_date: '출국일',

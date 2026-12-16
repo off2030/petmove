@@ -16,6 +16,8 @@ export type SinglePdfRequest = {
     | 'AU_Cat_3'
     | 'NZ'
     | 'NZ_ID'
+    | 'NZ_DESEX'
+    | 'NZ_LEPTO'
     | 'OVD'
     | 'RCF'
     | 'SGP'

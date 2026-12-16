@@ -49,6 +49,8 @@ export const ALL_CERTS: CertDefinition[] = [
   //   건강증명서(NZ26). 사전 ID 확인서·RCF 는 신 규정에서 새로 생긴 서류(2026-10-06).
   { key: 'nz', label: 'NZ', type: 'multi' },
   { key: 'nzId', label: 'NZ ID', type: 'multi' },
+  { key: 'nzDesexing', label: 'NZ 중성화', type: 'single', species: 'dog' },
+  { key: 'nzLepto', label: 'NZ 독시사이클린', type: 'single', species: 'dog' },
   { key: 'rcf', label: 'RCF', type: 'single' },
   { key: 'ovd', label: 'OVD', type: 'single' },
   { key: 'vbc', label: 'VBC', type: 'multi', species: 'dog' },
@@ -75,7 +77,7 @@ export const DEFAULT_CERT_CONFIG: CertConfig = {
     { countries: ['영국'], certs: ['annexIII', 'uk'] },
     { countries: ['호주'], certs: ['idDeclaration', 'au', 'auCat'] },
     // 신 IHS 2026 — OVD 는 RCF 로 바뀌었다(MPI 서식 목록: OVD 는 2021 IHS 칸에만 남음).
-    { countries: ['뉴질랜드'], certs: ['nzId', 'nz', 'rcf', 'vbc'] },
+    { countries: ['뉴질랜드'], certs: ['nzId', 'nz', 'rcf', 'vbc', 'nzDesexing', 'nzLepto'] },
     // 뉴질랜드(구) — 구 IHS(2021) 케이스 전용 한시 목적지(2026-10-06). 구 양식 그대로.
     { countries: ['뉴질랜드(구)'], certs: ['nz', 'ovd', 'vbc'] },
     { countries: ['태국'], certs: ['formR11'] },

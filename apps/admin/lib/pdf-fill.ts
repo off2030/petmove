@@ -27,7 +27,7 @@ import {
 import { getOrgVaccineLookups } from '@/lib/vaccine-data'
 import { VET_INFO } from '@/lib/vet-info'
 import { RABIES_SLOT_CAP } from '@/lib/rabies-slot-cap'
-import { resolveNzIdTransform, nz26StrikeFlags } from '@/lib/pdf-nz2026'
+import { resolveNzIdTransform, nz26StrikeFlags, nzLabValue, nzSupportingValue } from '@/lib/pdf-nz2026'
 import { mergeParasiticideDoses } from '@/lib/pdf-other-slots'
 import { nzImporterName, nzArrivalPort } from '@/lib/pdf-nz-consignment'
 import { nzCatParasiteDefaults } from '@/lib/pdf-nz-parasite'
@@ -1290,6 +1290,15 @@ function resolveField(
   }
 
   // ── 뉴질랜드 신 IHS 2026 서식(NZ26·NZ_ID) 변환 ──
+  if (transform?.startsWith('nzlab:')) {
+    const value = nzLabValue(transform.slice(6), caseRow, data)
+    return ['nzlab:draw_date', 'nzlab:apqa_date'].includes(transform) && typeof value === 'string' ? fmtDate(value) : value
+  }
+  if (transform?.startsWith('nzsupport:')) {
+    const key = transform.slice(10)
+    const value = nzSupportingValue(key, data)
+    return /(?:_date|_start|_end)$/.test(key) ? fmtDate(value) : value
+  }
   // 회차 고르기 — `pick:<role>:<안쪽 변환, 인덱스 자리 {i}>`. 기록(최신순)의 개수에 따라 인덱스를 정한다.
   //   ext_first / ext_last / ext_extra — 개 외부구충: 첫 치료 · 마지막 치료 · 추가 치료(3회 이상일 때 가운데)
   //   int_first / int_last            — 내부구충 2회: 1차(이전) · 2차(최근)
@@ -1361,14 +1370,14 @@ function resolveField(
   //   infectious_date:<lab> 과 달리 내원일로 폴백하지 않는다 — 채혈일 칸에 내원일이 찍히면 안 된다.
   if (transform === 'nz_infectious_date') {
     const recs = Array.isArray(data.infectious_disease_records) ? data.infectious_disease_records : []
-    const dates = (recs as Array<{ date?: string | null }>).map((r) => r?.date ?? '').filter(Boolean).sort()
+    const dates = (recs as Array<{ date?: string | null; lab?: string }>).filter(r => r?.lab === 'vbddl').map((r) => r?.date ?? '').filter(Boolean).sort()
     return dates.length ? fmtDate(dates[dates.length - 1] as string) : ''
   }
   // 브루셀라 채혈일 — 미중성화견만(중성화견은 42a 가 지워지고 중성화 기록으로 갈음한다).
   if (transform === 'nz_infectious_date_entire') {
     const sx = String(data.sex ?? '').toLowerCase()
     if (sx !== 'male' && sx !== 'female') return ''
-    return resolveField({ ...mapping, transform: 'nz_infectious_date' }, caseRow, data, allowedVaccines)
+    return resolveField({ ...mapping, transform: 'nzlab:apqa_date' }, caseRow, data, allowedVaccines)
   }
   // 체중 — 그 처치 기록이 있을 때만(`weight_if:<data 키>`). 처치가 없는 줄에 체중만 찍히지 않게.
   const weightIfMatch = transform?.match(/^weight_if:([a-z_]+)$/)
@@ -2922,6 +2931,10 @@ export function pdfDocumentOwnerGroup(formKey: string, row: CaseRow): string | u
       nzArrivalPort(data.entry_airport),
       (readSource('new_zealand_extra', row, data) as Record<string, unknown>).permit_no ?? '',
       row.departure_date ?? '', data.entry_flight_number ?? '',
+      // Shared treatment assertions cannot borrow another animal's course or weight.
+      ...(formKey === 'NZ26' ? [data.nz_lepto_method, data.nz_lepto_start, data.nz_lepto_end,
+        data.nz_lepto_weight, data.nz_lepto_daily_dose, data.sex,
+        JSON.stringify(data.infectious_disease_records ?? [])] : []),
     ])
   }
   return Object.values(MAPS[formKey]?.fields ?? {}).some(f => f.source === 'document_owner_names_en')

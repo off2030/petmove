@@ -30,6 +30,8 @@ import {
   generateNZ,
   generateNZMulti,
   generateNZId,
+  generateNZDesexing,
+  generateNZLepto,
   generateNZIdMulti,
   generateRCF,
   generateVBCMulti,
@@ -67,6 +69,8 @@ type SinglePdfBody = {
     | 'AU_Cat_3'
     | 'NZ'
     | 'NZ_ID'
+    | 'NZ_DESEX'
+    | 'NZ_LEPTO'
     | 'OVD'
     | 'RCF'
     | 'VBC'
@@ -149,6 +153,8 @@ const SINGLE_GENERATORS = {
   AU_Cat_3: generateAUCat3,
   NZ: generateNZ,
   NZ_ID: generateNZId,
+  NZ_DESEX: generateNZDesexing,
+  NZ_LEPTO: generateNZLepto,
   OVD: generateOVD,
   RCF: generateRCF,
   VBC: generateVBC,

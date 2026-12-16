@@ -14,6 +14,14 @@
 
 Open eminwon in the user's Chrome and enter through the **광견병 항체검사** menu at `https://eminwon.qia.go.kr/eminwon/rabies`. Do not use the general 검역본부 민원신청시스템. Use the saved ID and password by clicking the login button only. Open **광견병 항체검사 신청** and locate the corresponding application. Compare its displayed application information with PETMOVE Work. Remain read-only and do not submit, alter, cancel, or pay for anything.
 
+## VBDDL / 뉴질랜드 IHS 2026
+
+Work의 현재 `뉴질랜드`가 신규정이며 `뉴질랜드(구)`는 과거 여행 보존용이다. 새 검사의뢰는 공식 NCSU August 2026 양식을 사용한다. 신규정 개의 기본 의뢰는 Babesia gibsoni 항체(8352015, ELISA)와 Babesia PCR(8353005), Leishmania 항체(8352021, IFA), SNAP4Dx Plus(8354001, 심장사상충 항원) 네 항목이다. 혈청과 EDTA 전혈을 준비하고 실제 기관별 채혈일을 사용한다. 채혈일이 없으면 내원일이나 다른 기관 날짜로 대체하지 않는다. 검사의뢰 선택은 결과 음성·건강상태 확인이 아니다.
+
+중성화 여부와 렙토스피라 경로를 확인한 뒤 의뢰서를 묶는다. 중성화견+독시사이클린 경로는 VBDDL만, 미중성화견은 브루셀라, MAT 경로는 Canicola MAT의 APQA HQ 의뢰서를 추가한다. 경로가 없으면 자동 선택하지 않는다. 실제 검사기관·회차·일정 저장값은 양식 수정만으로 변경하지 않는다.
+
+공식 근거: [NCSU 검사 안내](https://cvm.ncsu.edu/vbddl-diagnostic-testing-guide/), [MPI IHS 2026](https://www.mpi.govt.nz/dmsdocument/71909/direct). 시료 종류·검사법·인정 조건은 의뢰 시 최신 원문을 대조한다. 중성화 증명서와 독시사이클린 처방/실제 투약 증빙은 검사결과와 구분한다.
+
 ## KRSL / Komipharm
 
 1. Open the KRSL site in the user's Chrome and click the login button using the browser-saved credentials.
