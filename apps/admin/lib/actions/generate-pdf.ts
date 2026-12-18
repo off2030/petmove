@@ -6,6 +6,7 @@ import { countPackedDocuments, type MultiFormKey } from '@/lib/pdf-multi-forms'
 import type { CaseRow } from '@petmove/domain'
 import { getEffectiveVaccineEntries, vaccineMatchesSpecies, findDestinationToken, findNewZealandTokenWithData, flattenCaseForDestination, getDepartureDate, getVetVisitDate, parseDestinations, buildCaseJourneyContext, SINGLE_DOSE_RABIES_DESTINATIONS, isRabiesTiterReturnOnly, recommendRabiesDoseIndices } from '@petmove/domain'
 import { loadVetInfo } from '@/lib/vet-info'
+import { isNz2026Dog, nzApqaTests } from '@/lib/pdf-nz2026'
 
 export type GeneratePdfResult =
   | { ok: true; pdf: string; filename: string }
@@ -427,22 +428,30 @@ export async function generateInvoiceAndESD(opts: ShipmentOpts): Promise<Generat
 }
 
 /**
- * 뉴질랜드 전염병검사 3종(VBDDL + APQA HQ + APQA HQ En) 병합 PDF.
+ * 뉴질랜드 전염병검사 팩. 신규정 중성화+독시사이클린은 VBDDL만,
+ * MAT 또는 미중성화는 필요한 APQA HQ 의뢰서(국/영)를 추가한다.
  * 검사 탭 "신청" 버튼에서 한 번에 다운로드.
  */
 export async function generateNzInfectionPack(caseId: string, opts?: GenerateOpts): Promise<GeneratePdfResult> {
   const { PDFDocument } = await import('pdf-lib')
-  const [vbddl, apqaHq, apqaHqEn] = await Promise.all([
+  const db = await createClient()
+  const { data: row, error } = await db.from('cases').select('*').eq('id', caseId).single()
+  if (error || !row) return { ok: false, error: error?.message ?? '케이스를 찾을 수 없습니다' }
+  const current = flattenCaseForDestination(row as CaseRow, opts?.destination ?? findNewZealandTokenWithData(row as CaseRow))
+  if (findDestinationToken(current.destination, 'new_zealand') && current.data?.species !== 'dog') {
+    return { ok: false, error: '이 뉴질랜드 전염병검사 팩은 개 전용입니다. 현재 동물의 종을 확인하세요.' }
+  }
+  const newDog = isNz2026Dog(current)
+  const tests = newDog ? nzApqaTests(current.data ?? {}) : ['legacy']
+  if (tests === null) return { ok: false, error: '뉴질랜드 추가정보에서 중성화 여부와 렙토스피라 준비 방법(MAT/독시사이클린)을 먼저 확인하세요.' }
+  const parts = await Promise.all([
     generateVbddl(caseId, opts),
-    generateApqaHq(caseId, opts),
-    generateApqaHqEn(caseId, opts),
+    ...(tests.length ? [generateApqaHq(caseId, opts), generateApqaHqEn(caseId, opts)] : []),
   ])
-  if (!vbddl.ok) return vbddl
-  if (!apqaHq.ok) return apqaHq
-  if (!apqaHqEn.ok) return apqaHqEn
 
   const merged = await PDFDocument.create()
-  for (const r of [vbddl, apqaHq, apqaHqEn]) {
+  for (const r of parts) {
+    if (!r.ok) return r
     const doc = await PDFDocument.load(Buffer.from(r.pdf, 'base64'))
     const pages = await merged.copyPages(doc, doc.getPageIndices())
     pages.forEach(p => merged.addPage(p))
@@ -451,7 +460,7 @@ export async function generateNzInfectionPack(caseId: string, opts?: GenerateOpt
   return {
     ok: true,
     pdf: Buffer.from(pdfBytes).toString('base64'),
-    filename: vbddl.filename.replace(/^VBDDL_/, 'NZ_Infection_'),
+    filename: parts[0].ok ? parts[0].filename.replace(/^VBDDL_/, 'NZ_Infection_') : 'NZ_Infection.pdf',
   }
 }
 
@@ -541,6 +550,14 @@ export async function generateOVD(caseId: string, opts?: GenerateOpts) {
 
 export async function generateVBC(caseId: string, opts?: GenerateOpts) {
   return generate('VBC', caseId, opts)
+}
+
+export async function generateNZDesexing(caseId: string, opts?: GenerateOpts) {
+  return generate('NZ_DESEX', caseId, { ...opts, includeSignature: false })
+}
+
+export async function generateNZLepto(caseId: string, opts?: GenerateOpts) {
+  return generate('NZ_LEPTO', caseId, { ...opts, includeSignature: false })
 }
 
 /**

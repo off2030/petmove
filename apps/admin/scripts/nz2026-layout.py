@@ -323,9 +323,14 @@ def build_nz26():
     S(['dog'], (p8, 'For dogs vaccinated with a serology-interfering vaccine', 'accompanies the dog (as applicable)', 160, 175))
     S(['dog'], (p8, 'or', 'Sample collection date:', 210, 325))
     f.append(field_after(p8, 'lepto_date', 'Sample collection date:', after=385, before=395)[0])
+    for name, label in [('lepto_start', 'First date of treatment:'), ('lepto_end', 'Last date of treatment:'),
+                        ('lepto_weight', 'Weight of dog at time of treatment (kg):'), ('lepto_daily_dose', 'Daily dose given:')]:
+        f.append(field_after(p8, name, label, after=480)[0])
     S(['cat'], (p8, 'For leptospirosis', 'Daily dose given:'))
     S(['dog'], (p8, '48. The exporting country is free from Leptospira', '48. The exporting country is free from Leptospira'))
-    S(['dog'], (p8, '50. The dog had a positive MAT', 'Daily dose given:'))
+    # MAT and doxycycline are alternatives; never permanently delete the treatment option.
+    S(['dog', 'lepto_mat'], (p8, '51. The dog was treated', 'Daily dose given:'))
+    S(['dog', 'lepto_doxy'], (p8, '49. The dog has been subjected', 'Second sample collection date:'))
 
     f.append(field_after(p8, 'vet_name', 'Name:', after=590, x_max=60, right=296)[0])
     f.append(field_after(p8, 'vet_address', 'Address:', after=610, x_max=60, right=296)[0])

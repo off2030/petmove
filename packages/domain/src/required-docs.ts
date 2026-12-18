@@ -9,6 +9,7 @@ import { buildCaseJourneyContext } from './journey-steps/applicability'
 import { resolveStepForDestination } from './journey-steps/destination-overrides'
 import { resolveCompletedDate, resolveDone } from './journey-steps/done-resolver'
 import { addDays } from './procedure-checks/utils'
+import { flattenCaseForDestination } from './destination-scoped-fields'
 
 /**
  * 국가별 '필수 서류' 큐레이션. 서류함의 자동 체크리스트(step.allowAttachments 전부)
@@ -96,6 +97,7 @@ interface RequiredDocSpec {
    * 성별 미입력이면 보수적으로 노출한다(minReturnAgeDays 와 같은 원칙).
    */
   desexedOnly?: boolean
+  leptoTreatmentOnly?: boolean
   /**
    * 이 서류가 실제로 발급되는 step. kind='step' 이면 stepRef 와 같은 게 보통이라 생략 가능
    * (자동 폴백). kind='manual' 인데 특정 step 의 결과로 발급되는 서류(예: 별지25·FormAC/RE 는
@@ -1044,6 +1046,17 @@ const SPECS: Record<string, RequiredDocSpec[]> = {
       desexedOnly: true,
       description:
         '중성화한 강아지는 수의사가 서명한 중성화 증명서가 필요해요.\n\n중성화하지 않았다면 이 서류 대신 브루셀라 결과지와 보호자 선언서를 준비해요.',
+    },
+    {
+      id: 'nz-lepto-treatment-certificate',
+      name: '렙토스피라 치료확인서 · 처방전',
+      source: '처방 수의사',
+      kind: 'manual',
+      species: 'dog',
+      naAllowed: true,
+      leptoTreatmentOnly: true,
+      issuanceStepId: 'vet-visit',
+      description: '독시사이클린 치료 경로를 선택했다면 처방 수의사의 처방전 또는 확인서와 실제 투약 날짜 기록을 준비해요.\n\n출국 전 30일 이내 연속 14일 치료의 시작일·종료일·당시 체중·실제 일일 투여량을 공식 건강증명서 51번에도 기재해요. MAT 검사 경로라면 이 서류는 해당하지 않아요.',
     },
     {
       id: 'nz-owner-declarations',
@@ -2030,6 +2043,7 @@ export function resolveRequiredDocs(
         (!s.roundTripOnly || tripType === 'round') &&
         (!s.species || !species || s.species === species) &&
         (!s.desexedOnly || !isEntire) &&
+        (!s.leptoTreatmentOnly || flattenCaseForDestination(caseRow, destination).data?.nz_lepto_method !== 'mat') &&
         meetsReturnAge(s),
     )
     .map((s) =>

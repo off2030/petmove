@@ -14,7 +14,98 @@
  *    (2026-10-06 사용자 지시 — "기본적으로 첫번째 체크박스"). 인증 1회가 보통이고, 2회 경로는
  *    2차 인증일을 입력하는 순간 바뀐다.
  */
-import { getDepartureDate, type CaseRow } from '@petmove/domain'
+import { findDestinationToken, getDepartureDate, type CaseRow } from '@petmove/domain'
+
+/** Never infer a prescribed treatment or completed course from a planned visit. */
+export function nzLeptoMethod(data: Record<string, unknown>): string {
+  return String(data.nz_lepto_method ?? '')
+}
+
+export function isNz2026Dog(row: CaseRow): boolean {
+  return !!findDestinationToken(row.destination, 'new_zealand') && row.data?.species === 'dog'
+}
+
+/** Requested tests, not negative results or completed treatments. */
+export function nzLabValue(key: string, row: CaseRow, data: Record<string, unknown>): string | boolean {
+  const nz = isNz2026Dog(row)
+  if (key === 'sample_type') return nz ? 'Serum + EDTA whole blood' : 'Serum'
+  if (key === 'babesia_serology' || key === 'snap') return data.species === 'dog'
+  if (key === 'babesia_pcr' || key === 'leishmania') return nz
+  if (key === 'draw_date' || key === 'apqa_date') {
+    const records = Array.isArray(data.infectious_disease_records) ? data.infectious_disease_records : []
+    const lab = key === 'draw_date' ? 'vbddl' : 'apqa_hq'
+    return records.filter(r => r?.lab === lab && r?.date).map(r => String(r.date)).sort().at(-1) ?? ''
+  }
+  if (key === 'apqa_en' || key === 'apqa_ko') {
+    if (!nz) return key === 'apqa_en' ? 'Brucellosis, Leptospirosis' : '뉴질랜드 입국 목적의 브루셀라, 렙토스피라 검사를 요청드립니다.'
+    const tests = nzApqaTests(data)
+    if (tests === null) return ''
+    const labels = key === 'apqa_en'
+      ? tests.map(t => t === 'brucella' ? 'Brucella canis' : 'Leptospira Canicola (MAT)')
+      : tests.map(t => t === 'brucella' ? '브루셀라' : '렙토스피라 Canicola MAT')
+    return labels.join(', ')
+  }
+  if (key.startsWith('apqa_brucella_') || key.startsWith('apqa_lepto_')) {
+    const disease = key.startsWith('apqa_brucella_') ? 'brucella' : 'lepto'
+    if (nz && !nzApqaTests(data)?.includes(disease)) return ''
+    if (key.endsWith('_name')) return disease === 'brucella' ? 'BRUCELLA CANIS' : 'LEPTOSPIROSIS (Canicola)'
+    return disease === 'brucella' ? 'RAPID SLIDE AGGLUTINATION TEST (RSAT)' : 'MICROSCOPIC AGGLUTINATION TEST (MAT)'
+  }
+  return ''
+}
+
+export function nzApqaTests(data: Record<string, unknown>): string[] | null {
+  const sex = String(data.sex ?? '')
+  const method = nzLeptoMethod(data)
+  if (!['male', 'female', 'neutered_male', 'spayed_female'].includes(sex) || !['mat', 'doxycycline'].includes(method)) return null
+  return [...(['male', 'female'].includes(sex) ? ['brucella'] : []), ...(method === 'mat' ? ['lepto'] : [])]
+}
+
+export function nzSupportingValue(key: string, data: Record<string, unknown>): string {
+  if (key === 'species_breed') return [data.species === 'dog' ? 'Dog' : data.species === 'cat' ? 'Cat' : '', data.breed_en].filter(Boolean).join(' / ')
+  if (key === 'lepto_mat_date') {
+    if (nzLeptoMethod(data) !== 'mat') return ''
+    const records = Array.isArray(data.infectious_disease_records) ? data.infectious_disease_records : []
+    return records.filter(r => r?.lab === 'apqa_hq' && r?.date).map(r => String(r.date)).sort().at(-1) ?? ''
+  }
+  if (key.startsWith('lepto_') && nzLeptoMethod(data) !== 'doxycycline') return ''
+  const value = data[`nz_${key}`]
+  return value == null ? '' : String(value).trim()
+}
+
+export function nz2026MissingLabels(formKey: string, row: CaseRow): string[] {
+  if (!['NZ26', 'NZ_LEPTO', 'NZ_DESEX'].includes(formKey) || row.data?.species !== 'dog') return []
+  const data = row.data ?? {}
+  const missing: string[] = []
+  if (formKey === 'NZ_DESEX') {
+    if (!['neutered_male', 'spayed_female'].includes(String(data.sex))) missing.push('중성화 여부 확인 (미중성화견 발급 불가)')
+    if (!data.nz_desexing_evidence) missing.push('중성화 확인 근거')
+    if (!data.nz_desexing_certificate_date) missing.push('중성화 증명서 발급일')
+    return missing
+  }
+  const method = nzLeptoMethod(data)
+  if (!['mat', 'doxycycline'].includes(method)) missing.push('렙토스피라 준비 방법')
+  if (method === 'mat' && !nzSupportingValue('lepto_mat_date', data)) missing.push('Canicola MAT 채혈일')
+  if (formKey === 'NZ_LEPTO' && method !== 'doxycycline') missing.push('독시사이클린 치료 경로 선택')
+  if (method !== 'doxycycline') return missing
+  for (const [key, label] of Object.entries({ start: '실제 투약 시작일', end: '실제 투약 종료일',
+    weight: '치료 당시 체중', daily_dose: '실제 일일 투여량', prescription_date: '처방일' })) {
+    if (!data[`nz_lepto_${key}`]) missing.push(`독시사이클린 ${label}`)
+  }
+  const first = String(data.nz_lepto_start ?? '')
+  const last = String(data.nz_lepto_end ?? '')
+  const departure = getDepartureDate(row, null) ?? ''
+  if (data.nz_lepto_weight && !(Number(data.nz_lepto_weight) > 0)) missing.push('치료 당시 체중 확인')
+  if (first && last) {
+    const days = (Date.parse(last) - Date.parse(first)) / 86400000 + 1
+    if (!Number.isFinite(days) || days !== 14) missing.push('독시사이클린 연속 14일 투약 기록 확인')
+    if (Number.isFinite(Date.parse(departure)) && (first < new Date(Date.parse(departure) - 30 * 86400000).toISOString().slice(0, 10) || last > departure)) {
+      missing.push('독시사이클린 출국 전 30일 이내 치료 기간 확인')
+    }
+  }
+  if (formKey === 'NZ_LEPTO' && !data.nz_lepto_certificate_date) missing.push('치료확인서 발급일')
+  return missing
+}
 
 export type NzIdPath = '6to12' | '3to6'
 
@@ -121,5 +212,9 @@ export function nz26StrikeFlags(cases: CaseRow[]): Set<string> {
   if (civ.length > 0) flags.add('civ_vac')
   const ext = Array.isArray(pd.external_parasite_dates) ? pd.external_parasite_dates : []
   if (ext.length < 3) flags.add('ext_no_extra')
+  // No selection leaves both options visible for review; it never asserts MAT by default.
+  const methods = datas.map(nzLeptoMethod)
+  if (methods.every(m => m === 'mat')) flags.add('lepto_mat')
+  if (methods.every(m => m === 'doxycycline')) flags.add('lepto_doxy')
   return flags
 }

@@ -1,5 +1,7 @@
 'use client'
 
+import { generateNZDesexing, generateNZLepto } from '@/lib/actions/generate-pdf'
+
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useCases } from './cases-context'
 import { formatDate } from '@/lib/utils'
@@ -54,6 +56,8 @@ const CERT_ACTIONS: Record<string, CertAction> = {
   auCat: generateAUCat,
   nz: generateNZ,
   nzId: generateNZId,
+  nzDesexing: generateNZDesexing,
+  nzLepto: generateNZLepto,
   ovd: generateOVD,
   rcf: generateRCF,
   vbc: generateVBC,
@@ -78,6 +82,8 @@ const CERT_FORM_KEYS: Record<string, string> = {
   auCat: 'AU_Cat',
   nz: 'NZ',
   nzId: 'NZ_ID',
+  nzDesexing: 'NZ_DESEX',
+  nzLepto: 'NZ_LEPTO',
   ovd: 'OVD',
   rcf: 'RCF',
   vbc: 'VBC',

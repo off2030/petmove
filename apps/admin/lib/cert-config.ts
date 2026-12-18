@@ -64,7 +64,9 @@ function normalize(raw: unknown): CertConfig {
 export function mergeCertDefaults(saved: CertConfig): CertConfig {
   const covered = new Set<string>()
   for (const r of saved.rules) for (const c of r.countries) covered.add(c)
-  const rules = [...saved.rules]
+  // Existing organizations already have an NZ rule; add the new supporting forms there too.
+  const rules = saved.rules.map(r => r.countries.includes('뉴질랜드')
+    ? { ...r, certs: Array.from(new Set([...r.certs, 'nzDesexing', 'nzLepto'])) } : r)
   for (const dr of DEFAULT_CERT_CONFIG.rules) {
     if (!dr.countries.some((c) => covered.has(c))) rules.push(dr)
   }
