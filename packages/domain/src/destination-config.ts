@@ -703,7 +703,9 @@ export const DESTINATION_OVERRIDES: Record<string, DestinationOverride> = {
     // 'india' / '인도' 는 'indonesia' / '인도네시아' 의 부분문자열이므로
     // getDestinationOverride 의 substring 매칭에서 indonesia 가 먼저 잡히도록 반드시 그 뒤에 위치.
     keywords: ['인도', 'india'],
+    // Work 필수 절차: 광견병·종합·켄넬코프·코로나. 기존 항체검사 기록도 유지한다.
     vaccines: ['rabies', 'rabies_titer', 'general', 'kennel', 'covid'],
+    extraFields: ['email', 'in_coat_markings', 'in_travel_history'],
   },
   // ── 튀르키예 — ⚠️ 카자흐스탄 한 벌 복제(2026-07-22). 수치는 아직 카자흐스탄 것 그대로다.
   //   나라별 규정 확정 후 수정 예정(사용자 지정 — "카자흐스탄 복사").

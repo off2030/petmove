@@ -224,6 +224,11 @@ export async function generateTW(caseId: string, opts?: GenerateOpts) {
   return generate('TW', caseId, opts)
 }
 
+/** AQCS Annexure 1.1.1 is a dog form; government endorsement is always blank. */
+export async function generateIN(caseId: string, opts?: GenerateOpts) {
+  return generate('IN', caseId, { ...opts, includeSignature: false })
+}
+
 /** 튀르키예(Türkiye) 수입용 오리진·수의 건강증명서 (TK.pdf). */
 export async function generateTK(caseId: string, opts?: GenerateOpts) {
   return generate('TK', caseId, opts)

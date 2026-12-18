@@ -61,6 +61,7 @@ export const ALL_CERTS: CertDefinition[] = [
   { key: 'sgp', label: 'SGP', type: 'single' },
   { key: 'aqs', label: 'AQS-279', type: 'single' },
   { key: 'tw', label: 'TW', type: 'single' },
+  { key: 'in', label: 'IN (인도)', type: 'single', species: 'dog' },
   { key: 'tk', label: 'TK', type: 'single' },
 ]
 
@@ -85,6 +86,7 @@ export const DEFAULT_CERT_CONFIG: CertConfig = {
     { countries: ['싱가포르'], certs: ['sgp'] },
     { countries: ['하와이'], certs: ['aqs'] },
     { countries: ['대만'], certs: ['tw'] },
+    { countries: ['인도'], certs: ['in'] },
   ],
 }
 

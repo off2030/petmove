@@ -20,6 +20,8 @@ export const SOURCE_LABELS: Record<string, string> = {
   document_owner_names_ko: '보호자·공동 보호자 한글 이름',
   phone: '전화번호',
   email: '이메일',
+  in_coat_markings: '인도 증명서 피모·특징 (영문)',
+  in_travel_history: '최근 2년 방문국가·기간 (영문)',
 
   // 주소
   address_kr: '한글 주소',

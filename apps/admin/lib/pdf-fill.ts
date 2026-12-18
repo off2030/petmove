@@ -34,7 +34,7 @@ import { nzImporterName, nzArrivalPort } from '@/lib/pdf-nz-consignment'
 import { nzCatParasiteDefaults } from '@/lib/pdf-nz-parasite'
 import { resolvePhForm1, appendPhForm1Continuation, collectPhForm1LongFields } from '@/lib/pdf-ph-form1'
 import type { CaseRow } from '@petmove/domain'
-import { documentOwnerNames } from '@petmove/domain'
+import { documentOwnerNames, todayKst } from '@petmove/domain'
 
 /* ─── Performance feature flags ────────────────────────────────────────
  * Flip any to `false` to revert to the original slower-but-safe behavior.
@@ -1287,6 +1287,27 @@ function resolveField(
   }
   const raw = source ? readSource(source, caseRow, data) : null
   if (transform?.startsWith('ph1:')) return resolvePhForm1(transform, data, caseRow)
+  if (transform?.startsWith('india:')) {
+    const key = transform.slice(6)
+    if (key === 'breed_name') {
+      const breed = String(data.breed_en ?? '').trim()
+      const name = String(caseRow.pet_name_en ?? '').trim()
+      return [breed, name ? `(Name: ${name})` : ''].filter(Boolean).join(' ')
+    }
+    // Preparation date only: never substitute it for an examination or treatment date.
+    if (key === 'issue_date') return fmtDate(todayKst())
+    const treatments = buildVaccineSequenceUnified(data, 1, allowedVaccines)
+      .filter(r => ['external', 'internal', 'combo', 'heartworm'].includes(r.kind)
+        && r.date.replace(/\//g, '-') <= todayKst())
+    if (key === 'treatment_type') return treatments.length ? 'Antiparasitic treatment' : ''
+    if (key === 'medication') {
+      return [...new Set(treatments.map(r => [
+        [r.name, r.manufacturer].filter(Boolean).join(' / '),
+        [r.serial ? `Batch ${r.serial}` : '', fmtDateDMY(r.date.replace(/\//g, '-'))].filter(Boolean).join('; '),
+      ].filter(Boolean).join('\n')))].join('\n')
+    }
+    return ''
+  }
 
   // APHIA Form 002: the second vaccine is the dose on the import permit,
   // not simply the second-most-recent dose. Never infer it from array order.
@@ -3710,6 +3731,9 @@ export async function fillPdf(formKey: string, caseRow: CaseRow, options?: FillO
 async function fillPdfCore(formKey: string, caseRow: CaseRow, options?: FillOptions): Promise<FillResult> {
   const form = MAPS[formKey]
   if (!form) return { ok: false, error: `Unknown form: ${formKey}` }
+  if (formKey === 'IN' && caseRow.data?.species !== 'dog') {
+    return { ok: false, error: 'Annexure 1.1.1은 반려견 전용 서식입니다.' }
+  }
 
   let templateBytes: Buffer
   try {

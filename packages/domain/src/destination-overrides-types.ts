@@ -78,6 +78,8 @@ export const NEW_ZEALAND_ENTRY_AIRPORT_OPTIONS: ExtraFieldOption[] = [
 ]
 
 export const EXTRA_FIELD_DEFS: Record<string, ExtraFieldDef> = {
+  in_coat_markings: { key: 'in_coat_markings', label: '인도 증명서 피모·특징 (영문)', type: 'text', placeholder: 'Long coat; distinguishing marks, if any' },
+  in_travel_history: { key: 'in_travel_history', label: '최근 2년 방문국가·기간 (영문)', type: 'longtext', placeholder: '방문국가와 기간. 해외 방문이 없으면 확인 후 None 입력' },
   // ── 연락처 / 주소 ──
   address_overseas: { key: 'address_overseas', label: '해외주소', type: 'text' },
   nz_importer_name: { key: 'nz_importer_name', label: '수입자 영문명', type: 'text', placeholder: 'Name of importer (consignee)' },

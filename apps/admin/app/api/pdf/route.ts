@@ -41,6 +41,7 @@ import {
   generateVBC,
   generateSGP,
   generateTW,
+  generateIN,
   generateTK,
   generateUKMulti,
   generateFormR11Multi,
@@ -76,6 +77,7 @@ type SinglePdfBody = {
     | 'VBC'
     | 'SGP'
     | 'TW'
+    | 'IN'
     | 'TK'
     | 'AQS_279'
     | 'CH'
@@ -160,6 +162,7 @@ const SINGLE_GENERATORS = {
   VBC: generateVBC,
   SGP: generateSGP,
   TW: generateTW,
+  IN: generateIN,
   TK: generateTK,
   AQS_279: generateAQS,
   CH: generateCH,

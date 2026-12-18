@@ -7339,5 +7339,66 @@
         "transform": "ph1:parasite:1:valid_until"
       }
     }
+  },
+  "IN": {
+    "template": "IN.pdf",
+    "description": "AQCS Annexure 1.1.1, original official guidance page 8. Dogs only; official veterinarian endorsement is never filled automatically.",
+    "filename": "IN_{pet_name}.pdf",
+    "dateFormat": "dmy",
+    "preserveTemplateText": true,
+    "fields": {
+      "owner_name": {
+        "source": "document_owner_names_en"
+      },
+      "owner_address": {
+        "source": "address_en"
+      },
+      "owner_phone": {
+        "source": "phone",
+        "transform": "phone_intl_kr"
+      },
+      "owner_email": {
+        "source": "email"
+      },
+      "breed_and_pet_name": {
+        "source": "breed_en",
+        "transform": "india:breed_name"
+      },
+      "date_of_birth": {
+        "source": "birth_date"
+      },
+      "sex": {
+        "source": "sex",
+        "transform": "sex_simple_en"
+      },
+      "colour": {
+        "source": "color_en"
+      },
+      "coat_markings": {
+        "source": "in_coat_markings"
+      },
+      "microchip": {
+        "source": "microchip"
+      },
+      "country_of_origin": {
+        "source": null,
+        "default": "Republic of Korea"
+      },
+      "countries_visited_past_two_years": {
+        "source": "in_travel_history"
+      },
+      "treatment_type": {
+        "source": null,
+        "transform": "india:treatment_type"
+      },
+      "medication": {
+        "source": null,
+        "transform": "india:medication"
+      },
+      "issue_date": {
+        "source": null,
+        "transform": "india:issue_date"
+      }
+    }
   }
 }
