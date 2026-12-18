@@ -357,26 +357,25 @@ function AlertRow({
   const shownBullets = variant === 'popup' ? bullets.slice(0, 3) : bullets
   const moreCount = bullets.length - shownBullets.length
   const shownNotes = variant === 'popup' ? [] : notes
+  const fullContent = item.content?.trim() || title
+  const actionHint = foreign
+    ? canSwitchOrg
+      ? `${orgLabel ?? '해당 조직'}${roParticle(orgLabel ?? '해당 조직')} 전환해 케이스 열기`
+      : `다른 조직(${orgLabel ?? '—'})의 알림입니다`
+    : clickable ? '케이스 상세로 이동' : null
 
   return (
-    <li className="border-b border-dotted border-border/50 last:border-b-0">
+    <li className="border-b border-dotted border-border/50 last:border-b-0" title={fullContent}>
       <button
         type="button"
         onClick={onOpen}
         disabled={!clickable}
-        title={
-          foreign
-            ? canSwitchOrg
-              ? `${orgLabel ?? '해당 조직'}${roParticle(orgLabel ?? '해당 조직')} 전환해 케이스 열기`
-              : `다른 조직(${orgLabel ?? '—'})의 알림입니다`
-            : clickable
-              ? '케이스 상세로 이동'
-              : undefined
-        }
+        title={[fullContent, actionHint].filter(Boolean).join('\n\n')}
         className={cn(
           'w-full text-left flex items-start gap-sm px-md transition-colors',
           variant === 'tab' ? 'py-3.5' : 'py-3',
-          clickable ? 'hover:bg-accent cursor-pointer' : 'cursor-default',
+          // 이동할 케이스가 없는 비활성 알림도 부모의 전체 내용 툴팁을 표시한다.
+          clickable ? 'hover:bg-accent cursor-pointer' : 'cursor-default pointer-events-none',
         )}
       >
         {/* 상태 dot — 검증/만료=amber, 그 외=sage. 읽은 항목은 흐리게. */}
