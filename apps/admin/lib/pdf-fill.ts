@@ -208,8 +208,9 @@ const MAPS = mappings as MappingsJson
 
 const LAB_INFO: Record<string, { name: string; country: string }> = {
   krsl:        { name: 'Komipharm Rabies Serology Laboratory', country: 'Republic of Korea' },
-  // 서울지역본부 검사과 정식 영문 표기 — 일본 FormAC·FormRE, 대만 Form 002 에 이 이름이 찍힌다.
-  apqa_seoul:  { name: 'Inspection Division, Seoul Regional Office of APQA', country: 'Republic of Korea' },
+  // MAFF 지정기관 목록의 서울지역본부 전염병검사과 정식 명칭 (https://www.maff.go.jp/aqs/animal/dog/lab.html).
+  // 일본 FormAC·FormRE, 대만 Form 002 에 공통으로 출력된다.
+  apqa_seoul:  { name: 'Infectious Disease Inspection Division, Seoul Regional Office of Animal and Plant Quarantine Agency (APQA)', country: 'Republic of Korea' },
   apqa_hq:     { name: 'Animal and Plant Quarantine Agency (APQA)', country: 'Republic of Korea' },
   apqa_eu:     { name: 'Animal and Plant Quarantine Agency (APQA)', country: 'Republic of Korea' },
   ksvdl_r:     { name: 'Kansas State Rabies Laboratory', country: 'United States of America' },
@@ -3554,6 +3555,17 @@ async function applyFontFixes(
     if (touchedFieldNames && !touchedFieldNames.has(field.getName())) continue
     const tf = field
     const text = tf.getText() ?? ''
+    // FormAC/FormRE의 한 줄 기관명 칸에서는 APQA 정식 명칭이 오른쪽에서 잘린다.
+    // 기존 두 줄 사이의 여백을 활용하고, 실제 글줄 높이와 내부 여백까지 확보한다.
+    const wrappedApqaName = text === LAB_INFO.apqa_seoul.name
+      && (tf.getName() === 'titer1_lab_name' || tf.getName() === 'titer_lab_name_1')
+    if (wrappedApqaName) {
+      tf.enableMultiline()
+      for (const widget of tf.acroField.getWidgets()) {
+        const rect = widget.getRectangle()
+        if (rect.height < 16) widget.setRectangle({ ...rect, y: rect.y - 2, height: 16 })
+      }
+    }
     // preserveTemplateText 모드: 템플릿 DA에 명시된 폰트 크기(>0)를 상한으로 사용.
     // 멀티라인은 폭 기반 wrap 시뮬레이션으로 실제 visual line 수를 반영해 줄여야
     // 마지막 줄이 잘리지 않음 (예: Invoice SHIPPER 블록 — 주소가 길어 wrap 되면 4 logical
@@ -3604,6 +3616,7 @@ async function applyFontFixes(
       }
     }
     if (size === null) size = computeMaxFontSize(tf, text, customFont)
+    if (wrappedApqaName) size = Math.min(size, 5)
     const da = PDFString.of(`/${fontName} ${size} Tf 0 g`)
     field.acroField.dict.set(PDFName.of('DA'), da)
     for (const w of field.acroField.getWidgets()) {
