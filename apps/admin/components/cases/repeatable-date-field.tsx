@@ -115,8 +115,8 @@ function getDetailHints(L: VaccineLookups, label: string, date: string, species:
       valid_until: addOneYear(date),
     }
   }
-  if (label === '켄넬코프') {
-    const r = L.lookupKennelCough()
+  if (label === '켄넬코프' || label === '코로나') {
+    const r = label === '코로나' ? L.lookupCovid(date) : L.lookupKennelCough()
     if (!r) return {}
     return {
       product: r.vaccine || r.product || undefined,

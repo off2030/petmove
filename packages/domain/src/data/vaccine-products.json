@@ -40,6 +40,7 @@
     { "vaccine": "Fluvax H3N2", "manufacturer": "CAVAC", "batch": "324CNFL03", "expiry": "2026-04-29" }
   ],
 
+  "covid": [],
   "kennel_cough": [
     { "vaccine": "Vanguard B", "manufacturer": "Zoetis", "batch": "791956", "expiry": "2028-01-12" }
   ],

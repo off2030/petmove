@@ -20,7 +20,7 @@ export type GenerateMultiPdfResult =
  * FormRE 는 타병원 접종도 그대로 노출 (1차 항체검사 후 룰만 적용). */
 const OTHER_HOSPITAL_EXCLUDED_FORMS = new Set(['Form25', 'Form25AuNz'])
 /** 타병원 접종 체크를 노출하는 백신 데이터 키. */
-const OTHER_HOSPITAL_VACCINE_KEYS = ['rabies_dates', 'general_vaccine_dates', 'civ_dates', 'kennel_cough_dates']
+const OTHER_HOSPITAL_VACCINE_KEYS = ['rabies_dates', 'general_vaccine_dates', 'civ_dates', 'kennel_cough_dates', 'covid_dates']
 
 /** 타병원 접종 기록을 제외한 data 객체 반환. 해당 배열만 필터, 나머지는 그대로. */
 function stripOtherHospitalRecords(data: Record<string, unknown>): Record<string, unknown> {

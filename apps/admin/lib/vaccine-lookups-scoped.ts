@@ -20,6 +20,7 @@ import {
   lookupComprehensive as defaultLookupComprehensive,
   lookupCiv as defaultLookupCiv,
   lookupKennelCough as defaultLookupKennelCough,
+  lookupCovid as defaultLookupCovid,
   lookupExternalParasite as defaultLookupExternalParasite,
   lookupInternalParasite as defaultLookupInternalParasite,
   lookupParasiteCombo as defaultLookupParasiteCombo,
@@ -35,6 +36,7 @@ const DEFAULT_LOOKUPS: VaccineLookups = {
   lookupComprehensive: defaultLookupComprehensive,
   lookupCiv: defaultLookupCiv,
   lookupKennelCough: defaultLookupKennelCough,
+  lookupCovid: defaultLookupCovid,
   lookupExternalParasite: defaultLookupExternalParasite,
   lookupInternalParasite: defaultLookupInternalParasite,
   lookupParasiteCombo: defaultLookupParasiteCombo,
@@ -71,6 +73,7 @@ export const lookupRabies: VaccineLookups['lookupRabies'] = (date) => current().
 export const lookupComprehensive: VaccineLookups['lookupComprehensive'] = (species, date) => current().lookupComprehensive(species, date)
 export const lookupCiv: VaccineLookups['lookupCiv'] = (date) => current().lookupCiv(date)
 export const lookupKennelCough: VaccineLookups['lookupKennelCough'] = () => current().lookupKennelCough()
+export const lookupCovid: VaccineLookups['lookupCovid'] = (date) => current().lookupCovid(date)
 export const lookupExternalParasite: VaccineLookups['lookupExternalParasite'] = (species, date, weight) => current().lookupExternalParasite(species, date, weight)
 export const lookupInternalParasite: VaccineLookups['lookupInternalParasite'] = (species, date, weight) => current().lookupInternalParasite(species, date, weight)
 export const lookupParasiteCombo: VaccineLookups['lookupParasiteCombo'] = (species, weight) => current().lookupParasiteCombo(species, weight)

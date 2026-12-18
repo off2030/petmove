@@ -20,6 +20,7 @@ import {
   lookupComprehensive,
   lookupCiv,
   lookupKennelCough,
+  lookupCovid,
   lookupHeartworm,
   lookupParasiteById,
   runWithOrgLookups,
@@ -639,13 +640,13 @@ interface OtherVacEntry {
   validity: string
   date: string
 }
-type OtherVacKind = 'rabies' | 'general' | 'civ' | 'kennel' | 'external' | 'internal' | 'combo' | 'heartworm'
+type OtherVacKind = 'rabies' | 'general' | 'civ' | 'kennel' | 'covid' | 'external' | 'internal' | 'combo' | 'heartworm'
 
 /**
  * 별지 제25호 (Form25 / Form25AuNz) "기타 예방접종 및 기생충 처치내역" 슬롯 시퀀스.
  *
  * 표시 순서 (사용자 요구):
- *   종합백신 → 독감(CIV) → 켄넬코프 → 외부구충 → 내부구충 → 심장사상충
+ *   종합백신 → 독감(CIV) → 켄넬코프 → 코로나 → 외부구충 → 내부구충 → 심장사상충
  * (광견병은 별도 dedicated 슬롯이라 여기 포함하지 않음.)
  *
  * 각 타입당 최대 `maxPerType` 회차까지, 슬롯에 들어가는 순서는
@@ -708,6 +709,13 @@ function buildVaccineSequenceUnified(
     for (const rec of latestAscending(data.kennel_cough_dates)) {
       const p = lookupKennelCough()
       out.push({ type: 'Vaccination', kind: 'kennel', ...applyRecOverrides(rec, p), validity: resolveValidityTo(rec, rec.date, 1), date: fmtDate(rec.date) })
+    }
+  }
+
+  // 코로나 — 인도 등에서 표시하는 개 코로나바이러스 접종.
+  if (allowed('covid') && species === 'dog') {
+    for (const rec of latestAscending(data.covid_dates)) {
+      out.push({ type: 'Vaccination', kind: 'covid', ...applyRecOverrides(rec, lookupCovid(rec.date)), validity: resolveValidityTo(rec, rec.date, 1), date: fmtDate(rec.date) })
     }
   }
 
@@ -795,6 +803,7 @@ function vhcTypeLabel(kind: OtherVacKind, species: string): string {
     case 'general': return species === 'cat' ? 'FVRCP' : 'DHPPL'
     case 'civ': return 'CIV'
     case 'kennel': return 'Kennel Cough'
+    case 'covid': return 'Canine Coronavirus'
     case 'external': return 'External Parasite'
     case 'internal': return 'Internal Parasite'
     case 'combo': return 'External & Internal Parasite'

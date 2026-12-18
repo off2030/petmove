@@ -29,6 +29,7 @@ export interface VaccineProductsData {
   comprehensive_cat: VaccineProduct[]
   civ: VaccineProduct[]
   kennel_cough: VaccineProduct[]
+  covid: VaccineProduct[]
   parasite_combo_dog: VaccineProduct[]
   parasite_combo_cat: VaccineProduct[]
   parasite_external_dog: VaccineProduct[]
@@ -46,6 +47,7 @@ export function emptyVaccineProductsData(): VaccineProductsData {
     comprehensive_cat: [],
     civ: [],
     kennel_cough: [],
+    covid: [],
     parasite_combo_dog: [],
     parasite_combo_cat: [],
     parasite_external_dog: [],
@@ -249,6 +251,7 @@ const CATEGORY_META: Record<string, CategoryMeta> = {
   comprehensive_cat:     { label: '종합백신 (고양이)',       section: '접종', species: 'cat' },
   civ:                   { label: 'CIV 독감',                section: '접종', species: 'dog' },
   kennel_cough:          { label: '켄넬코프 (강아지)',       section: '접종', species: 'dog' },
+  covid:                 { label: '코로나 (강아지)',          section: '접종', species: 'dog' },
   parasite_internal_dog: { label: '내부 구충',               section: '구충', species: 'common' },
   parasite_internal_cat: { label: '내부 구충',               section: '구충', species: 'common' },
   parasite_external_dog: { label: '외부 구충 (강아지)',      section: '구충', species: 'dog' },
@@ -300,6 +303,7 @@ export interface VaccineLookups {
   lookupComprehensive: (species: 'dog' | 'cat', vaccinationDate: string) => VaccineProduct | null
   lookupCiv: (vaccinationDate: string) => VaccineProduct | null
   lookupKennelCough: () => VaccineProduct | null
+  lookupCovid: (vaccinationDate: string) => VaccineProduct | null
   lookupExternalParasite: (species: 'dog' | 'cat', vaccinationDate: string, weightKg?: number) => VaccineProduct | null
   lookupInternalParasite: (species: 'dog' | 'cat', vaccinationDate: string, weightKg?: number) => VaccineProduct | null
   lookupParasiteCombo: (species: 'dog' | 'cat', weightKg: number) => VaccineProduct | null
@@ -400,6 +404,12 @@ export function createVaccineLookups(data: VaccineProductsData, defaults: Vaccin
 
   function lookupKennelCough(): VaccineProduct | null {
     return data.kennel_cough[0] ?? null
+  }
+
+  function lookupCovid(vaccinationDate: string): VaccineProduct | null {
+    const list = data.covid ?? []
+    // 제품 유효기한을 모르는 배치도 등록 가능. 유효기한은 추정하지 않는다.
+    return lookupByDateRange(list, vaccinationDate) ?? list.find(p => !p.expiry) ?? null
   }
 
   /**
@@ -627,6 +637,7 @@ export function createVaccineLookups(data: VaccineProductsData, defaults: Vaccin
     lookupComprehensive,
     lookupCiv,
     lookupKennelCough,
+    lookupCovid,
     lookupExternalParasite,
     lookupInternalParasite,
     lookupParasiteCombo,
@@ -649,6 +660,7 @@ export const lookupRabies = defaults.lookupRabies
 export const lookupComprehensive = defaults.lookupComprehensive
 export const lookupCiv = defaults.lookupCiv
 export const lookupKennelCough = defaults.lookupKennelCough
+export const lookupCovid = defaults.lookupCovid
 export const lookupExternalParasite = defaults.lookupExternalParasite
 export const lookupInternalParasite = defaults.lookupInternalParasite
 export const lookupParasiteCombo = defaults.lookupParasiteCombo

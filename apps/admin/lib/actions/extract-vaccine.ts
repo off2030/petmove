@@ -23,6 +23,7 @@ export type VaccineCategory =
   | 'comprehensive_cat'
   | 'civ'
   | 'kennel_cough'
+  | 'covid'
   | 'parasite_internal_dog'
   | 'parasite_external_dog'
   | 'parasite_external_cat'
@@ -103,6 +104,7 @@ CATEGORY CLASSIFICATION — classify each record into ONE of these codes based o
 - "comprehensive_cat" — 고양이 종합백신 (FVRCP). Examples: Nobivac Feline, Felocell, Purevax Feline, Fevac
 - "civ" — 개 인플루엔자 백신 (CIV). Examples: Nobivac Canine Flu, Vanguard CIV
 - "kennel_cough" — 켄넬코프 (Bordetella + Parainfluenza). Examples: Nobivac KC, Bronchi-Shield, Canigen KC
+- "covid" — 개 코로나바이러스 백신. Examples: Canishot CV (CAVAC)
 - "parasite_internal_dog" — 내부 구충제 (강아지·고양이 구분 없음). Examples: Drontal Plus, Drontal Cat, Milbemax (internal only), Canex
 - "parasite_external_dog" — 강아지 외부 구충제 (벼룩/진드기). Examples: Frontline Plus Dog, Advantix, Bravecto (topical/chewable flea-tick only), Seresto Dog collar
 - "parasite_external_cat" — 고양이 외부 구충제. Examples: Frontline Plus Cat, Advantage Cat, Revolution Cat (if flea-only)
