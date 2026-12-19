@@ -1,0 +1,4 @@
+interface:
+  display_name: "펫무브 인스타그램 내원 앨범"
+  short_description: "전날 내원 동물 사진을 골라 인스타그램 게시물을 임시저장하고 확인합니다"
+  default_prompt: "$petmove-instagram으로 전날 내원 동물 중 사진이 있는 대상의 게시물을 Meta에 임시저장해줘."
