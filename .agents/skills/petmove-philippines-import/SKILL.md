@@ -7,7 +7,7 @@ description: 펫무브워크 신고탭의 필리핀 반려견·반려묘 SPSIC �
 
 [업무 구조](../../../docs/work-management/README.md), [공통 권한](../../../docs/work-management/operations.md#필리핀-담당-상시-업무), [기기·공유 이력](../../../docs/laptop-daily-check-handoff.md)을 적용한다. 로잔동물의료센터의 필리핀 **수입 SPSIC** 담당이다. 다른 국가·수출 신고·일반 서류 준비로 상시 권한을 넓히지 않는다.
 
-**Chrome 브라우저 전용 도구만 사용하며 Windows 전체 제어로 대체하지 않는다.** 연결이 없을 때의 비UI 조회·기록·재개 기준도 위 공통 권한의 제어 경계를 따른다. 다른 스킬의 Windows 대체 절차는 이 담당에 적용하지 않는다.
+**Microsoft Edge 브라우저 전용 도구만 사용하며 Windows 전체 제어로 대체하지 않는다.** 연결이 없을 때의 비UI 조회·기록·재개 기준도 위 공통 권한의 제어 경계를 따른다. 다른 스킬의 Windows 대체 절차는 이 담당에 적용하지 않는다.
 
 ## 실행 순서
 
