@@ -77,7 +77,9 @@ function localSchedules(c) {
           state: a.status ?? "UNKNOWN",
           source_url: null,
           description: String(a.name).includes("인스타그램")
-            ? "전날 내원 동물의 사진으로 인스타그램 게시물을 작성·임시저장합니다."
+            ? String(a.name).includes("블로그")
+              ? "블로그 예약을 보충하고 전날 내원 동물의 인스타그램 게시물을 임시저장합니다."
+              : "전날 내원 동물의 사진으로 인스타그램 게시물을 작성·임시저장합니다."
             : content
             ? "실제 예약 발행 수를 확인하고 필요한 글을 작성·예약합니다."
             : "이메일·검사 대기와 기존 미완료 업무를 확인합니다.",

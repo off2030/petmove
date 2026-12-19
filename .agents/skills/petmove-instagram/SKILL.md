@@ -5,7 +5,7 @@ description: 펫무브워크 내원 동물의 사진으로 인스타그램 출�
 
 # 펫무브 인스타그램 내원 앨범
 
-시작에 저장소 `AGENTS.md`, `docs/work-management/README.md`, `docs/work-management/content.md`를 읽는다. 이 업무는 콘텐츠이며 검사·신고·서류의 공식 상태를 변경하지 않는다. 기존 네이버 콘텐츠 작업과 담당·예약을 분리한다.
+시작에 저장소 `AGENTS.md`, `docs/work-management/README.md`, `docs/work-management/content.md`를 읽는다. 이 업무는 콘텐츠이며 검사·신고·서류의 공식 상태를 변경하지 않는다. **기존 블로그 담당 채팅**(`01a16657-7b3a-7c93-8d25-652b50693724`)이 함께 맡고, 기존 매일 10:30 예약 **31**에서 블로그 업무 뒤 순차 실행한다. 별도 담당·예약을 새로 만들지 않는다. 블로그 예약 수가 충분하거나 블로그만 막혀도 인스타그램 확인을 생략하지 않는다. 두 채널의 실제 결과를 구분해 보고한다.
 
 ## 실행 범위와 권한
 
@@ -48,4 +48,4 @@ description: 펫무브워크 내원 동물의 사진으로 인스타그램 출�
 
 모든 대상은 ‘실제 저장 확인’, ‘이미 초안/게시됨 확인’, ‘사진 없음’, ‘확인/인증 필요’ 중 하나로 근거와 함께 설명되어야 한다. 사진이 없는 동물까지 만들었다고 보고하지 않는다. 실패·로그인·자료 대기·미확인 대상을 전체 완료로 처리하지 않는다. 결과 보고에는 생성 수·동물/목적지·Meta 위치와 남은 확인만 간결히 담는다.
 
-예약에는 실제 자동화 ID로 `automation-calendar.mjs start/finish`를 연결하고 고객 정보 없는 요약만 쓴다. 정상 저장 확인은 succeeded, 인증/판단 대기는 needs_attention, 오류는 failed, 실제 실행 생략은 skipped다. 예약 변경 후 `node scripts/automation-calendar.mjs sync`로 홈페이지 달력과 미전송 기록을 동기화한다. 저장 실패 시 로컬 outbox 보관을 확인한다.
+통합 콘텐츠 예약 **31**의 `automation-calendar.mjs start/finish`를 실행당 한 번씩 사용하고 고객 정보 없는 요약만 쓴다. 블로그·인스타그램 두 단계가 모두 검증됐을 때만 succeeded로 종료한다. 인증/판단 대기는 needs_attention, 오류는 failed, 실제 실행 생략은 skipped다. 한 채널의 대기·실패를 다른 채널의 성공으로 덮지 않는다. 예약 변경 후 `node scripts/automation-calendar.mjs sync`로 홈페이지 달력과 미전송 기록을 동기화한다. 저장 실패 시 로컬 outbox 보관을 확인한다.
