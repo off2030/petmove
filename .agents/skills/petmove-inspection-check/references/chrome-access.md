@@ -1,36 +1,13 @@
-# User's Chrome on Windows
+# Microsoft Edge 브라우저 연결과 복구
 
-**Philippine SPSIC work uses browser-only control.** Follow the [Philippine control boundary](../../../../docs/work-management/operations.md#필리핀-담당-상시-업무); the Windows Computer Use fallback below does not apply to that work. Missing browser tools are a connection blocker, not permission to control the whole desktop.
+기관·메일·카카오 화면은 [공통 브라우저 제어 기준](../../../../docs/work-management/operations.md#조회값은-화면pdf의-실제-선택-규칙으로-해석)에 따라 연결된 Edge의 브라우저 전용 도구로만 조작한다. 과거 Chrome·Windows 전체 제어 경로는 사용하지 않는다.
 
-Use an existing authenticated Chrome session for inspection-provider checks. Browser inventory and Windows app inventory are separate: `cua_repl` may list only the in-app browser and MCP Apps, or return `Browser is not available: chrome`, while the desktop Chrome remains accessible.
-
-Prefer the Chrome extension connection and the returned `profileName: 펫무브`. A Chrome profile choice is not a provider login and does not require a password. Do not launch a new generic Chrome/profile-picker window when the required authenticated profile is already connected. If the extension is not connected, explain the missing connection and ask for `@Chrome` rather than repeatedly trying the same failing Windows capture.
-
-After binding Chrome, name the session before claiming/opening tabs. `tabs.list()` only lists agent-owned tabs: an empty result does not mean the user's tabs are absent. Inspect `user.openTabs()`, choose the observed task-relevant tab and use `user.claimTab(...)`; use `tabs.get(...)` only for tabs the session already owns. Preserve an existing filled draft instead of navigating or reloading it.
-
-Changing extension file access can restart its connection. If the selected browser is explicitly unavailable, read the browser troubleshooting documentation and refresh inventory. Rebind the actual returned browser and reclaim the draft. Do not hardcode IDs or reselect a browser merely for an empty tab list.
-
-When the user mentions `@Chrome`, select that browser with `cua.getBrowser({id:'chrome'})` and follow its returned documentation. This route was verified on 2026-10-02 after the user explicitly mentioned Chrome: the extension browser became available, and both KRSL and eminwon logins succeeded by clicking the login button with saved credentials. Reuse the selected browser binding; do not hardcode its numeric ID. If no agent tabs exist, create tabs in that browser or inspect its user-owned tabs. Prefer this working browser route over Windows automation.
-
-Windows Computer Use may stop with `could not determine the current browser URL ... to enforce policy` even when it can list a Chrome window. Window discovery alone does not prove page access. Obey that stop and explain the blocker; do not repeatedly retry the same blocked window capture or describe Chrome itself as unavailable. A user-provided `@Chrome` connection is the verified browser route for this situation.
-
-When browser access does not expose Chrome:
-
-1. Read the available `computer-use:computer-use` skill and its `docs/guidance.md`, `docs/api.md`, and `docs/confirmations.md`. Follow their current interaction and recovery rules.
-2. Discover `mcp__node_repl__js` from the available tool metadata if deferred. In its persistent JavaScript session initialize the bundled runtime:
-
-   ```js
-   if (!globalThis.sky) {
-     const { sky } = await import('@oai/sky');
-     globalThis.sky = sky;
-   }
-   ```
-
-3. Call `sky.list_apps()` and select the Google Chrome app and task-relevant window from the returned objects. Never hardcode window IDs. If Chrome has no open window, launch the returned app ID and refresh the inventory.
-4. Use `sky.get_window_state` to inspect the selected Chrome window, then use the documented `sky` UI methods to navigate and read provider pages. Preserve the existing profile and saved login session. Keep forms unchanged for verification; for an explicitly authorized application, follow `application.md`.
-5. Do not report Chrome as unavailable merely because browser inventory omitted it. Report a blocker only after the available Windows route and its documented recovery have failed, or a human-only login step blocks progress. State the actual error or human action needed.
-
-This route was verified on 2026-10-02: `@oai/sky` imported successfully and `sky.list_apps()` returned a running Google Chrome window titled `펫무브워크 - Chrome`, despite Chrome being unavailable through `cua_repl` browser access. This verifies window discovery; provider login and application checks still require reading their pages.
+- 최신 연결 목록에서 실제 Edge와 업무 프로필을 확인하고 반환된 ID를 사용한다. 연결·탭 ID를 문서에 고정하지 않는다. 커널 초기화 뒤에는 최신 연결로 다시 준비한다.
+- 사용자 탭과 현재 작성본을 보존한다. 빈 agent 탭 목록이나 단일 탭의 debugger attach/selector/capture 오류를 전체 브라우저 미연결로 단정하지 않는다.
+- 공통 기준의 탭 닫기·새 탭/일반 창 재열기 복구를 먼저 수행하고, 실제 페이지 읽기·로그인 결과를 확인해 남은 업무를 계속한다. 같은 실패 호출만 반복하거나 기관 내용을 읽지 못한 채 점검을 종료하지 않는다. 관리 기능으로 창을 다룰 때는 현재 브라우저가 제공하는 management 문서를 읽고 사용자가 요청한 복구 범위만 다룬다.
+- 저장된 로그인으로 정상 로그인한다. 자동완성 직후 화면 반영이 지연될 수 있으므로 현재 페이지·로그인/로그아웃 표시로 결과를 확인한다. 연결 오류와 실제 로그인·인증 대기를 구분하고 비밀번호를 채팅으로 요구하지 않는다.
+- 실제 연결 끊김이 명시될 때만 최신 연결을 재선택한다. 이미 열린 탭을 복구할 때는 같은 브라우저 binding을 사용한다. UI 정책 중단·보안 경고를 다른 도구나 호스트로 우회하지 않는다.
+- 작성본·기존 신청번호·실제 발신 근거를 보존하고 복구 직후 중복 조회한다. 새 화면을 열었다는 이유로 신청·결제·고객 발송을 반복하지 않는다.
 
 ## 입력·첨부·다운로드 확인
 
@@ -42,9 +19,9 @@ FedEx에서 DOM 입력값만 바뀌고 저장 후 이전 값으로 돌아오면 
 
 ## 주소 검색 팝업 입력이 멈출 때
 
-KRSL의 `Kakao Postcode Service`와 APQA의 주소 검색 팝업에 적용한다. 사용자는 검사 신청 중 주소 검색 팝업을 **항상 일반 Chrome 창으로 옮겨 진행**하도록 상시 지시했다. 해당 주소 검색 탭의 일반 창 이동과 전면 전환은 별도 확인 없이 수행한다. 다른 탭의 이동·정리까지 허용한 지시로 확대하지 않는다.
+KRSL의 `Kakao Postcode Service`와 APQA의 주소 검색 팝업에 적용한다. 사용자는 검사 신청 중 주소 검색 팝업을 **항상 일반 Edge 창으로 옮겨 진행**하도록 상시 지시했다. 해당 주소 검색 탭의 일반 창 이동과 전면 전환은 별도 확인 없이 수행한다. 다른 탭의 이동·정리까지 허용한 지시로 확대하지 않는다.
 
-본문은 정상인데 주소 검색 팝업만 DOM 조회가 되고 클릭·키 입력·화면 캡처가 시간 초과되면, 같은 입력을 반복하거나 전체 Chrome 연결 실패로 보고하지 않는다. 읽기 전용 우편번호 속성을 변경하거나 주소 검색 결과를 임의 주입하지 않는다.
+본문은 정상인데 주소 검색 팝업만 DOM 조회가 되고 클릭·키 입력·화면 캡처가 시간 초과되면, 같은 입력을 반복하거나 전체 Edge 연결 실패로 보고하지 않는다. 읽기 전용 우편번호 속성을 변경하거나 주소 검색 결과를 임의 주입하지 않는다.
 
 1. 현재 팝업과 원래 수정 화면의 실제 탭 ID·창 ID를 확인한다. 기존 수정 화면과 작성값을 보존한다.
 2. 현재 브라우저 관리 기능 문서를 읽고, 위 상시 지시를 해당 주소 검색 탭 이동의 명시적 사용자 요청으로 적용한다. 같은 이동 허용을 매번 다시 묻지 않는다.
