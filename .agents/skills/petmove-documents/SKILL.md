@@ -7,6 +7,8 @@ description: 펫무브워크의 일반 서류 준비·출력, 수신 자료 보�
 
 [담당 범위](../../../docs/work-management/documents.md)와 [실무 운영 기준](../../../docs/work-management/operations.md)을 적용한다. 이 스킬은 서류 및 기타 담당 채팅의 진입점이며 공통 권한을 확대하지 않는다.
 
+네이버메일이나 카카오에 접속할 때는 [Edge 저장 계정 로그인 절차](references/edge-sign-in.md)를 따른다.
+
 ## 작업 선택
 
 - 카카오 서류·사진 대조·보관과 요청한 구조화 정보 입력: [자료 스킬](../petmove-kakao-documents/SKILL.md).

@@ -7,6 +7,8 @@ description: 로잔동물의료센터 정기 실무를 검사·일본 수입신�
 
 시작 전 저장소 `AGENTS.md`, [업무 구조](../../../docs/work-management/README.md), [실무 운영 기준](../../../docs/work-management/operations.md), [기기·공유 이력](../../../docs/laptop-daily-check-handoff.md)을 읽는다. 업무 PC의 기존 검사·일본·서류 담당은 월·화·수·금·토 10:30, 필리핀 담당은 목·일 포함 매일 10:30 한국 시간에 점검한다. 노트북은 명시적 수동 요청만 수행한다.
 
+네이버메일이나 카카오가 필요한 실행에서는 [Edge 저장 계정 로그인 절차](../petmove-documents/references/edge-sign-in.md)를 적용한 뒤 실제 받은메일함 또는 대상 채팅이 열렸는지 확인한다.
+
 [세 탭 실행·누락 검증 절차](references/daily-three-tabs.md)를 끝까지 수행한다. 임시 선별 요약을 새로 만들지 않고 `scripts/daily-review.mjs`를 사용한다. 현재 UI 조회 함수의 빌드가 실패하면 조회 경로 오류로 보고하고 부분 목록으로 완료하지 않는다.
 
 정기 담당은 [검사](../../../docs/work-management/inspection.md) `--scope inspection`, [일본 수입신고](../../../docs/work-management/japan.md) `--scope japan`, [서류 및 기타](../../../docs/work-management/documents.md) `--scope documents`, [필리핀 수입허가](../../../docs/work-management/philippines.md) `--scope philippines`다. 각자 자기 담당의 전체 대상을 시작·종료 합집합으로 검증하고 해당 채팅에서 보고한다. 이전 통합 예약은 중지했으며 `--scope all`은 명시적 수동 전체 점검에 사용한다. 담당 외 항목을 임의 완료로 표시하지 않는다.
