@@ -10,6 +10,7 @@ import type { CaseRow } from '@petmove/domain'
 import { createClient } from '@supabase/supabase-js'
 import { useSectionEditMode } from './section-edit-mode-context'
 import { useSignedAttachmentUrls } from '@/lib/use-signed-attachment-urls'
+import { AttachmentLink } from '@/components/ui/attachment-link'
 
 interface Attachment {
   name: string
@@ -157,19 +158,12 @@ export const AttachmentsField = forwardRef<AttachmentsFieldHandle, { caseId: str
           {attachments.length > 0 && (
             <ul className="space-y-1">
               {attachments.map((att, i) => (
-                <li key={i} className="group/item flex items-center gap-sm text-sm">
-                  <a
-                    href={(() => { const p = derivePath(att); return (p && signedUrls[p]) || '#' })()}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={(e) => {
-                      const p = derivePath(att)
-                      if (!p || !signedUrls[p]) e.preventDefault()
-                    }}
+                <li key={`${caseId}:${derivePath(att) ?? i}`} className="group/item flex items-center gap-sm text-sm">
+                  <AttachmentLink
+                    name={att.name}
+                    url={(() => { const p = derivePath(att); return p ? signedUrls[p] : null })()}
                     className="text-foreground hover:underline truncate"
-                  >
-                    {att.name}
-                  </a>
+                  />
                   <span className="text-xs text-muted-foreground shrink-0">
                     {formatSize(att.size)}
                   </span>

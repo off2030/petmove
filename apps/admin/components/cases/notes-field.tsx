@@ -12,6 +12,7 @@ import { supabaseBrowser as supabase } from '@/lib/supabase/browser'
 import { useSectionEditMode } from './section-edit-mode-context'
 import { useConfirm } from '@petmove/ui'
 import { useSignedAttachmentUrls } from '@/lib/use-signed-attachment-urls'
+import { AttachmentLink } from '@/components/ui/attachment-link'
 
 /* ── Types ── */
 
@@ -417,21 +418,14 @@ export function NotesField({ caseId, caseRow }: { caseId: string; caseRow: CaseR
 
           {/* ── File attachments ── */}
           {notes.map((note, i) => note.type === 'file' && (
-            <div key={i} className="group/item flex items-start gap-sm">
+            <div key={`${caseId}:${derivePath(note) ?? i}`} className="group/item flex items-start gap-sm">
               <div className="flex items-center gap-sm flex-1 min-w-0 py-1">
                 <span className="text-muted-foreground/60 text-xs shrink-0">📎</span>
-                <a
-                  href={(() => { const p = derivePath(note); return (p && signedUrls[p]) || '#' })()}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <AttachmentLink
+                  name={note.name}
+                  url={(() => { const p = derivePath(note); return p ? signedUrls[p] : null })()}
                   className="text-sm text-foreground hover:underline truncate"
-                  onClick={(e) => {
-                    const p = derivePath(note)
-                    if (!p || !signedUrls[p]) e.preventDefault()
-                  }}
-                >
-                  {note.name}
-                </a>
+                />
                 <span className="text-xs text-muted-foreground shrink-0">
                   {formatSize(note.size)}
                 </span>
