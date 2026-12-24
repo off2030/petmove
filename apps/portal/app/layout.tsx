@@ -5,6 +5,7 @@ import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css'
 import './globals.css'
 import { ConfirmProvider } from '@petmove/ui'
 import { ServiceWorkerRegister } from '@/components/sw-register'
+import { AppInstallPromo } from '@/components/app-install-promo'
 import { NativeSplash } from '@/components/native-splash'
 import { NativeAuthListener } from '@/components/native-auth-listener'
 import { NotificationTapListener } from '@/components/notification-tap-listener'
@@ -55,8 +56,7 @@ export default function RootLayout({
           <link rel="preconnect" href={process.env.NEXT_PUBLIC_SUPABASE_URL} crossOrigin="anonymous" />
         )}
         <ServiceWorkerRegister />
-        {/* 접속 시 자동으로 뜨던 앱 설치 권유 시트는 뺐다(2026-12-24, 웹 우선 전환) — 폰 브라우저로
-            들어온 사람도 웹에서 그대로 준비한다. 앱 안내는 설정 > 일정 알림 토글에만 남는다. */}
+        <AppInstallPromo />
         <NativeSplash />
         <NativeAuthListener />
         <NotificationTapListener />
