@@ -1578,7 +1578,11 @@ export function ServicesView({
             )}
           </div>
 
-          <div style={{ marginTop: 18, display: 'flex', flexDirection: 'column', gap: 14 }}>
+          {/* pm-svc-offers — PC 겉틀(components/desk)이 이 목록을 2칸으로 나란히 놓는다. */}
+          <div
+            className="pm-svc-offers"
+            style={{ marginTop: 18, display: 'flex', flexDirection: 'column', gap: 14 }}
+          >
             {offers.map((o) => (
               <ServiceCard key={o.title} offer={o} onOpen={() => router.push(`/services?service=${o.slug}`)} />
             ))}

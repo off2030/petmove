@@ -89,7 +89,8 @@ const FeedbackScreen = dynamic(
   { loading: () => <TabSkeleton rows={3} /> },
 )
 // 안내(leaf) 페이지 — 정적 데이터 client 화면. 슬러그 명단은 tab-nav 의 SHELL_GUIDE_SLUGS.
-const GUIDE_SCREENS: Record<string, ReturnType<typeof dynamic>> = {
+// (export — PC 겉틀 components/desk/desk-shell.tsx 가 같은 명단을 쓴다.)
+export const GUIDE_SCREENS: Record<string, ReturnType<typeof dynamic>> = {
   'jp-quarantine-contacts': dynamic(() => import('@/components/guide/jp-quarantine-contacts'), {
     loading: () => <TabSkeleton rows={3} />,
   }),

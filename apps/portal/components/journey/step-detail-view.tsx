@@ -3774,7 +3774,7 @@ export function StepDetailView({
             paddingLeft: 20,
             paddingRight: 20,
             // bottom-nav 영역(content 41px + max(safe-area, 12px)) 만큼 비워둠 + 12px gap
-            paddingBottom: 'calc(max(env(safe-area-inset-bottom, 0px), 12px) + 53px)',
+            paddingBottom: 'calc(max(env(safe-area-inset-bottom, 0px), 12px) + var(--pm-nav-clear, 53px))',
             background:
               'linear-gradient(180deg, rgb(var(--pm-bg-rgb) / 0) 0%, rgb(var(--pm-bg-rgb) / .92) 30%, rgb(var(--pm-bg-rgb) / .92) 100%)',
             backdropFilter: 'blur(20px)',

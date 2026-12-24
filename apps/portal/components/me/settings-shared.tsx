@@ -292,7 +292,7 @@ export function StickySaveBar({
         paddingLeft: 20,
         paddingRight: 20,
         // 키보드가 올라오면 하단 탭바가 숨으므로 탭바 자리(53px)는 뺀다.
-        paddingBottom: keyboardUp ? 12 : 'calc(max(env(safe-area-inset-bottom, 0px), 12px) + 53px)',
+        paddingBottom: keyboardUp ? 12 : 'calc(max(env(safe-area-inset-bottom, 0px), 12px) + var(--pm-nav-clear, 53px))',
         // 흰 배경 화면에선 그라데이션도 흰색 기반 — 회색 띠 방지 (경로 자동 판정).
         background: `linear-gradient(180deg, rgb(var(${barRgbVar}) / 0) 0%, rgb(var(${barRgbVar}) / .92) 30%, rgb(var(${barRgbVar}) / .92) 100%)`,
         backdropFilter: 'blur(20px)',

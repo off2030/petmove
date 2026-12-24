@@ -14,6 +14,9 @@ import { listMyCases } from '@/lib/actions/cases'
 import { ensureMyProfile } from '@/lib/actions/profile'
 import { getPartnerOrgsByIds, listAvailableOrgs, type PartnerOrg } from '@/lib/actions/partners'
 import { TabSkeleton } from '@/components/portal-shell/tab-skeleton'
+import { DeskSwitch } from '@/components/desk/desk-switch'
+import { DESK_COOKIE } from '@/lib/desk/constants'
+import { isOperatorUser } from '@/lib/desk/operator'
 
 export const dynamic = 'force-dynamic'
 
@@ -58,8 +61,12 @@ function BootSkeleton() {
 }
 
 async function AuthedBody({ children }: { children: React.ReactNode }) {
-  const previewToken = (await cookies()).get('pm_preview')?.value
+  const cookieStore = await cookies()
+  const previewToken = cookieStore.get('pm_preview')?.value
   const previewPayload = previewToken ? verifyPreviewToken(previewToken) : null
+  // PC 배치(비공개 시안)의 직전 폭 판정 — 운영자에게만 쓰인다(DeskSwitch 참고).
+  const deskHint = cookieStore.get(DESK_COOKIE)?.value
+  const deskInitialWide = deskHint === '1' ? true : deskHint === '0' ? false : null
 
   if (previewPayload) {
     const cases = await loadPreviewCases(previewPayload.caseId)
@@ -76,7 +83,13 @@ async function AuthedBody({ children }: { children: React.ReactNode }) {
         userEmail={null}
         previewMode
       >
-        <Shell preview>{children}</Shell>
+        {/* 미리보기에서 PC 배치는 로컬 개발 확인용으로만 — 운영 배포에선 종전 그대로. */}
+        <Shell
+          preview
+          desk={process.env.NODE_ENV === 'development' ? { initialWide: deskInitialWide } : null}
+        >
+          {children}
+        </Shell>
       </CaseDataProvider>
     )
   }
@@ -87,10 +100,12 @@ async function AuthedBody({ children }: { children: React.ReactNode }) {
   // ensureMyProfile: 프로필 행이 없으면(Apple 로그인이 /auth/callback 을 우회해 생성 안 됨)
   // 진입 시 자가 생성 — 아바타·설정 저장이 "프로파일을 찾을 수 없습니다"로 실패하던 것 해소.
   // listAvailableOrgs 는 cases 와 무관 — 첫 라운드에 같이 태워 왕복 한 번을 줄인다(콜드 스타트).
-  const [casesResult, profileResult, transportOrgsResult] = await Promise.all([
+  // isOperatorUser: PC 화면(비공개 시안) 노출 조건 — 운영자 계정만. 같은 라운드에 병렬로.
+  const [casesResult, profileResult, transportOrgsResult, isOperator] = await Promise.all([
     listMyCases(),
     ensureMyProfile(),
     listAvailableOrgs('transport'),
+    isOperatorUser(),
   ])
   const cases = casesResult.ok ? casesResult.value : []
   const profile = profileResult.ok ? profileResult.value : null
@@ -116,7 +131,7 @@ async function AuthedBody({ children }: { children: React.ReactNode }) {
       initialTransportAvailable={transportAvailable}
       userEmail={user.email ?? null}
     >
-      <Shell>{children}</Shell>
+      <Shell desk={isOperator ? { initialWide: deskInitialWide } : null}>{children}</Shell>
     </CaseDataProvider>
   )
 }
@@ -188,11 +203,17 @@ async function loadPreviewCases(caseId: string): Promise<CaseRow[]> {
 function Shell({
   children,
   preview = false,
+  desk = null,
 }: {
   children: React.ReactNode
   preview?: boolean
+  /**
+   * PC 배치(비공개 시안) — 운영자 계정일 때만 값이 온다. null(보호자)이면 종전 모바일 셸만
+   * 그리고 DeskSwitch 를 거치지 않는다. 값이 있으면 넓은 화면에서 PC 겉틀로 바뀐다.
+   */
+  desk?: { initialWide: boolean | null } | null
 }) {
-  return (
+  const mobile = (
     <div
       style={{
         background: 'var(--pm-bg)',
@@ -237,5 +258,11 @@ function Shell({
       </main>
       <BottomNav />
     </div>
+  )
+  if (!desk) return mobile
+  return (
+    <DeskSwitch initialWide={desk.initialWide} preview={preview} mobile={mobile}>
+      {children}
+    </DeskSwitch>
   )
 }
