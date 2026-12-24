@@ -2888,6 +2888,7 @@ export function StepDetailView({
         {/* Back link — 서류 상세와 동일한 chevron + 작은 라벨 스타일. */}
         <Link
           href={journeyHref}
+          className="pm-back-link"
           style={{
             ...monoCap,
             display: 'inline-flex',

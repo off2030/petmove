@@ -2,7 +2,7 @@
 
 import dynamic from 'next/dynamic'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { JOURNEY_STEP_CATALOG, getStepsForCase, resolveDone } from '@petmove/domain'
 import { useCase, useCases } from '@/components/portal-shell/case-data-provider'
 import {
@@ -19,6 +19,7 @@ import { TabSkeleton } from '@/components/portal-shell/tab-skeleton'
 import { activeDestinationView } from '@/lib/cases/active-destination'
 import { buildDocsView } from '@/lib/docs/catalog'
 import { hasJourney } from '@/lib/cases/journey-filter'
+import { signOut } from '@/lib/actions/profile'
 
 /**
  * PC 겉틀 — 운영자 전용 비공개 시안 (2026-12). DeskSwitch 가 넓은 화면에서만 mount.
@@ -30,8 +31,11 @@ import { hasJourney } from '@/lib/cases/journey-filter'
  *  - 부품: JourneyTab·StepDetailScreen·DocsTab … 모바일 화면을 그대로 가져다 놓는다.
  *  - 배치: 모바일은 '목록 → 눌러서 상세'(한 번에 한 화면), PC 는 목록과 상세를 나란히.
  *
- * 겉틀: 윗줄 = 펫무브 페이지(www)와 이어지는 공통 메뉴(가이드·맡기기·문의 + 내 여정),
- *       아랫줄 = 내 여정 구역 메뉴(준비·서류·내 정보 + 설정). 하단 탭은 없다.
+ * 겉틀(2026-12-24 설계안 1단계): 메뉴 한 줄. 왼쪽 = 폰 하단 탭과 같은 이름·순서(준비·서류·
+ *       맡기기·내 정보), 오른쪽 = 펫무브 페이지로 가는 가이드·문의 + 계정 메뉴(설정·로그아웃 —
+ *       폰의 '더보기' 자리). 하단 탭은 없다.
+ * 준비·서류 = 왼쪽 목록(준비는 압축 모드: 낮은 사진 띠 + 한 줄짜리 단계) + 오른쪽 상세.
+ *       오른쪽 칸에선 '뒤로 가기' 링크를 숨기고(목록이 옆에 있다), 파일을 끌어다 놓으면 첨부된다.
  *
  * 모바일 화면 부품 안의 position:fixed 요소(저장 바·되돌리기 토스트 등)는 칸(DeskPane)의
  * transform 이 컨테이닝 블록이 되어 **그 칸 안에** 붙는다 — 부품을 고치지 않고 칸에 가둔다.
@@ -133,7 +137,7 @@ export function DeskShell({
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const router = useRouter()
-  const { cases } = useCases()
+  const { cases, profile, userEmail } = useCases()
   const navGuard = useNavGuard()
 
   const section = sectionFromPath(pathname)
@@ -303,15 +307,17 @@ export function DeskShell({
         ['--pm-nav-clear' as string]: '0px',
       }}
     >
-      {/* 윗줄 — 펫무브 페이지(www)와 같은 메뉴. 내 여정 구역에선 '내 여정' 이 켜진다. */}
+      {/* 메뉴 한 줄 — 왼쪽은 폰 하단 탭과 같은 이름·순서, 오른쪽은 가이드·문의 + 계정. */}
       <header
         style={{
           flexShrink: 0,
           background: 'var(--pm-surface)',
           borderBottom: '.5px solid var(--pm-line)',
+          position: 'relative',
+          zIndex: 30,
         }}
       >
-        <div style={{ ...container, height: 60, display: 'flex', alignItems: 'center', gap: 36 }}>
+        <div style={{ ...container, height: 56, display: 'flex', alignItems: 'stretch', gap: 32 }}>
           <a
             href={journeyHref}
             onClick={go(journeyHref)}
@@ -329,96 +335,56 @@ export function DeskShell({
             <LogoMark size={26} />
             <span>펫무브</span>
           </a>
-          <nav style={{ display: 'flex', alignItems: 'center', gap: 28, fontSize: 15 }}>
+          <nav style={{ display: 'flex', alignItems: 'stretch', gap: 26 }}>
+            {!onboarding && (
+              <>
+                <a href={journeyHref} onClick={go(journeyHref)} style={subLink(section.kind === 'journey')}>
+                  준비
+                </a>
+                <a href={docsHref} onClick={go(docsHref)} style={subLink(section.kind === 'docs')}>
+                  서류
+                </a>
+              </>
+            )}
+            <a href="/services" onClick={go('/services')} style={subLink(inServices)}>
+              맡기기
+            </a>
+            {!onboarding && (
+              <a href="/me" onClick={go('/me')} style={subLink(section.kind === 'me')}>
+                내 정보
+              </a>
+            )}
+          </nav>
+          <span style={{ flex: 1 }} />
+          <div style={{ display: 'flex', alignItems: 'center', gap: 22, fontSize: 14 }}>
+            <span
+              title="운영자 계정으로 로그인했을 때만 보이는 PC 화면 시안이에요"
+              style={{
+                fontSize: 12,
+                fontWeight: 600,
+                color: 'var(--pm-ink-2)',
+                background: 'var(--pm-bg)',
+                border: '.5px solid var(--pm-line-2)',
+                borderRadius: 999,
+                padding: '4px 10px',
+              }}
+            >
+              비공개 시안
+            </span>
             <a href={`${WWW}/guide/`} style={topLink(false)}>
               가이드
-            </a>
-            <a href="/services" onClick={go('/services')} style={topLink(inServices)}>
-              맡기기
             </a>
             <a href={`${WWW}/contact/`} style={topLink(false)}>
               문의
             </a>
-          </nav>
-          <span style={{ flex: 1 }} />
-          <span
-            title="운영자 계정으로 로그인했을 때만 보이는 PC 화면 시안이에요"
-            style={{
-              fontSize: 12,
-              fontWeight: 600,
-              color: 'var(--pm-ink-2)',
-              background: 'var(--pm-bg)',
-              border: '.5px solid var(--pm-line-2)',
-              borderRadius: 999,
-              padding: '4px 10px',
-            }}
-          >
-            비공개 시안
-          </span>
-          <a
-            href={journeyHref}
-            onClick={go(journeyHref)}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              height: 36,
-              padding: '0 16px',
-              borderRadius: 999,
-              fontSize: 14,
-              fontWeight: 700,
-              textDecoration: 'none',
-              // 내 여정 구역 안 = 채움(현재 위치), 밖(맡기기) = 테두리(돌아가는 길).
-              background: inServices ? 'transparent' : 'var(--pm-accent)',
-              color: inServices ? 'var(--pm-ink)' : '#fff',
-              border: inServices ? '1px solid var(--pm-line-2)' : '1px solid var(--pm-accent)',
-            }}
-          >
-            내 여정
-          </a>
+            <AccountMenu
+              name={profile?.display_name ?? null}
+              email={userEmail}
+              settingsActive={section.kind === 'settings'}
+              onSettings={go('/settings')}
+            />
+          </div>
         </div>
-        {/* 아랫줄 — 내 여정 구역 메뉴. 공개 성격의 맡기기와 동물 등록 전(환영)엔 숨긴다. */}
-        {!inServices && !onboarding && (
-          <div
-            style={{
-              ...container,
-              height: 46,
-              display: 'flex',
-              alignItems: 'stretch',
-              gap: 28,
-              borderTop: '.5px solid var(--pm-line)',
-            }}
-          >
-            <a href={journeyHref} onClick={go(journeyHref)} style={subLink(section.kind === 'journey')}>
-              준비
-            </a>
-            <a href={docsHref} onClick={go(docsHref)} style={subLink(section.kind === 'docs')}>
-              서류
-            </a>
-            <a href="/me" onClick={go('/me')} style={subLink(section.kind === 'me')}>
-              내 정보
-            </a>
-            <span style={{ flex: 1 }} />
-            <a href="/settings" onClick={go('/settings')} style={subLink(section.kind === 'settings')}>
-              설정
-            </a>
-          </div>
-        )}
-        {onboarding && (
-          <div
-            style={{
-              ...container,
-              height: 46,
-              display: 'flex',
-              alignItems: 'stretch',
-              justifyContent: 'flex-end',
-              borderTop: '.5px solid var(--pm-line)',
-            }}
-          >
-            <a href="/settings" onClick={go('/settings')} style={subLink(section.kind === 'settings')}>
-              설정
-            </a>
-          </div>
-        )}
       </header>
       {preview ? (
         <div className="pm-preview-ro" style={{ display: 'contents' }}>
@@ -452,12 +418,15 @@ function subLink(active: boolean): React.CSSProperties {
   return {
     display: 'inline-flex',
     alignItems: 'center',
-    fontSize: 14.5,
+    fontSize: 15,
     fontWeight: active ? 700 : 500,
     color: active ? 'var(--pm-ink)' : 'var(--pm-ink-2)',
     textDecoration: 'none',
-    // 켜진 메뉴 = 잉크 밑줄(하단 탭의 '잉크 반전' 문법을 줄 하나로 옮김).
-    boxShadow: active ? 'inset 0 -2px 0 var(--pm-ink)' : 'none',
+    // 켜진 메뉴 = 잉크 밑줄(하단 탭의 '잉크 반전' 문법을 줄 하나로 옮김). inset 그림자는
+    // 배율 150% 화면에서 양옆에 가는 선이 비쳐 실제 테두리로 그린다.
+    boxSizing: 'border-box',
+    borderTop: '2px solid transparent',
+    borderBottom: `2px solid ${active ? 'var(--pm-ink)' : 'transparent'}`,
   }
 }
 
@@ -493,15 +462,23 @@ function DeskPane({
   )
 }
 
-/** 목록(왼쪽) + 상세(오른쪽) 나란히. selectedHref = 왼쪽 목록에서 지금 열린 행 표시용. */
+/**
+ * 목록(왼쪽) + 상세(오른쪽) 나란히. selectedHref = 왼쪽 목록에서 지금 열린 행 표시용.
+ *  - tight: 행이 촘촘한 목록(준비 압축 모드) — 켜진 행 표시가 위아래 행을 덮지 않게 좌우로만 번진다.
+ *  - dropUpload: 오른쪽 칸에 파일을 끌어다 놓으면 그 화면의 '파일 추가'로 넘긴다(준비·서류).
+ */
 function Split({
   left,
   right,
   selectedHref,
+  tight = false,
+  dropUpload = false,
 }: {
   left: React.ReactNode
   right: React.ReactNode
   selectedHref: string | null
+  tight?: boolean
+  dropUpload?: boolean
 }) {
   return (
     <div
@@ -509,7 +486,7 @@ function Split({
         ...container,
         height: '100%',
         display: 'grid',
-        gridTemplateColumns: 'minmax(360px, 440px) minmax(0, 1fr)',
+        gridTemplateColumns: 'minmax(340px, 400px) minmax(0, 1fr)',
       }}
     >
       {/* 지금 열린 행 표시 — 부품을 고치지 않고 href 로 짚는다(?dest 유무 둘 다). */}
@@ -518,17 +495,275 @@ function Split({
           .pm-desk-list a[href="${selectedHref}"],
           .pm-desk-list a[href^="${selectedHref}?"] {
             background-color: var(--pm-accent-soft) !important;
-            box-shadow: 0 0 0 8px var(--pm-accent-soft);
-            border-radius: 6px;
+            box-shadow: ${
+              tight
+                ? '-10px 0 0 var(--pm-accent-soft), 10px 0 0 var(--pm-accent-soft)'
+                : '0 0 0 8px var(--pm-accent-soft)'
+            };
+            border-radius: ${tight ? '0' : '6px'};
           }
         `}</style>
       )}
+      {/* 오른쪽 칸에선 '뒤로 가기'가 필요 없다 — 목록이 바로 옆에 있다. */}
+      <style>{`.pm-desk-detail .pm-back-link { display: none !important; }`}</style>
       <DeskPane className="pm-desk-list">{left}</DeskPane>
       <div style={{ minWidth: 0, height: '100%', borderLeft: '.5px solid var(--pm-line)' }}>
-        <DeskPane>
-          <div style={{ maxWidth: 720, margin: '0 auto', minHeight: '100%' }}>{right}</div>
-        </DeskPane>
+        <DropZone enabled={dropUpload}>
+          <DeskPane className="pm-desk-detail">
+            <div style={{ maxWidth: 720, margin: '0 auto', minHeight: '100%' }}>{right}</div>
+          </DeskPane>
+        </DropZone>
       </div>
+    </div>
+  )
+}
+
+/**
+ * 파일 끌어다 놓기 — PC 전용 편의. 칸 안의 '파일 추가'(숨은 file input)에 놓인 파일을 넘겨
+ * 그 화면이 원래 하던 올리기(크기 검사·서버 저장)를 그대로 태운다 — 올리기 로직을 새로 만들지 않는다.
+ * 놓은 자리에서 가장 가까운 '파일 추가'를 고른다. 한 번에 한 개(여러 개를 놓으면 첫 파일).
+ * 읽기 전용 미리보기(.pm-preview-ro)와 '파일 추가'가 없는 화면에선 아무 일도 하지 않는다.
+ */
+function DropZone({ enabled, children }: { enabled: boolean; children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const depth = useRef(0)
+  const [over, setOver] = useState(false)
+
+  const hasFiles = (e: React.DragEvent) => Array.from(e.dataTransfer.types).includes('Files')
+  const targets = () => {
+    const root = ref.current
+    if (!root || root.closest('.pm-preview-ro')) return []
+    return Array.from(root.querySelectorAll<HTMLInputElement>('input[type="file"]')).filter(
+      (i) => !i.disabled && !i.matches(':disabled'),
+    )
+  }
+
+  if (!enabled) return <>{children}</>
+  return (
+    <div
+      ref={ref}
+      style={{ position: 'relative', height: '100%' }}
+      onDragEnter={(e) => {
+        if (!hasFiles(e)) return
+        e.preventDefault()
+        depth.current += 1
+        if (targets().length > 0) setOver(true)
+      }}
+      onDragOver={(e) => {
+        if (!hasFiles(e)) return
+        // 기본 동작(브라우저가 그 파일을 열어 화면을 떠남)을 항상 막는다.
+        e.preventDefault()
+        e.dataTransfer.dropEffect = targets().length > 0 ? 'copy' : 'none'
+      }}
+      onDragLeave={(e) => {
+        if (!hasFiles(e)) return
+        depth.current = Math.max(0, depth.current - 1)
+        if (depth.current === 0) setOver(false)
+      }}
+      onDrop={(e) => {
+        if (!hasFiles(e)) return
+        e.preventDefault()
+        depth.current = 0
+        setOver(false)
+        const file = e.dataTransfer.files?.[0]
+        const inputs = targets()
+        if (!file || inputs.length === 0) return
+        const y = e.clientY
+        const dist = (i: HTMLInputElement) => {
+          const r = (i.parentElement ?? i).getBoundingClientRect()
+          return y < r.top ? r.top - y : y > r.bottom ? y - r.bottom : 0
+        }
+        const input = inputs.reduce((best, i) => (dist(i) < dist(best) ? i : best), inputs[0])
+        const dt = new DataTransfer()
+        dt.items.add(file)
+        input.files = dt.files
+        input.dispatchEvent(new Event('change', { bubbles: true }))
+      }}
+    >
+      {children}
+      {over && (
+        <div
+          aria-hidden
+          style={{
+            position: 'absolute',
+            inset: 12,
+            zIndex: 20,
+            pointerEvents: 'none',
+            borderRadius: 16,
+            border: '2px dashed var(--pm-accent)',
+            background: 'color-mix(in srgb, var(--pm-accent-soft) 82%, transparent)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            fontSize: 16,
+            fontWeight: 700,
+            color: 'var(--pm-accent-ink, var(--pm-ink))',
+          }}
+        >
+          여기에 놓으면 첨부돼요
+        </div>
+      )}
+    </div>
+  )
+}
+
+/**
+ * 계정 메뉴 — 폰의 '더보기'(=설정) 자리. 설정과 로그아웃을 한 번에.
+ * 미리보기(로그인 세션 없음)에선 로그아웃을 숨긴다.
+ */
+function AccountMenu({
+  name,
+  email,
+  settingsActive,
+  onSettings,
+}: {
+  name: string | null
+  email: string | null
+  settingsActive: boolean
+  onSettings: (e: React.MouseEvent) => void
+}) {
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!open) return
+    const onDown = (e: MouseEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false)
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('mousedown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', onDown)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+
+  const label = name?.trim() || '계정'
+  const item: React.CSSProperties = {
+    display: 'flex',
+    alignItems: 'center',
+    width: '100%',
+    padding: '10px 14px',
+    border: 0,
+    background: 'transparent',
+    fontFamily: 'inherit',
+    fontSize: 14,
+    color: 'var(--pm-ink)',
+    textAlign: 'left',
+    textDecoration: 'none',
+    cursor: 'pointer',
+    boxSizing: 'border-box',
+  }
+  return (
+    <div ref={ref} style={{ position: 'relative' }}>
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: 6,
+          height: 34,
+          padding: '0 12px',
+          borderRadius: 999,
+          border: '1px solid var(--pm-line-2)',
+          background: settingsActive || open ? 'var(--pm-bg)' : 'transparent',
+          fontFamily: 'inherit',
+          fontSize: 14,
+          fontWeight: 600,
+          color: 'var(--pm-ink)',
+          cursor: 'pointer',
+          maxWidth: 180,
+        }}
+      >
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden
+        >
+          <circle cx="12" cy="8" r="3.6" />
+          <path d="M4.8 20a7.2 7.2 0 0 1 14.4 0" />
+        </svg>
+        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          {label}
+        </span>
+        <svg
+          width="12"
+          height="12"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden
+          style={{ transform: open ? 'rotate(180deg)' : 'none', transition: 'transform .15s' }}
+        >
+          <polyline points="6 9 12 15 18 9" />
+        </svg>
+      </button>
+      {open && (
+        <div
+          role="menu"
+          style={{
+            position: 'absolute',
+            right: 0,
+            top: 42,
+            minWidth: 200,
+            background: 'var(--pm-surface)',
+            border: '.5px solid var(--pm-line-2)',
+            borderRadius: 12,
+            boxShadow: '0 10px 30px rgba(0,0,0,.12)',
+            padding: '6px 0',
+            overflow: 'hidden',
+          }}
+        >
+          {email && (
+            <div
+              style={{
+                padding: '8px 14px 10px',
+                fontSize: 12.5,
+                color: 'var(--pm-ink-3)',
+                borderBottom: '.5px solid var(--pm-line)',
+                marginBottom: 4,
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {email}
+            </div>
+          )}
+          <a
+            href="/settings"
+            role="menuitem"
+            onClick={(e) => {
+              setOpen(false)
+              onSettings(e)
+            }}
+            style={{ ...item, fontWeight: settingsActive ? 700 : 500 }}
+          >
+            설정
+          </a>
+          {email && (
+            <form action={signOut}>
+              <button type="submit" role="menuitem" style={{ ...item, color: 'var(--pm-ink-2)' }}>
+                로그아웃
+              </button>
+            </form>
+          )}
+        </div>
+      )}
     </div>
   )
 }
@@ -574,7 +809,9 @@ function JourneyDesk({
   }
   return (
     <Split
-      left={<JourneyTab caseId={caseId} dest={dest} active />}
+      left={<JourneyTab caseId={caseId} dest={dest} active compact />}
+      tight
+      dropUpload
       right={
         shownStepId ? (
           <StepDetailScreen key={shownStepId} caseId={caseId} stepId={shownStepId} dest={dest} />
@@ -605,6 +842,7 @@ function DocsDesk({
   return (
     <Split
       left={<DocsTab caseId={caseId} dest={dest} active />}
+      dropUpload
       right={
         shownDocId ? (
           <DocDetailScreen key={shownDocId} caseId={caseId} docId={shownDocId} dest={dest} />

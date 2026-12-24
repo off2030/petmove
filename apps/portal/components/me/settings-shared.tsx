@@ -102,6 +102,7 @@ export function BackLink({ href, label }: { href: string; label: string }) {
   return (
     <Link
       href={href}
+      className="pm-back-link"
       style={{
         ...monoCap,
         display: 'inline-flex',

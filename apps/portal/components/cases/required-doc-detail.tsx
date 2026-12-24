@@ -136,6 +136,7 @@ export function RequiredDocDetail({
         {/* Back link */}
         <Link
           href={`/cases/${caseId}/docs${activeDest ? `?dest=${encodeURIComponent(activeDest)}` : ''}`}
+          className="pm-back-link"
           style={{
             ...monoCap,
             display: 'inline-flex',

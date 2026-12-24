@@ -35,8 +35,11 @@ export function JourneyTab({
   caseId,
   dest,
   active,
+  compact = false,
 }: {
   caseId: string
+  /** PC 배치의 왼쪽 목록 칸용 압축 모드(TimelineCalm 참고). 기본 false = 모바일 그대로. */
+  compact?: boolean
   /** 활성 목적지(?dest=) — 없으면 첫 목적지. */
   dest: string | null
   /** 이 pane 이 화면에 보이는 중인지 — 숨김 중엔 redirect·prompt 사이드이펙트를 멈춘다. */
@@ -170,6 +173,7 @@ export function JourneyTab({
         data={data}
         caseId={id}
         activeDest={activeDest}
+        compact={compact}
         canFinishJourney={canFinish}
         finishing={finishing}
         onFinishJourney={handleFinish}

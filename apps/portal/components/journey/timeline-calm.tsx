@@ -942,9 +942,16 @@ export function TimelineCalm({
   canFinishJourney = false,
   finishing = false,
   onFinishJourney,
+  compact = false,
 }: {
   data: JourneyData
   caseId: string
+  /**
+   * PC 배치(DeskShell)의 왼쪽 목록 칸용 압축 모드 — 사진을 낮추고, '다음 할 일' 카드를 빼고
+   * (그 단계가 오른쪽 칸에 이미 열려 있다), 단계 행을 한 줄로 줄여 전체 일정이 한눈에 들어오게.
+   * 기본 false = 모바일 화면 그대로.
+   */
+  compact?: boolean
   /** 활성 목적지(?dest=) — step 상세 링크에 붙여 다중 목적지에서 선택 목적지를 유지. */
   activeDest?: string | null
   /** 완료된 이 여정을 '지난 여정'으로 내릴 수 있는지(다중 목적지 + 완료). 완료 카드 아래 버튼 노출. */
@@ -1125,6 +1132,9 @@ export function TimelineCalm({
     border: 'none',
   }
 
+  // 사진 높이 — 압축 모드는 낮은 띠. 완료 도장(96px)이 들어가야 하는 완료 화면은 원래 높이.
+  const heroPhotoHeight = compact && !complete ? 116 : 200
+
   const dDayLabel = formatDDay(trip.daysLeft)
   // 링 둘째 줄 '상태' — 출국일 있으면 D-day(카운트다운), 없으면 'N일째' 카운트업(생성일 기준).
   // 항상 '단계' 줄 아래 별도 줄로, 한 단계 짙게(ink2) 강조 — 가장 actionable 한 정보.
@@ -1228,7 +1238,8 @@ export function TimelineCalm({
     const railTodo = 'rgb(var(--pm-ink-rgb) / .09)'
     // 간격 실험(2026-07-11): 제목만 나열될 때 텍스트 나열이 답답하다는 피드백 —
     // 18→23(행 사이 ~36→46px), 설명문 행도 13→15로 반 단계.
-    const padY = s.desc ? 15 : 23
+    const showDesc = !!s.desc && !compact
+    const padY = compact ? 8 : s.desc ? 15 : 23
     return (
       <Link
         key={s.id}
@@ -1318,7 +1329,7 @@ export function TimelineCalm({
           >
             <div
               style={{
-                fontSize: 16,
+                fontSize: compact ? 14.5 : 16,
                 lineHeight: '22px',
                 // 제목은 주의·안내 무관하게 상태(진행/완료/예정)만 따른다 — 색·굵기 신호는
                 // 배지 아이콘 + 우측 상태 라벨이 전담(2026-07-12 주의·안내 표시 전수 통일).
@@ -1391,7 +1402,7 @@ export function TimelineCalm({
               )}
             </div>
           </div>
-          {s.desc && (
+          {showDesc && (
             <div style={{ fontSize: 12, color: C.ink3, marginTop: 2, lineHeight: 1.4 }}>{s.desc}</div>
           )}
         </div>
@@ -1408,7 +1419,7 @@ export function TimelineCalm({
         minHeight: '100%',
         // 섹션 리듬 32 (여백 중시 톤) / 라벨→콘텐츠 12. 하단은 nav 여백이 더해져 24 유지.
         paddingTop: PAGE_TOP,
-        paddingBottom: 24,
+        paddingBottom: compact ? 8 : 24,
         overflow: 'auto',
       }}
     >
@@ -1430,7 +1441,7 @@ export function TimelineCalm({
           <>
           <div
             style={{
-              marginTop: 32,
+              marginTop: compact ? 14 : 32,
               borderRadius: 16,
               overflow: 'hidden',
               background: C.cardSoft,
@@ -1438,7 +1449,7 @@ export function TimelineCalm({
             }}
           >
             {heroPhoto && (
-              <div style={{ position: 'relative', height: 200 }}>
+              <div style={{ position: 'relative', height: heroPhotoHeight }}>
                 {/* next/image — 화면 크기에 맞는 responsive 사이즈 자동 서빙 + priority 로
                     다른 리소스보다 먼저 받게 힌트 + blur placeholder 로 로딩 중 빈 카드 방지
                     (2026-07-17, 실기기 첫 로드 체감 지연 개선). */}
@@ -1839,7 +1850,7 @@ export function TimelineCalm({
 
           {/* 다음 할 일 카드 — 상태 창과 분리. 스텝 배지가 아래 타임라인 번호와 연결.
               여정 완료 후엔 이 자리를 완료 배너가 대신한다. */}
-          {!complete && nextStages.length > 0 && (
+          {!compact && !complete && nextStages.length > 0 && (
             <div
               style={{
                 marginTop: 10,
@@ -2242,7 +2253,12 @@ export function TimelineCalm({
 
         {/* 단계 리스트 — 한국(출국 준비)·일본·한국(귀국) 구간별 카드 + 카드 안 세로
             레일(타임라인). 카드 없는 버전과 비교 중 (2026-07-11). */}
-        <h3 style={{ ...sectionTitle, margin: '32px 0 12px' }}>준비 단계</h3>
+        {/* 압축 모드는 소제목 없이 바로 목록 — 칸 자체가 '준비 단계'다(세로 공간 확보). */}
+        {compact ? (
+          <div style={{ height: 14 }} />
+        ) : (
+          <h3 style={{ ...sectionTitle, margin: '32px 0 12px' }}>준비 단계</h3>
+        )}
         {stageZones.flatMap((zone, zi) => {
           const list = (
             <div
@@ -2251,7 +2267,7 @@ export function TimelineCalm({
                 background: C.cardList,
                 borderRadius: 16,
                 boxShadow: 'var(--pm-card-rim)',
-                padding: '4px 16px',
+                padding: compact ? '2px 14px' : '4px 16px',
               }}
             >
               {zone.rows.map(({ stage, index }, k) =>
@@ -2274,7 +2290,7 @@ export function TimelineCalm({
                 display: 'flex',
                 alignItems: 'center',
                 gap: 14,
-                margin: '24px 0',
+                margin: compact ? '10px 0' : '24px 0',
               }}
             >
               <span
