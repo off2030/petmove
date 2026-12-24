@@ -75,8 +75,8 @@ function StoreButton({ label, glyph, url }: { label: string; glyph: ReactNode; u
 export function InstallAppSheet({
   open,
   onClose,
-  // 문구 기본값 = 알림 토글에서 띄울 때(알림 맥락). 일반 설치 유도(접속 시 자동 배너)에서는
-  // AppInstallPromo 가 일반 문구를 넘긴다.
+  // 문구 기본값 = 알림 토글에서 띄울 때(알림 맥락). 지금 쓰는 곳은 그 한 곳뿐이다 —
+  // 접속 시 자동으로 띄우던 일반 설치 권유(AppInstallPromo)는 웹 우선 전환으로 없앴다(2026-12-24).
   title = '앱에서 알림을 받아보세요',
   subtitle = '펫무브 앱을 설치하고 일정 알림을 받으세요.',
   closeLabel = '나중에 할게요',
