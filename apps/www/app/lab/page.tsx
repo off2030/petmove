@@ -8,6 +8,11 @@ export const metadata: Metadata = {
 
 const DRAFTS = [
   {
+    href: '/lab/demo/',
+    title: '개편 데모 · 새 홈',
+    note: '검색 → 직접 준비 / 맡기기 두 갈래, 준비하는 세 가지 방법, 운영 병원. 데모 안에 화면을 계속 채워요',
+  },
+  {
     href: '/lab/home-a/',
     title: '홈 (가) · 지금 구조',
     note: '지금 홈의 사진·순서는 그대로, "앱 설치" 자리만 "웹에서 바로 시작"으로 바꿨어요',

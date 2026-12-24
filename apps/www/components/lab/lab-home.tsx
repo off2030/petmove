@@ -4,7 +4,7 @@
 // 앱 다운로드가 아니라 검색·바로 답이 맨 앞이고, 앱·직영 서비스는 맨 뒤로 내려간다.
 // 광고(업체 찾기)는 규정 정보와 섞이지 않게 자기 구역에만 둔다.
 // 상단 줄·푸터는 (가)안과 같은 lab-chrome 을 쓴다 — 두 안의 차이는 본문 구성뿐이다.
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { LabCompareBar, LabFooter, LabHeader } from '@/components/lab/lab-chrome'
 import { APP_URL } from '@/lib/lab-links'
 import { AppLink } from '@/components/app-link'
@@ -26,6 +26,7 @@ import {
   type Species,
   type PrepTier,
 } from '@/lib/lab-home-data'
+import { findFact, verdict, useToday } from '@/lib/lab-quick-answer'
 
 const HOME = '/lab/home/'
 const YEARS = new Date().getFullYear() - 2006
@@ -34,55 +35,16 @@ const TIERS: PrepTier[] = ['long', 'mid', 'short']
 const countryKo = (slug: string) => COUNTRIES.find((c) => c.slug === slug)?.ko ?? slug
 const guideHref = (slug: string) => `/docs/${slug}-pet-travel-guide/`
 
-function findFact(q: string): QuickFact | null {
-  if (!q) return null
-  for (const f of QUICK_FACTS) {
-    const names = [f.ko, ...f.aliases]
-    // 문장 속 나라 이름("일본 항체검사") 또는 입력 중인 앞부분("일") 둘 다 잡는다.
-    if (names.some((n) => q.includes(n) || n.startsWith(q))) return f
-  }
-  return null
-}
-
-function fmt(d: Date) {
-  return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`
-}
-
-function verdict(fact: QuickFact, depart: string, today: Date | null) {
-  if (!depart || !today) return null
-  const d = new Date(`${depart}T00:00:00`)
-  if (Number.isNaN(d.getTime())) return null
-  const left = Math.round((d.getTime() - today.getTime()) / 86_400_000)
-  const earliest = new Date(today.getTime() + fact.prepDays * 86_400_000)
-  if (left < 0) return { tone: 'bad', title: '이미 지난 날짜예요', sub: '출국 예정일을 다시 골라 주세요' }
-  if (left >= fact.prepDays * 1.2)
-    return { tone: 'ok', title: `출국까지 ${left}일, 여유 있어요`, sub: `최소 준비 기간 ${fact.prepLabel}` }
-  if (left >= fact.prepDays)
-    return { tone: 'warn', title: `출국까지 ${left}일, 빠듯해요`, sub: '오늘 바로 시작하는 게 좋아요' }
-  return {
-    tone: 'bad',
-    title: '이 날짜엔 어려울 수 있어요',
-    sub: `처음부터 준비하면 가장 빠른 출국은 ${fmt(earliest)} 무렵이에요`,
-  }
-}
-
 export function LabHome() {
   const [query, setQuery] = useState('')
   const [species, setSpecies] = useState<Species>('dog')
   const [depart, setDepart] = useState('')
-  const [today, setToday] = useState<Date | null>(null)
+  const { today, iso: todayIso } = useToday()
   // 나라 비교 도구 — 바로 답 카드가 있는 나라끼리만 견준다(같은 표에서 나온 값이라 어긋나지 않는다).
   const [cmpOpen, setCmpOpen] = useState(false)
   const [cmpA, setCmpA] = useState('japan')
   const [cmpB, setCmpB] = useState('usa')
   const index = useMemo(() => buildSearchIndex(), [])
-
-  // 오늘 날짜는 클라이언트에서만 — 정적 빌드 시점 날짜가 박히면 계산이 틀어진다.
-  useEffect(() => {
-    const t = new Date()
-    t.setHours(0, 0, 0, 0)
-    setToday(t)
-  }, [])
 
   const q = query.trim().toLowerCase()
   const fact = findFact(q)
@@ -146,7 +108,7 @@ export function LabHome() {
                 <input
                   type="date"
                   value={depart}
-                  min={today ? today.toISOString().slice(0, 10) : undefined}
+                  min={todayIso}
                   onChange={(e) => setDepart(e.target.value)}
                 />
               </label>
