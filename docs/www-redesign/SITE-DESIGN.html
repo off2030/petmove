@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>펫무브 사이트 설계안 (3판)</title>
+<style>
+:root{
+  --bg:#F4F6F8; --surface:#fff; --ink:#212124; --ink2:#55585e; --ink3:#8a8e96;
+  --line:#dfe3e8; --wire:#c9ced6; --fill:#eef1f4;
+  --blue:#0BAEFF; --blue-ink:#0778BF; --blue-tint:#e6f6ff;
+  --yellow:#FFF4D6; --yellow-ink:#8a6400;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;word-break:keep-all}
+main{max-width:1080px;margin:0 auto;padding:32px 20px 80px}
+h1{font-size:28px;line-height:1.3;margin:0 0 8px}
+h2{font-size:22px;margin:56px 0 6px;padding-top:20px;border-top:2px solid var(--ink)}
+h3{font-size:18px;margin:36px 0 4px}
+p{margin:8px 0}
+.lead{color:var(--ink2);margin:0 0 4px}
+.sub{color:var(--ink2);font-size:15px;margin:0 0 14px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--yellow);color:var(--yellow-ink);vertical-align:middle;margin-left:6px}
+.tag.b{background:var(--blue-tint);color:var(--blue-ink)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:14px 0}
+.card h4{margin:0 0 6px;font-size:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+ul,ol{padding-left:20px;margin:8px 0}
+li{margin:4px 0}
+.tablewrap{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;background:var(--surface);font-size:15px;min-width:560px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--fill);font-weight:700;white-space:nowrap}
+.toc{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 0}
+.toc a{font-size:14px;color:var(--blue-ink);background:var(--surface);border:1px solid var(--line);padding:4px 12px;border-radius:99px;text-decoration:none}
+
+/* 흐름 */
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin:14px 0}
+.flow .st{flex:1 1 150px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.flow .st b{display:block}
+.flow .st span{font-size:14px;color:var(--ink2)}
+.flow .st.key{border-color:var(--blue);background:var(--blue-tint)}
+.flow .ar{align-self:center;color:var(--ink3);font-weight:700}
+
+/* 사이트 지도 */
+.map{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;overflow-x:auto}
+.map .root{width:max-content;margin:0 auto 14px;padding:8px 22px;border:2px solid var(--ink);border-radius:10px;font-weight:700}
+.map .kids{display:grid;grid-template-columns:repeat(5,minmax(150px,1fr));gap:10px;min-width:800px}
+.node{border:1.5px solid var(--wire);border-radius:10px;padding:10px 12px;font-size:14px}
+.node b{display:block;font-size:15px}
+.node small{color:var(--ink3);display:block}
+.node.new{border-color:var(--yellow-ink);background:var(--yellow)}
+.node.key{border-color:var(--blue);background:var(--blue-tint)}
+.node ul{margin:6px 0 0;padding-left:16px;font-size:13px;color:var(--ink2)}
+.legend{font-size:13px;color:var(--ink2);margin-top:10px;display:flex;gap:14px;flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1.5px solid var(--wire)}
+
+/* 화면 배치도 */
+.pair{display:flex;gap:18px;align-items:flex-start;margin:14px 0 6px}
+.pair > .pcw{flex:1 1 auto;min-width:0}
+.pair > .phw{flex:0 0 232px}
+.cap{font-size:13px;font-weight:700;color:var(--ink2);margin:0 0 6px}
+.frame{background:var(--surface);border:1.5px solid #aab0b9;border-radius:12px;overflow:hidden;font-size:12px;line-height:1.4;color:var(--ink2)}
+.frame.ph{border-radius:22px;position:relative}
+.nav{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1.5px solid var(--line);background:#fafbfc;white-space:nowrap;overflow:hidden}
+.nav .logo{font-weight:800;color:var(--ink)}
+.nav .mi{color:var(--ink)}
+.nav .sp{flex:1}
+.body{padding:12px;display:flex;flex-direction:column;gap:8px}
+.r{display:flex;gap:8px;align-items:stretch}
+.c{display:flex;flex-direction:column;gap:8px;min-width:0}
+.f1{flex:1 1 0}.f2{flex:2 1 0}.f3{flex:3 1 0}
+.x{border:1.5px dashed var(--wire);border-radius:8px;padding:8px 10px;min-width:0}
+.x b{color:var(--ink);display:block}
+.x.img{background:var(--fill);border-style:solid;border-color:var(--fill);display:flex;align-items:center;justify-content:center;color:var(--ink3);min-height:56px;text-align:center}
+.x.key{border:1.5px solid var(--blue);background:var(--blue-tint)}
+.x.new{border:1.5px solid #d9b64a;background:var(--yellow)}
+.x.txt{border:none;padding:2px 0}
+.ln{height:7px;border-radius:4px;background:var(--fill);margin:5px 0}
+.ln.s{width:60%}.ln.m{width:82%}
+.bt{display:inline-block;padding:4px 10px;border-radius:99px;background:var(--blue);color:#fff;font-weight:700;font-size:11px;white-space:nowrap;margin:3px 3px 0 0}
+.bt.o{background:#fff;color:var(--blue-ink);border:1.5px solid var(--blue)}
+.bt.g{background:#fff;color:var(--ink2);border:1.5px solid var(--wire)}
+.h{font-weight:800;color:var(--ink);font-size:14px}
+.stick{display:flex;gap:6px;padding:8px 10px;border-top:1.5px solid var(--line);background:#fafbfc}
+.stick .bt{flex:1;text-align:center;margin:0}
+.n{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;border-radius:50%;background:var(--ink);color:#fff;font-size:10px;font-weight:700;margin-right:4px;vertical-align:1px;flex:none}
+.notes{font-size:15px}
+.notes li{margin:6px 0}
+
+@media (max-width:760px){
+  h1{font-size:24px}
+  .grid3,.grid2{grid-template-columns:1fr}
+  .pair{flex-direction:column}
+  .pair > .phw{flex:none;width:232px;max-width:100%}
+  .pair > .pcw{width:100%}
+  .pcw,.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .pcw .frame,.scroll .frame{min-width:620px}
+  .pcw .cap::after,.scroll-cap::after{content:" · 옆으로 밀어 보세요";font-weight:400;color:var(--ink3)}
+  .flow .ar{display:none}
+}
+</style>
+</head>
+<body>
+<main>
+
+<h1>펫무브 사이트 설계안 <span class="tag b">3판 · 확인용</span></h1>
+<p class="lead">전체 메뉴와 페이지를 먼저 정하는 문서예요. 동의하시기 전까지 화면은 만들지 않아요.</p>
+<p class="sub">2026-12-25 · 초안을 쓰고 다른 에이전트에게 검토시켜 고치기를 두 번 거쳤어요(1차 세 관점, 2차 두 관점, 마지막 점검 한 번).</p>
+<nav class="toc">
+  <a href="#dir">1. 방향</a><a href="#menu">2. 메뉴</a><a href="#map">3. 사이트 지도</a><a href="#who">4. 누가 어디로</a><a href="#pages">5. 화면별 배치</a><a href="#changed">6. 검토로 바뀐 것</a><a href="#decide">7. 정해 주실 것</a><a href="#order">8. 만드는 순서</a>
+</nav>
+
+<h2 id="dir">1. 방향</h2>
+<div class="card">
+  <h4>정보로 들어와서 "여기 물어보면 되겠다"까지 가게 해요. 직접 하려는 분은 무료 도구로 붙잡아 둬요.</h4>
+  <ul>
+    <li>가장 중요한 화면은 홈이 아니라 <b>나라별 글</b>이에요. 검색으로 오는 분이 대부분일 거라고 봤어요(추정 — 서치콘솔로 확인이 필요해요).</li>
+    <li>화면마다 진한 버튼은 하나, <b>상담하기</b>예요. 지금은 같은 행동의 이름이 네 가지예요.</li>
+    <li><b>맡기는 길이 먼저, 직접 하는 길이 그다음</b>이에요. 둘 다 보여요.</li>
+    <li>무료 도구(내 여정)는 다른 병원에 없는 것이고, 멀어서 못 오는 분과 관계를 이어 두는 수단이에요. 숨기지 않되 상담보다 앞에 세우지 않아요.</li>
+    <li>두 난관에 대한 답: 거리 → "방문 없이 되는 것 / 꼭 와야 하는 것"을 사실대로 보여 줘요. 다른 병원 → 싸우지 않고 "다니던 병원은 그대로, 어려운 부분만 펫무브".</li>
+  </ul>
+</div>
+<div class="flow">
+  <div class="st"><b>알아보기</b><span>나라별 글 · 가이드</span></div><div class="ar">→</div>
+  <div class="st key"><b>맡기기</b><span>검역 대행 → 상담하기</span></div><div class="ar">또는</div>
+  <div class="st"><b>직접 준비</b><span>내 여정(무료) → 어려우면 상담</span></div><div class="ar">→</div>
+  <div class="st"><b>맡긴 뒤에도</b><span>진행 상황을 내 여정에서 확인</span></div>
+</div>
+
+<h2 id="menu">2. 메뉴</h2>
+<p class="sub">공개 구역(누구나 보는 곳)과 내 여정 구역(로그인한 뒤)의 뼈대는 같고 항목만 달라요.</p>
+
+<p class="cap scroll-cap">공개 구역 · PC</p>
+<div class="scroll"><div class="frame"><div class="nav">
+  <span class="logo">펫무브</span><span class="mi">가이드</span><span class="mi">내 여정</span><span class="mi">검역 대행</span><span class="mi">병원 소개</span><span class="sp"></span><span>로그인</span><span class="bt" style="margin:0">상담하기</span>
+</div></div></div>
+<div class="pair" style="margin-top:12px">
+  <div class="pcw">
+    <p class="cap">내 여정 구역(웹앱) · PC — 지금 그대로</p>
+    <div class="frame"><div class="nav">
+      <span class="logo">펫무브</span><span class="mi">준비</span><span class="mi">서류</span><span class="mi">맡기기</span><span class="mi">내 정보</span><span class="sp"></span><span>가이드</span><span>문의</span><span class="bt g" style="margin:0">계정</span>
+    </div></div>
+  </div>
+  <div class="phw">
+    <p class="cap">공개 구역 · 폰</p>
+    <div class="frame ph"><div class="nav"><span class="logo">펫무브</span><span class="sp"></span><span class="bt" style="margin:0">상담하기</span><span class="mi">☰</span></div></div>
+  </div>
+</div>
+<div class="tablewrap"><table>
+  <tr><th>항목</th><th>뜻</th><th>누르면</th><th>지금과 달라지는 점</th></tr>
+  <tr><td>가이드</td><td>알아보기</td><td>가이드 목록</td><td>그대로</td></tr>
+  <tr><td>내 여정</td><td>직접 준비하는 무료 도구</td><td>소개 페이지(로그인 화면이 아니에요)</td><td>새로 생겨요. 지금은 "앱 다운로드" 버튼뿐이에요</td></tr>
+  <tr><td>검역 대행</td><td>맡기기</td><td>대행 페이지</td><td>지금 이름은 "서비스"이고 홈의 한 구역이에요. "맡기기"는 호텔·위탁으로 읽힐 수 있어서 이 이름을 골랐어요</td></tr>
+  <tr><td>병원 소개</td><td>누가 하나</td><td>병원·수의사·오시는 길</td><td>새로 생겨요</td></tr>
+  <tr><td>로그인</td><td>쓰던 분</td><td>웹앱 로그인</td><td>지금은 "로그인"만. 로그인한 분께 "내 여정으로 돌아가기"를 보여 주는 것은 나중 일이에요</td></tr>
+  <tr><td><b>상담하기</b></td><td>하나뿐인 진한 버튼</td><td>상담 창(카카오톡·전화·짧은 신청)</td><td>지금의 "문의" 메뉴가 이 버튼이 돼요</td></tr>
+</table></div>
+
+<h2 id="map">3. 사이트 지도</h2>
+<p class="sub">지금 있는 주소는 하나도 바꾸지 않아요(검색으로 들어오는 길을 지키려고요).</p>
+<div class="map">
+  <div class="root">홈</div>
+  <div class="kids">
+    <div class="node key"><b>가이드</b><small>알아보기</small><ul><li><b>나라별 글</b> ← 가장 중요</li><li>나라에 딸린 글</li><li>주제 글</li></ul></div>
+    <div class="node new"><b>내 여정 소개</b><small>직접 준비 · 새로 만듦</small><ul><li>준비 단계 목록</li><li>(다음) 예시 여정 둘러보기</li><li>→ 로그인하면 웹앱</li></ul></div>
+    <div class="node new"><b>검역 대행</b><small>맡기기 · 새로 만듦</small><ul><li>병원에서 전부</li><li>멀리서 필요한 부분만</li><li>나라별 페이지는 만들지 않음</li></ul></div>
+    <div class="node new"><b>병원 소개</b><small>누가 하나 · 새로 만듦</small><ul><li>병원·수의사</li><li>오시는 길·시간</li></ul></div>
+    <div class="node"><b>상담</b><small>지금의 문의 페이지</small><ul><li>카카오톡·전화·예약</li><li>짧은 상담 신청(새로)</li></ul></div>
+  </div>
+  <div class="legend"><span><i style="background:var(--blue-tint);border-color:var(--blue)"></i>가장 힘을 싣는 곳</span><span><i style="background:var(--yellow);border-color:#8a6400"></i>새로 만드는 페이지</span><span><i></i>있는 페이지</span><span>나중: 일정 계산 페이지 · 앱 받기 페이지는 그대로</span></div>
+</div>
+
+<h2 id="who">4. 누가 어디로 들어와 어디로 가나</h2>
+<div class="tablewrap"><table>
+  <tr><th>누가</th><th>들어오는 곳</th><th>원하는 것</th><th>이 설계에서 가는 길</th></tr>
+  <tr><td>검색으로 온 보호자 <span class="tag">대부분(추정)</span></td><td>나라별 글</td><td>요건·기간·비용</td><td>글 위 나라 상자 → 상담하기 / 내 여정에서 직접 준비</td></tr>
+  <tr><td>이름을 알고 온 분</td><td>홈</td><td>맡길 수 있나, 누가 하나</td><td>홈 → 검역 대행 → 상담하기</td></tr>
+  <tr><td>멀리 사는 분(지방·해외·귀국)</td><td>글·홈</td><td>안 가도 되나</td><td>"다니던 병원 그대로" → 상담하기</td></tr>
+  <tr><td>다른 병원에서 준비 중인데 불안한 분</td><td>글</td><td>맞게 하고 있나</td><td>"다른 병원에서 준비 중이세요?" → 상담하기</td></tr>
+  <tr><td>직접 해 보려는 분</td><td>글·홈</td><td>순서와 날짜 관리</td><td>내 여정 소개 → 무료로 시작 → 어려우면 상담</td></tr>
+  <tr><td>이미 쓰는 분·맡긴 분</td><td>직접 주소·홈</td><td>다음 할 일</td><td>로그인 → 내 여정</td></tr>
+</table></div>
+
+<h2 id="pages">5. 화면별 배치</h2>
+<p class="sub">회색 점선 상자는 내용의 자리, 파란 상자는 힘을 싣는 부품, 노란 상자는 새로 생기는 것이에요. 왼쪽이 PC, 오른쪽이 폰이에요.</p>
+
+<!-- 5.1 나라별 글 -->
+<h3>5-1. 나라별 글 <span class="tag b">1순위</span></h3>
+<p class="sub">목적: 답을 주고, 읽는 도중 어디서든 상담과 내 여정에 닿게 해요. PC 는 옆 칸이 스크롤을 따라와요.</p>
+<div class="pair">
+  <div class="pcw"><p class="cap">PC — 두 칸</p>
+    <div class="frame">
+      <div class="nav"><span class="logo">펫무브</span><span class="mi">가이드</span><span class="mi">내 여정</span><span class="mi">검역 대행</span><span class="mi">병원 소개</span><span class="sp"></span><span>로그인</span><span class="bt" style="margin:0">상담하기</span></div>
+      <div class="body"><div class="r">
+        <div class="c f2">
+          <div class="x txt">가이드 › 아시아 › 일본<div class="h">강아지 고양이 일본 입국 준비 총정리</div>업데이트 날짜 · 수의사 감수</div>
+          <div class="x img">표지 사진</div>
+          <div class="x"><b><span class="n">2</span>핵심절차 요약 (11단계)</b>단계마다 표시: 가까운 병원 가능 / 펫무브가 대신<br><span class="bt o">내 여정에서 직접 준비하기(무료)</span></div>
+          <div class="x txt"><b>본문 (지금 글 그대로)</b><div class="ln"></div><div class="ln m"></div><div class="ln"></div><div class="ln s"></div></div>
+          <div class="x new"><b><span class="n">4</span>감수자 상자</b>로잔동물의료센터 · 수의사 이름·사진</div>
+          <div class="x"><span class="bt">상담하기</span><span class="bt o">내 여정으로 직접 준비</span></div>
+          <div class="x">같은 나라의 다른 글</div>
+        </div>
+        <div class="c f1">
+          <div class="x key"><b><span class="n">1</span>나라 상자 · 일본</b>최소 준비 약 7개월<br>핵심 요건 3~4줄<br>출국 예정일 [ 날짜 ] → 판정<br>병원에서 전부 약 50만원~<br><span class="bt">상담하기</span><br><span class="bt o">내 여정에서 직접 준비</span></div>
+          <div class="x new">다른 병원에서 준비 중이세요?</div>
+          <div class="x"><b><span class="n">3</span>목차</b>지금 읽는 위치 표시</div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+  <div class="phw"><p class="cap">폰 — 한 칸</p>
+    <div class="frame ph">
+      <div class="nav"><span class="logo">펫무브</span><span class="sp"></span><span class="bt" style="margin:0">상담하기</span><span class="mi">☰</span></div>
+      <div class="body">
+        <div class="x txt"><div class="h">일본 입국 준비 총정리</div>업데이트 · 감수</div>
+        <div class="x img">표지 사진</div>
+        <div class="x key"><b><span class="n">1</span>나라 상자</b>준비 기간 · 요건 · 출국일<br><span class="bt">상담하기</span></div>
+        <div class="x"><span class="n">3</span>목차 (접힘) ▾</div>
+        <div class="x"><b><span class="n">2</span>핵심절차 요약</b></div>
+        <div class="x txt"><b>본문</b><div class="ln"></div><div class="ln m"></div><div class="ln s"></div></div>
+        <div class="x new"><span class="n">4</span>감수자 상자</div>
+      </div>
+      <div class="stick"><span class="bt o"><span class="n">5</span>내 출국일 확인</span><span class="bt">상담하기</span></div>
+    </div>
+  </div>
+</div>
+<ol class="notes">
+  <li><b>나라 상자</b> — 들어오자마자 "얼마나 걸리나 · 무엇이 필요한가 · 맡기면 얼마인가"가 보여요. 출국일을 넣으면 가능한지 알려 주는데, <b>규칙으로 검증한 나라만</b> 판정해요(일본부터). 나머지 나라는 준비 기간만 보여 주고 "날짜는 상담으로 확인"이라고 써요. "어려워요"가 나올 때는 가장 빠른 날짜와 "접종·항체검사를 이미 했다면 달라져요"를 꼭 붙여요. 비용이 없는 나라는 "비용은 상담 후 안내"로 써요. "내 여정에서 직접 준비"를 누르면 그 나라의 준비 단계가 펼쳐진 내 여정 소개 페이지로 가요.</li>
+  <li><b>요약에 "누가 하나" 표시</b> — 가까운 병원에서 되는 단계와 펫무브가 대신하는 단계를 구분해요. 무엇을 대신해 드리는지 정해 주신 뒤에, 상위 5개 나라부터 손으로 맞춰요.</li>
+  <li><b>목차를 옮겨요</b> — 지금은 글 맨 위에 13줄이 끼어들어 본문이 밀려요. PC 는 옆 칸, 폰은 접힌 상자로요. 본문 속 앱 설치 배너도 빼요.</li>
+  <li><b>감수자 상자</b> — 병원이 쓴 글이라는 것을 보여 줘요. 이름·사진은 정해 주시면 넣어요.</li>
+  <li><b>폰 아래 고정 줄</b> — 글이 8~12분 분량인데 버튼이 맨 끝에만 있어요. 나라 상자가 화면 밖으로 나간 뒤에만 나타나요. "내 출국일 확인"은 창이 아래에서 올라와서 읽던 글을 떠나지 않아요. 아직 판정하지 않는 나라에서는 이 버튼이 "준비 기간·요건 보기"가 돼요.</li>
+</ol>
+
+<!-- 5.2 검역 대행 -->
+<h3>5-2. 검역 대행 <span class="tag">새로 만듦</span> <span class="tag b">2순위</span></h3>
+<p class="sub">목적: "얼마, 어떻게, 멀어도 되나, 믿을 만한가"에 답하고 상담으로 보내요. 지금은 이 내용이 로그인한 뒤의 웹앱 안에만 있어요.</p>
+<div class="pair">
+  <div class="pcw"><p class="cap">PC</p>
+    <div class="frame">
+      <div class="nav"><span class="logo">펫무브</span><span class="mi">가이드</span><span class="mi">내 여정</span><span class="mi"><b>검역 대행</b></span><span class="mi">병원 소개</span><span class="sp"></span><span>로그인</span><span class="bt" style="margin:0">상담하기</span></div>
+      <div class="body">
+        <div class="r"><div class="x f2"><div class="h">검역 준비, 수의사에게 맡기세요</div>로잔동물의료센터 · 멀리 사셔도 상담 가능<br>어디로 가세요? [ 나라 선택 ]<br><span class="bt">상담하기</span><span class="bt g">전화</span></div><div class="x img f1">병원 사진</div></div>
+        <div class="r">
+          <div class="x key f1"><b><span class="n">1</span>병원에서 전부</b>(오프라인 올케어)<br>비용 약 N만원~ · 기간<br>대신해 주는 것 · 방문 횟수</div>
+          <div class="x key f1"><b><span class="n">1</span>멀리서 필요한 부분만</b>(온라인 안심케어)<br>다니던 병원 그대로 · 서류와 신청은 펫무브<br>가까운 병원에서 받는 것 / 펫무브가 하는 것</div>
+        </div>
+        <div class="x new"><b><span class="n">2</span>방문 없이 되는 것 / 꼭 와야 하는 것</b>표 — 정해 주실 때까지 "상담 후 안내"</div>
+        <div class="r"><div class="x f1"><b><span class="n">3</span>혼자 준비할 때 자주 틀리는 것</b></div><div class="x f1"><b><span class="n">4</span>맡기면 이렇게 진행돼요</b>진행 상황은 내 여정에서 확인(화면 사진)</div></div>
+        <div class="r"><div class="x f1">병원·수의사</div><div class="x f1">후기</div><div class="x f1">자주 묻는 질문</div></div>
+        <div class="x key"><b><span class="n">5</span>상담</b>짧은 신청 4칸(나라 · 출국 예정일 · 사는 지역 · 연락처) + 카카오톡 · 전화 · 네이버예약</div>
+      </div>
+    </div>
+  </div>
+  <div class="phw"><p class="cap">폰</p>
+    <div class="frame ph">
+      <div class="nav"><span class="logo">펫무브</span><span class="sp"></span><span class="bt" style="margin:0">상담하기</span><span class="mi">☰</span></div>
+      <div class="body">
+        <div class="x"><div class="h">검역 준비, 수의사에게 맡기세요</div>[ 나라 선택 ]</div>
+        <div class="x key"><b><span class="n">1</span>병원에서 전부</b>비용 · 기간 · 방문</div>
+        <div class="x key"><b><span class="n">1</span>멀리서 필요한 부분만</b>같은 줄 순서</div>
+        <div class="x new"><span class="n">2</span>방문 없이 되는 것 표</div>
+        <div class="x"><span class="n">3</span>자주 틀리는 것</div>
+        <div class="x"><span class="n">4</span>진행 순서</div>
+        <div class="x">병원 · 후기 · 질문</div>
+        <div class="x key"><span class="n">5</span>짧은 신청</div>
+      </div>
+      <div class="stick"><span class="bt g">전화</span><span class="bt">상담하기</span></div>
+    </div>
+  </div>
+</div>
+<ol class="notes">
+  <li><b>두 가지 방법을 나란히</b> — 나라를 고르면 비용과 기간이 채워져요. 상품 이름보다 설명을 앞에 둬요("병원에서 전부", "멀리서 필요한 부분만"). 비용은 "약 N만원~ · 상담 후 확정"으로 써요. 비용이나 방문 여부가 정해지지 않은 나라는 그 칸에 "상담 후 안내"라고 써요.</li>
+  <li><b>거리 문제에 답하는 칸</b> — 이 설계에서 가장 중요한 빈칸이에요. 무엇이 방문 없이 되고 무엇은 꼭 와야 하는지는 대표님만 정하실 수 있어요.</li>
+  <li><b>맡길 이유</b> — 혼자 하다가 틀리기 쉬운 지점을 보여 줘요.</li>
+  <li><b>도구와 대행을 잇는 고리</b> — 맡기면 진행 상황을 내 여정에서 본다는 것을 화면으로 보여 줘요.</li>
+  <li><b>짧은 상담 신청</b> — 상담 응대는 평일 낮인데 알아보는 시간은 밤·주말이에요. 카카오톡 버튼은 어느 글을 보다 왔는지 전해 주지 못해요. 신청은 펫무브워크 알림으로 받아요. 폰 아래 고정 줄은 맨 위의 상담 버튼이 화면 밖으로 나간 뒤에 나타나요.</li>
+</ol>
+
+<!-- 5.3 내 여정 소개 -->
+<h3>5-3. 내 여정 소개 <span class="tag">새로 만듦</span></h3>
+<p class="sub">목적: 지금은 "내 여정"을 누르면 바로 로그인 화면이에요. 그 앞에서 무엇을 해 주는 도구인지 보여 주고, 직접 하려는 분을 붙잡아요.</p>
+<div class="pair">
+  <div class="pcw"><p class="cap">PC</p>
+    <div class="frame">
+      <div class="nav"><span class="logo">펫무브</span><span class="mi">가이드</span><span class="mi"><b>내 여정</b></span><span class="mi">검역 대행</span><span class="mi">병원 소개</span><span class="sp"></span><span>로그인</span><span class="bt" style="margin:0">상담하기</span></div>
+      <div class="body">
+        <div class="x"><div class="h">검역 준비, 순서대로 챙겨 드려요</div>무료 · 설치 없이 웹에서<br><span class="bt o">무료로 시작하기</span> 이미 쓰고 계신가요? 로그인</div>
+        <div class="r">
+          <div class="x key f1"><b><span class="n">1</span>나라를 고르면 준비 단계가 나와요</b>[ 나라 ] [ 강아지/고양이 ] [ 왕복/편도 ]<br>① 마이크로칩 삽입<br>② 광견병 접종<br>③ 항체검사 …<br>⑪ 출국 10일 이내 검역<br>이 순서 그대로 내 여정에 들어 있어요</div>
+          <div class="x img f1"><span><span class="n">2</span>웹앱 화면 사진<br>(준비 탭 · 서류 탭)<br>다음 단계: 예시 여정 둘러보기</span></div>
+        </div>
+        <div class="r"><div class="x f1">다음 할 일을 알려 줘요</div><div class="x f1">날짜가 맞는지 검사해요</div><div class="x f1">서류를 한곳에 모아요</div></div>
+        <div class="x"><b><span class="n">3</span>어려운 부분은 맡겨도 돼요</b>맡기면 진행 상황도 여기서 봐요 <span class="bt">상담하기</span></div>
+        <div class="x txt">알림은 앱으로 · 앱 받기</div>
+      </div>
+    </div>
+  </div>
+  <div class="phw"><p class="cap">폰</p>
+    <div class="frame ph">
+      <div class="nav"><span class="logo">펫무브</span><span class="sp"></span><span class="bt" style="margin:0">상담하기</span><span class="mi">☰</span></div>
+      <div class="body">
+        <div class="x"><div class="h">순서대로 챙겨 드려요</div>무료 · 설치 없이<br><span class="bt o">무료로 시작하기</span></div>
+        <div class="x key"><b><span class="n">1</span>준비 단계 목록</b>[ 나라 선택 ]</div>
+        <div class="x img"><span><span class="n">2</span>화면 사진</span></div>
+        <div class="x">해 주는 것 3가지</div>
+        <div class="x"><span class="n">3</span>맡겨도 돼요</div>
+        <div class="x txt">앱 받기</div>
+      </div>
+    </div>
+  </div>
+</div>
+<ol class="notes">
+  <li><b>준비 단계 목록</b> — 웹앱이 쓰는 규정 자료에서 바로 뽑아서, 웹앱과 같은 이름·같은 순서예요. 로그인 없이 볼 수 있는 "진짜 도구의 일부"예요. 날짜는 넣지 않아요(지금은 정직하게 계산할 수 없어요). 웹앱이 아직 지원하지 않는 나라는 목록 대신 가이드 글과 상담으로 안내해요.</li>
+  <li><b>화면 보여 주기</b> — 지금 쓸 만한 화면 사진이 없어 새로 찍어요. 다음 단계로, 로그인 없이 둘러보는 보기만 되는 예시 여정을 만들 수 있어요(운영자 미리보기 기능이 이미 있어서 그 길을 빌려요).</li>
+  <li><b>도구에서 대행으로</b> — 직접 하다가 막히면 넘어갈 문이에요.</li>
+</ol>
+
+<!-- 5.4 홈 -->
+<h3>5-4. 홈</h3>
+<p class="sub">목적: 5초 안에 "나라를 넣으면 답을 준다 · 병원이 운영한다"를 전해요. 지금 데모의 9구역을 5구역으로 줄여요.</p>
+<div class="pair">
+  <div class="pcw"><p class="cap">PC</p>
+    <div class="frame">
+      <div class="nav"><span class="logo">펫무브</span><span class="mi">가이드</span><span class="mi">내 여정</span><span class="mi">검역 대행</span><span class="mi">병원 소개</span><span class="sp"></span><span>로그인</span><span class="bt" style="margin:0">상담하기</span></div>
+      <div class="body">
+        <div class="r"><div class="x f2">로잔동물의료센터가 운영하는 검역 준비<div class="h"><span class="n">1</span>어디로 떠나시나요?</div>[ 나라 고르기 ] 인기: 일본 · 미국 · 태국 · 유럽…<br>누적 출국 5,300+ · 경험 N년 · 가이드 62개국</div><div class="x img f1">사진</div></div>
+        <div class="x key"><b>나라 상자 (나라를 고르면 펼쳐짐)</b>준비 기간 · 요건 · 출국일 판정 · 약 N만원~ <span class="bt">상담하기</span><span class="bt o">내 여정에서 직접 준비</span></div>
+        <div class="r">
+          <div class="x f1"><b><span class="n">2</span>병원에서 전부</b><span class="bt">상담하기</span></div>
+          <div class="x f1"><b>멀리서 필요한 부분만</b><span class="bt">상담하기</span></div>
+          <div class="x f1"><b>내 여정으로 직접 (무료)</b><span class="bt o">시작하기</span></div>
+        </div>
+        <div class="r"><div class="x img f1">병원 사진</div><div class="x f2"><b><span class="n">3</span>동물병원이 직접 운영해요</b>수의사 · 주소 · 전화 · 시간 → 병원 소개</div></div>
+        <div class="r"><div class="x f1">후기</div><div class="x f1">후기</div><div class="x f1">후기</div></div>
+        <div class="x">마지막: <span class="bt">상담하기</span><span class="bt o">무료로 시작하기</span> 앱 받기(한 줄)</div>
+      </div>
+    </div>
+  </div>
+  <div class="phw"><p class="cap">폰</p>
+    <div class="frame ph">
+      <div class="nav"><span class="logo">펫무브</span><span class="sp"></span><span class="bt" style="margin:0">상담하기</span><span class="mi">☰</span></div>
+      <div class="body">
+        <div class="x"><div class="h"><span class="n">1</span>어디로 떠나시나요?</div>[ 나라 고르기 ]<br>숫자 3개</div>
+        <div class="x key">나라 상자</div>
+        <div class="x"><span class="n">2</span>병원에서 전부</div>
+        <div class="x">멀리서 필요한 부분만</div>
+        <div class="x">내 여정으로 직접</div>
+        <div class="x"><span class="n">3</span>병원·수의사</div>
+        <div class="x">후기</div>
+        <div class="x">마지막 버튼</div>
+      </div>
+    </div>
+  </div>
+</div>
+<ol class="notes">
+  <li><b>나라 고르기</b> — 글자를 치는 검색 대신 목록에서 골라요. "찾는 내용이 없어요"로 끝나는 일을 없애요. 폰에서는 이 칸이 첫 화면 안에 들어와요.</li>
+  <li><b>세 가지 방법</b> — 순서는 맡기는 길 먼저예요. 직접 하는 길도 카드 한 장으로 보여요.</li>
+  <li><b>병원</b> — 익명 서비스처럼 보이지 않게 해요.</li>
+</ol>
+<p class="sub">홈에서 빼는 것: 준비 기간별 나라, 주제별 가이드, 규정 변경 소식 → 가이드 페이지로 옮겨요.</p>
+
+<!-- 5.5 나머지 -->
+<h3>5-5. 병원 소개 · 가이드 목록 · 상담 창</h3>
+<div class="grid3">
+  <div>
+    <p class="cap">병원 소개 <span class="tag">새로 만듦</span></p>
+    <div class="frame"><div class="body">
+      <div class="x img">병원 사진</div>
+      <div class="x"><b>수의사</b>이름 · 사진 · 한 줄</div>
+      <div class="x">누적 출국 · 경험</div>
+      <div class="x"><b>오시는 길</b>지도 · 주차 · 시간</div>
+      <div class="x"><span class="bt">상담하기</span></div>
+    </div></div>
+  </div>
+  <div>
+    <p class="cap">가이드 목록</p>
+    <div class="frame"><div class="body">
+      <div class="x">검색</div>
+      <div class="x">인기 가이드 6</div>
+      <div class="x key"><b>나라 목록</b>일본 <i>약 7개월</i><br>태국 <i>약 1개월</i><br>… 지역별 · PC 2~3열</div>
+      <div class="x">주제별 (검역 · 항공 · 기타)</div>
+      <div class="x">규정 변경 소식</div>
+    </div></div>
+  </div>
+  <div>
+    <p class="cap">상담 창 (상담하기를 누르면)</p>
+    <div class="frame"><div class="body">
+      <div class="x"><span class="bt">카카오톡 상담</span><span class="bt g">전화</span><span class="bt g">네이버예약</span><br>평일 10:00–18:00</div>
+      <div class="x new"><b>짧은 상담 신청</b>나라 [보던 나라가 채워짐]<br>출국 예정일 [ ]<br>사는 지역 [ ]<br>연락처 [ ]<br><span class="bt">신청하기</span><br>영업일 기준 하루 안에 연락드려요</div>
+    </div></div>
+  </div>
+</div>
+<p class="sub">"상담하기" 버튼은 어디서나 이 창을 열어요. 지금의 문의 페이지도 같은 내용으로 남겨요(주소로 바로 들어오는 분을 위해서요). 숫자는 지금 공개 홈에 쓰는 값(누적 출국 5,300+ · 개원 이후 경험 · 지원 여행지 수)을 그대로 써요.</p>
+<p class="sub">가이드 목록은 지금 구성에서 나라 이름 옆에 준비 기간을 붙이는 정도로만 바꿔요. 1판에서는 비교표로 하려 했는데, 표에 넣을 자료의 절반이 없고 방문자는 이미 갈 나라를 정하고 온다는 지적으로 줄였어요.</p>
+
+<h2 id="changed">6. 검토로 바뀐 것</h2>
+<div class="tablewrap"><table>
+  <tr><th>무엇</th><th>1판</th><th>2판 (1차 검토 뒤)</th><th>3판 (2차 검토 뒤, 지금)</th></tr>
+  <tr><td>무료 도구의 자리</td><td>메뉴 "일정 계산" + 진한 버튼 "내 여정"</td><td>글자 링크 하나로 축소</td><td>메뉴 "내 여정" + 소개 페이지. 진한 버튼은 상담</td></tr>
+  <tr><td>가장 눈에 띄는 버튼</td><td>내 여정</td><td>상담하기</td><td>상담하기</td></tr>
+  <tr><td>두 길의 순서</td><td>직접이 먼저</td><td>맡기기 먼저, 직접은 작게</td><td>맡기기 먼저, 직접도 카드 한 장</td></tr>
+  <tr><td>멀리 사는 분</td><td>"멀어도 괜찮아요" 한 줄</td><td>"다니던 병원 그대로" + 방문 여부 표</td><td>같음. 표는 정해 주실 때까지 "상담 후 안내"</td></tr>
+  <tr><td>날짜 판정</td><td>모든 나라, 처음부터 기준</td><td>가장 빠른 출국일 먼저</td><td>규칙으로 검증한 나라만</td></tr>
+  <tr><td>일정 계산 페이지</td><td>새로 만듦</td><td>나중으로</td><td>나중으로. 대신 준비 단계 목록을 지금</td></tr>
+  <tr><td>상담 창구</td><td>카카오톡</td><td>+ 짧은 신청</td><td>같음</td></tr>
+  <tr><td>가이드 목록</td><td>비교표</td><td>이름 + 준비 기간</td><td>같음</td></tr>
+  <tr><td>홈</td><td>9구역</td><td>5구역</td><td>5구역</td></tr>
+</table></div>
+<div class="card">
+  <h4>검토자끼리 의견이 갈린 곳과 제 판단</h4>
+  <ul>
+    <li><b>메뉴에 도구를 둘까, 병원 소개를 둘까</b> — 1차는 "도구를 빼고 병원 소개를", 2차는 "병원 소개를 빼고 도구를"이었어요. 둘 다 뒀어요. "문의"를 진한 버튼 "상담하기"로 합치면 자리가 나요.</li>
+    <li><b>웹앱 탭 "맡기기"를 "검역 대행"으로 바꿀까</b> — 그대로 두는 쪽을 골랐어요. 앱 안에서는 뜻이 분명하고 탭 이름은 짧은 게 좋아요.</li>
+    <li><b>폰 아래 고정 줄의 진한 버튼</b> — 상담하기로 했어요. 금액은 버튼에 넣지 않아요(미국 10~51만원처럼 폭이 넓은 나라가 있어요).</li>
+  </ul>
+</div>
+<div class="card">
+  <h4>검토하다 드러난 사실</h4>
+  <ul>
+    <li>글과 웹앱의 비용이 다섯 나라에서 달라요(만원, 글 / 웹앱): 일본 50~70 / 50~60, 중국 40~60 / 36~52, 프랑스 35~60 / 36~46, 하와이 50~80 / 36~63, 미국 10~50 / 10~51.</li>
+    <li>후기는 9건(일본·태국·필리핀 각 3건)이고, 코드에 적힌 메모에 "익명화·각색"이라고 되어 있어요. 병원에 오신 분들의 후기로 보이는데 확인이 필요해요.</li>
+    <li>온라인 안심케어 비용은 세 나라(태국·필리핀·싱가포르)만 있어요.</li>
+    <li>"출국일을 넣으면 날짜가 적힌 계획표가 나오는" 기능은 웹앱에도 아직 없어요. 웹앱은 앞 단계를 실제로 마친 날짜가 있어야 다음 날짜를 계산해요.</li>
+    <li>웹앱의 PC 배치는 아직 운영자에게만 보여요.</li>
+    <li>홈페이지에서 고른 나라가 웹앱으로 넘어가지는 않아요. 그래서 버튼 이름을 "내 여정에 담기"가 아니라 "내 여정에서 직접 준비"로 했어요.</li>
+  </ul>
+</div>
+
+<h2 id="decide">7. 정해 주실 것</h2>
+<div class="card" style="border-color:var(--blue);background:var(--blue-tint)">
+  <h4>꼭 정해 주셔야 하는 것 — 하나</h4>
+  <p><b>멀리 사는 분께 무엇을 파는가.</b> 방문 없이 되는 것과 꼭 와야 하는 것, 방문 횟수, 온라인 안심케어의 주요 나라 비용이에요. 거리 문제에 대한 사이트의 답이 여기서 나와요. 정해지기 전까지 그 칸은 "상담 후 안내"로 만들어요.</p>
+</div>
+<div class="card">
+  <h4>이대로 진행하고, 다르면 말씀해 주실 것</h4>
+  <ol>
+    <li>메뉴: 가이드 · 내 여정 · 검역 대행 · 병원 소개 + 상담하기. 웹앱 탭 "맡기기"는 그대로.</li>
+    <li>비용: 웹앱 값을 기준으로 한 곳에 두고 "약 N만원~ · 상담 후 확정"으로 써요. 글의 값도 여기에 맞춰요.</li>
+    <li>짧은 상담 신청을 받아요. 약속 문구는 "영업일 기준 하루 안에 연락".</li>
+    <li>병원·수의사 사진과 이름: 자리만 잡아 두고 화면을 진행해요.</li>
+    <li>후기: 지금 9건을 쓰고, "멀리서 맡긴 사례" 구역은 실제 후기가 생기면 열어요. "각색"이 어디까지인지는 확인 부탁드려요.</li>
+    <li>"서류 점검만" 같은 새 상품은 만들지 않고 "상담에서 문의" 한 줄로 둬요.</li>
+  </ol>
+</div>
+
+<h2 id="order">8. 만드는 순서</h2>
+<div class="grid2">
+  <div class="card">
+    <h4>데모에서 보여드릴 순서 (동의하신 뒤)</h4>
+    <ol>
+      <li>공통 틀 — 상단 줄 · 푸터 · 상담 창</li>
+      <li>나라별 글 — 일본 한 편(폰 아래 고정 줄 포함)</li>
+      <li>검역 대행</li>
+      <li>내 여정 소개</li>
+      <li>홈 — 지금 데모를 5구역으로</li>
+      <li>병원 소개 · 가이드 목록 · 상담 페이지</li>
+    </ol>
+    <p class="sub">지금 공개 사이트는 그대로 두고, 운영자만 보는 데모 구역 안에서 메뉴가 서로 이어지게 만들어요.</p>
+  </div>
+  <div class="card">
+    <h4>실제 사이트에 반영할 때의 순서</h4>
+    <ol>
+      <li>클릭 세기 + 지금 수치 적어 두기</li>
+      <li>비용을 한 곳으로 + 검역 대행 + 상담 창</li>
+      <li>나라별 글 (상위 10개부터)</li>
+      <li>내 여정 소개 + 준비 단계 목록 (그 전까지 "내 여정" 버튼은 지금처럼 웹앱으로)</li>
+      <li>상단 줄 · 푸터 · 병원 소개 · 상담 페이지</li>
+      <li>홈 → 가이드 목록</li>
+      <li>예시 여정 → 일정 계산</li>
+    </ol>
+    <p class="sub">메뉴는 갈 페이지가 생긴 뒤에 바꿔요.</p>
+  </div>
+</div>
+
+</main>
+</body>
+</html>
