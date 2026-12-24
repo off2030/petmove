@@ -79,7 +79,7 @@ function blockedResponse(status: 403 | 429, retryAfter?: number): NextResponse {
 //
 // ⚠️ 저장소가 공개라 키 원문은 코드에 두지 않는다 — SHA-256 해시만. 키는 128비트 무작위라
 //    해시에서 되돌릴 수 없다. 키를 바꾸려면 새 키의 해시로 이 값을 교체(기존 쿠키는 즉시 무효).
-const LAB_KEY_SHA256 = '29234748df6534073ac3574643f2d7737c81756e7c2c0184db61195273b8fa0f'
+const LAB_KEY_SHA256 = 'dc30f30d6f8561b0085f44924508c103ae13e9e7939924b321f99270631005a0'
 const LAB_COOKIE = 'pm_lab'
 const LAB_HEADERS = { 'X-Robots-Tag': 'noindex, nofollow', 'Cache-Control': 'private, no-store' }
 

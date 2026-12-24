@@ -1,11 +1,12 @@
 'use client'
 
-// 플랫폼형 홈 시안(/lab/home) — 비공개. 첫 화면 = "어디로 떠나시나요?" 검색.
+// 홈 시안 (나) — 검색형(/lab/home). 비공개. 첫 화면 = "어디로 떠나시나요?" 검색.
 // 앱 다운로드가 아니라 검색·바로 답이 맨 앞이고, 앱·직영 서비스는 맨 뒤로 내려간다.
 // 광고(업체 찾기)는 규정 정보와 섞이지 않게 자기 구역에만 둔다.
+// 상단 줄·푸터는 (가)안과 같은 lab-chrome 을 쓴다 — 두 안의 차이는 본문 구성뿐이다.
 import { useEffect, useMemo, useState } from 'react'
-import { LogoMark } from '@/components/logo-mark'
-import { SiteFooter } from '@/components/site-footer'
+import { LabCompareBar, LabFooter, LabHeader } from '@/components/lab/lab-chrome'
+import { APP_URL } from '@/lib/lab-links'
 import { AppLink } from '@/components/app-link'
 import {
   COUNTRIES,
@@ -26,7 +27,7 @@ import {
   type PrepTier,
 } from '@/lib/lab-home-data'
 
-const APP_URL = 'https://app.petmove.co.kr/'
+const HOME = '/lab/home/'
 const YEARS = new Date().getFullYear() - 2006
 const TIERS: PrepTier[] = ['long', 'mid', 'short']
 
@@ -70,6 +71,10 @@ export function LabHome() {
   const [species, setSpecies] = useState<Species>('dog')
   const [depart, setDepart] = useState('')
   const [today, setToday] = useState<Date | null>(null)
+  // 나라 비교 도구 — 바로 답 카드가 있는 나라끼리만 견준다(같은 표에서 나온 값이라 어긋나지 않는다).
+  const [cmpOpen, setCmpOpen] = useState(false)
+  const [cmpA, setCmpA] = useState('japan')
+  const [cmpB, setCmpB] = useState('usa')
   const index = useMemo(() => buildSearchIndex(), [])
 
   // 오늘 날짜는 클라이언트에서만 — 정적 빌드 시점 날짜가 박히면 계산이 틀어진다.
@@ -93,31 +98,25 @@ export function LabHome() {
     : []
   const v = fact ? verdict(fact, depart, today) : null
 
+  const factA = QUICK_FACTS.find((f) => f.slug === cmpA) ?? QUICK_FACTS[0]
+  const factB = QUICK_FACTS.find((f) => f.slug === cmpB) ?? QUICK_FACTS[1]
+  const rowsOf = (f: QuickFact) => f.rows.filter((r) => !r.species || r.species === species)
+  const cmpLabels = Array.from(new Set([...rowsOf(factA), ...rowsOf(factB)].map((r) => r.label)))
+  // 표에 그 줄이 없다는 건 "필요 없다"가 아니라 "바로 답 카드에 적지 않았다"는 뜻이다 —
+  // 빈칸·줄표로 두면 요건이 없는 것처럼 읽히므로 총정리를 보라고 적는다.
+  const cmpCell = (f: QuickFact, label: string) => {
+    const value = rowsOf(f).find((r) => r.label === label)?.value
+    return value ? <b role="cell">{value}</b> : <em role="cell">총정리에서 확인</em>
+  }
+
   return (
-    <div className="pg pg-lab">
-      <header className="lh">
-        <div className="container">
-          <a href="/lab/home/" className="lh-logo">
-            <LogoMark />
-            <span className="wm">펫무브</span>
-            <span className="lab-pill">비공개 시안</span>
-          </a>
-          <nav className="lh-nav">
-            <a href="/guide/">나라별 검역</a>
-            <a href="#tools">검역 도구</a>
-            <a href="#hub">업체 찾기</a>
-            <a href="#news">소식</a>
-          </nav>
-          <a className="lh-me" href={APP_URL}>
-            <i className="ti ti-route" />
-            내 여정
-          </a>
-        </div>
-      </header>
+    <div className="pg pg-lab pg-labx">
+      <LabCompareBar variant="b" />
+      <LabHeader home={HOME} />
 
       <section className="lhero">
         <div className="container">
-          <span className="eyebrow">62개국 반려동물 검역 정보 · 수의사 감수</span>
+          <span className="eyebrow">{COUNTRIES.length}개국 반려동물 검역 정보 · 수의사 감수</span>
           <h1>어디로 떠나시나요?</h1>
           <p className="lead">나라를 고르면 필요한 접종·검사·서류와 준비 기간을 바로 알려드려요</p>
 
@@ -283,13 +282,54 @@ export function LabHome() {
               <span>입국용·귀국용 만료일을 함께 계산해요</span>
               <em>준비 중</em>
             </div>
-            <div className="tool soon">
+            <button className={`tool${cmpOpen ? ' on' : ''}`} onClick={() => setCmpOpen((o) => !o)} aria-expanded={cmpOpen}>
               <i className="ti ti-clipboard-check" />
               <b>나라 비교</b>
               <span>두 나라 요건을 나란히 비교해요</span>
-              <em>준비 중</em>
-            </div>
+            </button>
           </div>
+          {cmpOpen && (
+            <div className="cmp">
+              <div className="cmp-pick">
+                <select value={cmpA} onChange={(e) => setCmpA(e.target.value)} aria-label="첫 번째 나라">
+                  {QUICK_FACTS.map((f) => (
+                    <option key={f.slug} value={f.slug}>{f.ko}</option>
+                  ))}
+                </select>
+                <span>와</span>
+                <select value={cmpB} onChange={(e) => setCmpB(e.target.value)} aria-label="두 번째 나라">
+                  {QUICK_FACTS.map((f) => (
+                    <option key={f.slug} value={f.slug}>{f.ko}</option>
+                  ))}
+                </select>
+                <span className="cmp-sp">{species === 'dog' ? '강아지' : '고양이'} 기준</span>
+              </div>
+              <div className="cmp-table" role="table">
+                <div className="cmp-row cmp-head" role="row">
+                  <span role="columnheader" />
+                  <b role="columnheader">{factA.ko}</b>
+                  <b role="columnheader">{factB.ko}</b>
+                </div>
+                <div className="cmp-row" role="row">
+                  <span role="rowheader">최소 준비 기간</span>
+                  <b role="cell">{factA.prepLabel}</b>
+                  <b role="cell">{factB.prepLabel}</b>
+                </div>
+                {cmpLabels.map((label) => (
+                  <div className="cmp-row" role="row" key={label}>
+                    <span role="rowheader">{label}</span>
+                    {cmpCell(factA, label)}
+                    {cmpCell(factB, label)}
+                  </div>
+                ))}
+                <div className="cmp-row cmp-foot" role="row">
+                  <span role="rowheader" />
+                  <a role="cell" href={guideHref(factA.slug)}>총정리 <i className="ti ti-chevron-right" /></a>
+                  <a role="cell" href={guideHref(factB.slug)}>총정리 <i className="ti ti-chevron-right" /></a>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </section>
 
@@ -372,7 +412,7 @@ export function LabHome() {
               </AppLink>
             </div>
           </div>
-          <div className="pcard">
+          <div className="pcard" id="service">
             <i className="ti ti-heart-plus" />
             <h3>복잡하면 전문가에게 맡기세요</h3>
             <p>로잔동물의료센터 수의사가 전 과정을 직접 준비해요</p>
@@ -388,7 +428,7 @@ export function LabHome() {
         </div>
       </section>
 
-      <SiteFooter />
+      <LabFooter home={HOME} />
     </div>
   )
 }

@@ -3,15 +3,7 @@
   .container{max-width:1080px;margin:0 auto;padding:0 18px;width:100%}
   .wm{font-size:18px;letter-spacing:-.01em;font-weight:800}
 
-  /* 헤더 — 메뉴는 PC 에서만 펼치고 모바일은 '내 여정' 하나만 남긴다(시안). */
-  .lh{position:sticky;top:0;z-index:20;background:#fff;border-bottom:0.5px solid var(--border)}
-  .lh .container{display:flex;align-items:center;gap:22px;padding-top:12px;padding-bottom:12px}
-  .lh-logo{display:flex;align-items:center;gap:8px}
-  .lab-pill{font-size:11px;font-weight:600;color:#8A5A00;background:var(--yellow-tint);border-radius:999px;padding:3px 9px}
-  .lh-nav{display:none;gap:24px;font-size:14px;color:var(--ink2)}
-  .lh-nav a:hover{color:var(--ink)}
-  .lh-me{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;
-    color:var(--accent-ink);background:#E4F4FF;border-radius:11px;padding:8px 13px}
+  /* 상단 줄은 아래 .pg-labx(.lbh-*) — (가)·(나) 공통. */
 
   /* 히어로 — 사진 대신 하늘 톤 바탕. 검색이 주인공이라 배경은 조용하게. */
   .lhero{background:linear-gradient(180deg,#E6F6FF 0%,var(--bg) 100%);padding:34px 0 30px}
@@ -107,6 +99,23 @@
   .tool b{font-size:15px}
   .tool span{font-size:13px;color:var(--ink2)}
   .tool.soon{cursor:default}
+  button.tool:hover,.tool.on{border-color:var(--accent)}
+
+  /* 나라 비교 — 도구 타일 아래로 펼쳐지는 표. 값은 바로 답 카드와 같은 표(QUICK_FACTS)에서 온다. */
+  .cmp{margin-top:12px;background:#fff;border:0.5px solid var(--border);border-radius:16px;padding:16px}
+  .cmp-pick{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--ink2)}
+  .cmp-pick select{font:inherit;font-size:15px;font-weight:600;color:var(--ink);background:var(--bg);border:0.5px solid var(--border);
+    border-radius:10px;padding:8px 10px}
+  .cmp-sp{margin-left:auto;font-size:12.5px;color:var(--ink3)}
+  .cmp-table{margin-top:12px;border-top:0.5px solid var(--border)}
+  .cmp-row{display:grid;grid-template-columns:minmax(84px,.8fr) minmax(0,1fr) minmax(0,1fr);gap:10px;padding:11px 0;
+    border-bottom:0.5px solid var(--border);font-size:13.5px;align-items:start}
+  .cmp-row span{color:var(--ink2)}
+  .cmp-row b{font-weight:600;font-size:14px}
+  .cmp-row em{font-style:normal;font-size:13px;color:var(--ink3)}
+  .cmp-head b{font-size:15px;font-weight:700}
+  .cmp-foot{border-bottom:0}
+  .cmp-foot a{color:var(--accent-ink);font-weight:600;display:inline-flex;align-items:center;gap:2px}
   .tool em,.hcat em{position:absolute;top:12px;right:12px;font-style:normal;font-size:11px;font-weight:600;color:var(--ink3);
     background:#fff;border:0.5px solid var(--border);border-radius:999px;padding:2px 8px}
 
@@ -164,10 +173,79 @@
     .topics{grid-template-columns:repeat(3,minmax(0,1fr))}
   }
   @media(min-width:960px){
-    .lh-nav{display:flex}
     .lsec{padding:46px 0}
     .two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px}
     .topics{grid-template-columns:minmax(0,1fr)}
     .sec-head h2{font-size:22px}
+  }
+}
+
+/* ══ 홈 비교 시안 공통(.pg-labx) — 비교 띠 · 상단 줄 · (가)안의 웹 우선 조각 ══
+   상단 줄은 웹앱 PC 배치(apps/portal/components/desk)의 윗줄과 같은 구성·치수로 맞춘다
+   (높이 60 · 로고 · 가이드·맡기기·문의 · 파란 알약 "내 여정"). (가)는 .pg-landing,
+   (나)는 .pg-lab 과 함께 붙으므로, 두 스코프의 header·.container 규칙에 기대지 않게
+   자체 클래스(.lbh-*)만 쓴다. */
+.pg-labx{
+  #service,#start,#app,#tools,#hub,#news{scroll-margin-top:72px}
+
+  .lab-bar{background:var(--yellow-tint);border-bottom:0.5px solid #EBD9A6;font-size:12.5px;color:#6B4700}
+  .lab-bar-in{max-width:1080px;margin:0 auto;padding:7px 18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .lab-bar-t{font-weight:600}
+  .lab-bar-seg{display:inline-flex;background:rgba(255,255,255,.6);border-radius:999px;padding:2px}
+  .lab-bar-seg a{padding:4px 12px;border-radius:999px;color:#6B4700;white-space:nowrap}
+  .lab-bar-seg a.on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.10)}
+  .lab-bar-list{margin-left:auto;text-decoration:underline;text-underline-offset:2px}
+
+  .lbh{position:sticky;top:0;z-index:20;background:#fff;border-bottom:0.5px solid var(--border)}
+  .lbh-in{max-width:1080px;margin:0 auto;padding:0 18px;height:56px;display:flex;align-items:center;gap:26px}
+  .lbh-logo{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:800;letter-spacing:-.01em;color:var(--ink)}
+  .lbh-nav{display:none;align-items:center;gap:26px;font-size:15px;color:var(--ink2)}
+  .lbh-nav a:hover{color:var(--ink)}
+  .lbh-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+  .lbh-me{display:inline-flex;align-items:center;height:36px;padding:0 16px;border-radius:999px;background:var(--accent);
+    color:#fff;font-size:14px;font-weight:700}
+  .lbh-burger{border:0;background:transparent;color:var(--ink2);font-size:22px;padding:6px;cursor:pointer;display:flex}
+  .lbh-ov{position:fixed;inset:0;background:rgba(21,23,26,.42);opacity:0;visibility:hidden;transition:opacity .22s;z-index:30}
+  .lbh-ov.open{opacity:1;visibility:visible}
+  .lbh-drawer{position:fixed;top:0;right:0;height:100%;width:min(78vw,300px);background:var(--bg);z-index:31;
+    box-shadow:-8px 0 30px rgba(21,23,26,.18);transform:translateX(100%);visibility:hidden;pointer-events:none;
+    transition:transform .24s ease,visibility 0s .24s;display:flex;flex-direction:column;padding:14px 20px 24px}
+  .lbh-drawer.open{transform:translateX(0);visibility:visible;pointer-events:auto;transition:transform .24s ease,visibility 0s}
+  .lbh-close{align-self:flex-end;background:transparent;border:0;color:var(--ink2);font-size:24px;cursor:pointer;padding:6px;line-height:1;display:flex}
+  .lbh-dnav{display:flex;flex-direction:column;margin-top:6px}
+  .lbh-dnav a{padding:15px 2px;font-size:16px;font-weight:500;color:var(--ink);border-bottom:0.5px solid var(--border)}
+  .lbh-dme{margin-top:20px;background:var(--accent);color:#fff;font-weight:700;border-radius:999px;padding:13px;text-align:center;font-size:15px}
+  .lbh-dapp{margin-top:14px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:13.5px;color:var(--ink2)}
+
+  /* (가) 첫 화면 — 버튼 아래 한 줄. 모바일은 사진 위(밝은 글씨), PC 는 흰 바탕(회색 글씨). */
+  .hero .hero-note{font-size:13px;color:#DDE6EC;margin:14px 0 0;line-height:1.5}
+  /* (가) 기능 카드 — 앱에서만 되는 기능 표시 */
+  .ftag{margin-left:auto;font-size:11.5px;font-weight:600;color:var(--accent-ink);background:#E4F4FF;border-radius:999px;padding:3px 9px}
+  .app-line{font-size:13px;color:var(--ink2);margin:14px 0 0}
+  .app-line-a{color:var(--accent-ink);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+
+  /* (가) 맨 아래 — 주 버튼은 웹 시작, 앱은 알림용 보조(작은 테두리 버튼). */
+  .final .store.start{padding:15px 26px;font-size:15.5px;font-weight:700;border-radius:999px;color:var(--accent-ink);
+    box-shadow:0 8px 20px rgba(2,62,102,.18)}
+  .final .app-alt{margin-top:30px}
+  .final .app-alt-t{font-size:13.5px;color:#EAF6FF;margin:0 0 12px}
+  .final .store.ghost{background:transparent;border:1px solid rgba(255,255,255,.75);color:#fff;padding:9px 14px;font-size:13px;border-radius:11px}
+  .final .qr{width:92px;height:92px;padding:7px}
+
+  @media(min-width:760px){
+    .lab-bar-in{padding:7px 24px}
+    .lbh-in{padding:0 24px;height:60px}
+    .lbh-nav{display:flex}
+    .lbh-burger{display:none}
+    .lbh-drawer,.lbh-ov{display:none}
+  }
+  @media(min-width:960px){
+    .lbh-logo{font-size:19px}
+    .hero .hero-note{color:var(--ink3);font-size:14px}
+    .app-line{font-size:14.5px}
+    .final .app-alt-t{font-size:15px}
+    .final .store.ghost{font-size:14px}
+    .final .qr-block{margin-top:18px}
+    .final .qr{width:92px;height:92px}
   }
 }
