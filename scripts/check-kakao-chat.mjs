@@ -38,12 +38,16 @@ function fixture({ native = true, failOpen = false, failCopy = false } = {}) {
   function load(relative) {
     if (cache.has(relative)) return cache.get(relative)
     const module = { exports: {} }
-    const source = ts.transpileModule(readFileSync(`${root}apps/portal/${relative}`, 'utf8'), {
+    const source = ts.transpileModule(readFileSync(`${root}packages/screens/${relative}`, 'utf8'), {
       compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX },
     }).outputText
     function require(specifier) {
       if (specifier === 'react') return react
-      if (specifier.startsWith('@/')) return load(`${specifier.slice(2)}${specifier.includes('components/') ? '.tsx' : '.ts'}`)
+      // 화면 코드는 packages/screens 에 있다(앱과 홈페이지가 같이 쓴다) — 자기 참조도 그 이름으로 한다.
+      if (specifier.startsWith('@petmove/screens/')) {
+        const inner = specifier.slice('@petmove/screens/'.length)
+        return load(`${inner}${inner.startsWith('components/') ? '.tsx' : '.ts'}`)
+      }
       if (specifier === '@capacitor/browser') return { Browser: { open: async (options) => {
         calls.push(['Browser.open', options])
         if (fail) throw new Error('Browser unavailable')

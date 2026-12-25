@@ -42,7 +42,7 @@ QUALITY = 80
 BLUR_WIDTH = 16
 REPO = Path(__file__).resolve().parent.parent
 OUT_DIR = REPO / "apps" / "portal" / "public" / "destinations"
-PLACEHOLDERS = REPO / "apps" / "portal" / "lib" / "hero-blur-placeholders.ts"
+PLACEHOLDERS = REPO / "packages" / "screens" / "lib" / "hero-blur-placeholders.ts"
 
 
 def convert(src: Path, dst: Path) -> None:
@@ -84,7 +84,7 @@ def insert_placeholders(entries: dict[str, str]) -> int:
     return added
 
 
-TIMELINE = REPO / "apps" / "portal" / "components" / "journey" / "timeline-calm.tsx"
+TIMELINE = REPO / "packages" / "screens" / "components" / "journey" / "timeline-calm.tsx"
 
 
 def candidate_paths() -> set[str]:
