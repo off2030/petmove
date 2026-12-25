@@ -42,7 +42,11 @@ export function LabCompareBar({ variant }: { variant: LabVariant }) {
   )
 }
 
-export function LabHeader({ home }: { home: string }) {
+/**
+ * my — '내 여정'이 가는 곳. 시안 (가)·(나)는 웹앱 주소 그대로, 개편 데모는 펫무브 페이지 안의
+ * 내 여정 화면(/lab/demo/my/)으로 넘긴다.
+ */
+export function LabHeader({ home, my = APP_URL }: { home: string; my?: string }) {
   const [open, setOpen] = useState(false)
   return (
     <>
@@ -58,7 +62,7 @@ export function LabHeader({ home }: { home: string }) {
             <a href="/contact/">문의</a>
           </nav>
           <span className="lbh-right">
-            <a className="lbh-me" href={APP_URL}>
+            <a className="lbh-me" href={my}>
               내 여정
             </a>
             <button className="lbh-burger" aria-label="메뉴" onClick={() => setOpen(true)}>
@@ -83,7 +87,7 @@ export function LabHeader({ home }: { home: string }) {
           <a href="#service">맡기기</a>
           <a href="/contact/">문의</a>
         </nav>
-        <a className="lbh-dme" href={APP_URL}>
+        <a className="lbh-dme" href={my}>
           내 여정
         </a>
         <AppLink className="lbh-dapp" fallbackHref="/download/">
@@ -96,7 +100,7 @@ export function LabHeader({ home }: { home: string }) {
 }
 
 /** 푸터 — 공개 푸터(site-footer.tsx)와 같은 뼈대, 메뉴 이름만 상단 줄과 맞춘다. */
-export function LabFooter({ home }: { home: string }) {
+export function LabFooter({ home, my = APP_URL }: { home: string; my?: string }) {
   return (
     <footer className="sf">
       <div className="container">
@@ -108,7 +112,7 @@ export function LabFooter({ home }: { home: string }) {
           <a href="/guide/">가이드</a>
           <a href="#service">맡기기</a>
           <a href="/contact/">문의</a>
-          <a href={APP_URL}>내 여정</a>
+          <a href={my}>내 여정</a>
         </nav>
         <div className="sf-row">
           <a href="https://blog.naver.com/petmove" target="_blank" rel="noopener" className="sf-blog">

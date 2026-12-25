@@ -20,6 +20,7 @@ import { activeDestinationView } from '@/lib/cases/active-destination'
 import { buildDocsView } from '@/lib/docs/catalog'
 import { hasJourney } from '@/lib/cases/journey-filter'
 import { signOut } from '@/lib/actions/profile'
+import { EMBED_HOME_MESSAGE, useEmbedded } from '@/lib/desk/embedded'
 
 /**
  * PC 겉틀 — 운영자 전용 비공개 시안 (2026-12). DeskSwitch 가 넓은 화면에서만 mount.
@@ -139,6 +140,27 @@ export function DeskShell({
   const router = useRouter()
   const { cases, profile, userEmail } = useCases()
   const navGuard = useNavGuard()
+  // 펫무브 페이지(www) 안에 끼워져 열렸는지 — 개편 데모의 '내 여정' 화면.
+  const embedded = useEmbedded()
+
+  // 끼워져 있을 때: 앱 밖(펫무브 페이지 등)으로 가는 링크는 바깥 창 전체를 바꾼다.
+  // 그대로 두면 끼운 칸 안에 사이트가 또 뜬다(게다가 www 는 끼워 넣기를 막아 빈 칸이 된다).
+  useEffect(() => {
+    if (!embedded) return
+    const onClick = (e: MouseEvent) => {
+      const a = (e.target as HTMLElement | null)?.closest?.('a')
+      if (!a || a.target) return
+      const href = a.getAttribute('href')
+      if (!href || !/^https?:\/\//.test(href)) return
+      try {
+        if (new URL(href).origin !== window.location.origin) a.target = '_top'
+      } catch {
+        // 주소가 깨진 링크는 건드리지 않는다.
+      }
+    }
+    document.addEventListener('click', onClick, true)
+    return () => document.removeEventListener('click', onClick, true)
+  }, [embedded])
 
   const section = sectionFromPath(pathname)
   const urlCaseId = section.kind === 'journey' || section.kind === 'docs' ? section.caseId : null
@@ -319,8 +341,17 @@ export function DeskShell({
       >
         <div style={{ ...container, height: 56, display: 'flex', alignItems: 'stretch', gap: 32 }}>
           <a
-            href={journeyHref}
-            onClick={go(journeyHref)}
+            href={embedded ? `${WWW}/` : journeyHref}
+            target={embedded ? '_top' : undefined}
+            onClick={
+              embedded
+                ? (e) => {
+                    // 어디가 홈인지는 바깥 페이지가 안다(데모면 데모 홈) — 신호만 보내고 맡긴다.
+                    e.preventDefault()
+                    window.parent.postMessage({ type: EMBED_HOME_MESSAGE }, '*')
+                  }
+                : go(journeyHref)
+            }
             style={{
               display: 'flex',
               alignItems: 'center',
@@ -357,7 +388,7 @@ export function DeskShell({
           </nav>
           <span style={{ flex: 1 }} />
           <div style={{ display: 'flex', alignItems: 'center', gap: 22, fontSize: 14 }}>
-            <span
+            {!embedded && <span
               title="운영자 계정으로 로그인했을 때만 보이는 PC 화면 시안이에요"
               style={{
                 fontSize: 12,
@@ -370,7 +401,7 @@ export function DeskShell({
               }}
             >
               비공개 시안
-            </span>
+            </span>}
             <a href={`${WWW}/guide/`} style={topLink(false)}>
               가이드
             </a>

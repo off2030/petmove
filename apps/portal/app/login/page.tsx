@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@petmove/auth/server'
-import { LoginForm } from './login-form'
+import { LoginEntry } from './login-entry'
 
 export const dynamic = 'force-dynamic'
 
@@ -36,5 +36,5 @@ export default async function LoginPage({
 
   if (user) redirect(next)
 
-  return <LoginForm next={next} initialError={errorParam ?? null} />
+  return <LoginEntry next={next} initialError={errorParam ?? null} />
 }
