@@ -38,7 +38,7 @@ export function JourneyTab({
   compact = false,
 }: {
   caseId: string
-  /** PC 배치의 왼쪽 목록 칸용 압축 모드(TimelineCalm 참고). 기본 false = 모바일 그대로. */
+  /** PC 배치의 왼쪽 목록 칸용 — '다음 할 일' 카드만 뺀다(TimelineCalm 참고). 기본 false = 모바일 그대로. */
   compact?: boolean
   /** 활성 목적지(?dest=) — 없으면 첫 목적지. */
   dest: string | null
