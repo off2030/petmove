@@ -36,6 +36,9 @@
 1. 정기·수동 실무 점검 전 연결된 Drive 도구로 위 계정·파일의 메타데이터와 최신 원본을 읽는다. 텍스트 fetch가 비면 raw-file 다운로드를 사용한다. 서명 URL은 비공개 사본 준비에만 쓰고 출력하지 않는다.
 2. JSON·계정·기본 필드(checkedOn, account, reviewedMessageIds, pending, completed)를 검증한다. 기존 로컬 사본을 백업해 실제 메일/기관 근거와 대조한다. 수정 시각만으로 덮어쓰지 않는다.
 3. pending, manualNaccsContinuation.remaining, delegatedTasks, kakaoResultNoticeQueue, visitBookingNoticeQueue, executionPolicy, dailyReviewCoverage를 이어받는다. 이전 스키마도 버리지 않는다. 새 중단 지시는 delegatedTasks에 원래 허용 범위와 재개 위치를 남긴다.
+4. 독립 실행으로 전환할 때 옮긴 채팅 후속은 `independentRunHandoff.byArea[scope]`의 근거 위치에서 확인한다. 아직 끝나지 않은 기존 지시만 현재 Work와 기관·실제 발신 결과에 대조해 이어간다. 전환 기록에 고객 공식 상태를 따로 만들거나 완료·취소·중단·사용자 직접 처리 지시를 다시 열지 않는다.
+
+개별 채팅에서 새 작업 위임, 중단, 취소, 사용자 직접 처리를 확인하면 기존 `delegatedTasks`나 해당 안내 큐에 대상·허용 범위·다음 행동·기한·원래 지시 위치를 기록한다. 초안·조회 요청은 그 범위만 기록한다. 실제 후속이 끝났으면 근거를 같은 항목에 갱신해 다음 독립 실행이 반복 처리하지 않도록 한다.
 
 ## 종료 시 병합·검증
 
