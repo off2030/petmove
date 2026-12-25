@@ -1,4 +1,6 @@
-// Guard the intentionally narrow WWW dependency against missed deployments.
+// Guard against missed deployments: every app must redeploy when a workspace package it depends on changes.
+// (WWW used to depend only on the transport directory; since it renders the customer screens from
+// packages/screens it depends on the same packages as the portal.)
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { createRequire } from 'node:module'
@@ -30,9 +32,10 @@ for (const [file, expected] of [
   ['apps/admin/lib/pdf-fill.ts', ['admin']],
   ['apps/portal/app/page.tsx', ['portal']],
   ['apps/www/content/docs/japan.json', ['www']],
-  ['packages/domain/src/co-owner.ts', ['admin', 'portal']],
+  ['packages/domain/src/co-owner.ts', ['admin', 'portal', 'www']],
   ['packages/domain/src/transport-partners.ts', ['admin', 'portal', 'www']],
-  ['packages/auth/src/server.ts', ['admin', 'portal']],
+  ['packages/auth/src/server.ts', ['admin', 'portal', 'www']],
+  ['packages/screens/lib/route-base.ts', ['portal', 'www']],
   ['packages/db/src/types.ts', []],
   ['docs/work-management/README.md', []],
   ['apps/www/README.md', []],
@@ -43,7 +46,7 @@ for (const [file, expected] of [
   ['turbo.json', ['admin', 'portal', 'www']],
 ]) assert.deepEqual(targets(file), expected, file)
 
-for (const app of ['admin', 'portal']) {
+for (const app of ['admin', 'portal', 'www']) {
   const pkg = JSON.parse(read(`apps/${app}/package.json`))
   for (const [name, version] of Object.entries(pkg.dependencies ?? {})) {
     if (version.startsWith('workspace:')) {
@@ -53,28 +56,4 @@ for (const app of ['admin', 'portal']) {
   }
 }
 
-function inspect(file, standalone = false) {
-  const source = ts.createSourceFile(file, read(file), ts.ScriptTarget.Latest, true)
-  function visit(node) {
-    let specifier
-    if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && node.moduleSpecifier && ts.isStringLiteral(node.moduleSpecifier)) specifier = node.moduleSpecifier.text
-    if (ts.isCallExpression(node) && (node.expression.kind === ts.SyntaxKind.ImportKeyword || node.expression.getText(source) === 'require') && node.arguments[0] && ts.isStringLiteral(node.arguments[0])) specifier = node.arguments[0].text
-    if (specifier) {
-      if (standalone) assert.fail(`${file} now imports ${specifier}; expand WWW deployment paths to cover its dependencies`)
-      if (specifier.startsWith('@petmove/')) assert.equal(specifier, '@petmove/domain/transport-partners', `${file}: expand WWW deployment paths before adding a shared dependency`)
-    }
-    ts.forEachChild(node, visit)
-  }
-  visit(source)
-}
-function walk(dir) {
-  for (const entry of readdirSync(path.join(root, dir), { withFileTypes: true })) {
-    if (/^(node_modules|public|content|\.next.*)$/.test(entry.name)) continue
-    const file = `${dir}/${entry.name}`
-    if (entry.isDirectory()) walk(file)
-    else if (/\.(tsx?|m?js)$/.test(file)) inspect(file)
-  }
-}
-walk('apps/www')
-inspect('packages/domain/src/transport-partners.ts', true)
-console.log('Deployment paths and standalone WWW dependency: passed')
+console.log('Deployment paths cover every workspace dependency: passed')

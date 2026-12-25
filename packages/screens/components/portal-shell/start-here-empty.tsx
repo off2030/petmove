@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import Link from '@petmove/screens/components/app-link'
 import { C } from '@petmove/screens/lib/palette'
 
 /**

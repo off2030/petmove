@@ -1,7 +1,7 @@
 'use client'
 
 import dynamic from 'next/dynamic'
-import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { usePathname, useRouter, useSearchParams } from '@petmove/screens/lib/nav'
 import { useEffect, useRef, useState } from 'react'
 import { JOURNEY_STEP_CATALOG, getStepsForCase, resolveDone } from '@petmove/domain'
 import { useCase, useCases } from '@petmove/screens/components/portal-shell/case-data-provider'
@@ -14,6 +14,7 @@ import {
 import { LogoMark } from '@petmove/screens/components/portal-shell/logo-mark'
 import { useNavGuard } from '@petmove/screens/components/portal-shell/nav-guard'
 import { isShellHref } from '@petmove/screens/components/portal-shell/tab-nav'
+import { APP_BASE, currentAppHref, stripBase, withBase } from '@petmove/screens/lib/route-base'
 import { GUIDE_SCREENS } from '@petmove/screens/components/portal-shell/tab-host'
 import { TabSkeleton } from '@petmove/screens/components/portal-shell/tab-skeleton'
 import { activeDestinationView } from '@petmove/screens/lib/cases/active-destination'
@@ -136,9 +137,16 @@ function sectionFromPath(pathname: string): Section {
 
 export function DeskShell({
   preview = false,
+  hosted = false,
   children,
 }: {
   preview?: boolean
+  /**
+   * 펫무브 페이지(apps/www)가 이 겉틀을 자기 페이지 안에 직접 그릴 때 — 메뉴 윗줄은 그 페이지가
+   * 그리므로 아랫줄만 그리고, 폭과 높이를 그 페이지에 맞춘다(윗줄 높이 = --pm-host-top).
+   * 끼워 넣기(iframe, embedded)와 겉모습은 같고, 창 사이 신호(postMessage)만 쓰지 않는다.
+   */
+  hosted?: boolean
   children: React.ReactNode
 }) {
   const pathname = usePathname()
@@ -148,6 +156,8 @@ export function DeskShell({
   const navGuard = useNavGuard()
   // 펫무브 페이지(www) 안에 끼워져 열렸는지 — 개편 데모의 '내 여정' 화면.
   const embedded = useEmbedded()
+  // 메뉴 윗줄을 바깥(펫무브 페이지)이 그리는 경우 — 끼워졌거나, 그 페이지가 직접 그리거나.
+  const outerChrome = embedded || hosted
 
   // 끼워져 있을 때: 앱 밖(펫무브 페이지 등)으로 가는 링크는 바깥 창 전체를 바꾼다.
   // 그대로 두면 끼운 칸 안에 사이트가 또 뜬다(게다가 www 는 끼워 넣기를 막아 빈 칸이 된다).
@@ -180,20 +190,32 @@ export function DeskShell({
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
       const a = (e.target as HTMLElement | null)?.closest?.('a')
       if (!a || a.target === '_blank' || a.hasAttribute('download')) return
-      const href = a.getAttribute('href')
-      if (!href || !href.startsWith('/') || !isShellHref(href)) return
-      e.preventDefault()
-      const go = () => {
-        if (href !== window.location.pathname + window.location.search) {
-          window.history.pushState(null, '', href)
+      const raw = a.getAttribute('href')
+      if (!raw || !raw.startsWith('/') || raw.startsWith('//')) return
+      // 화면 부품의 링크는 앱 기준 주소(/cases/…)다. 구역 아래에 얹혔을 땐(APP_BASE) 앞부분이
+      // 붙은 것(Link)과 안 붙은 것(<a>)이 섞여 있으니 앱 기준으로 맞춰서 본다.
+      const href = stripBase(raw)
+      if (isShellHref(href)) {
+        e.preventDefault()
+        const go = () => {
+          if (href !== currentAppHref()) window.history.pushState(null, '', withBase(href))
         }
+        if (navGuard) navGuard.guard(go)
+        else go()
+        return
       }
-      if (navGuard) navGuard.guard(go)
-      else go()
+      // 구역 아래에 얹혔을 때만: 셸 주소가 아닌 앱 주소(<a href="/me/vet"> 등)도 구역 안으로 보낸다.
+      // 그대로 두면 구역 밖 주소(사이트의 /me/vet)로 나가 버린다. 앱(base 없음)은 종전 그대로.
+      if (APP_BASE && a.closest('.pm-desk')) {
+        e.preventDefault()
+        const go = () => router.push(href)
+        if (navGuard) navGuard.guard(go)
+        else go()
+      }
     }
     document.addEventListener('click', onClick, true)
     return () => document.removeEventListener('click', onClick, true)
-  }, [navGuard])
+  }, [navGuard, router])
 
   // 마지막으로 본 동물·목적지 기억 — 모바일에선 BottomNav 가 하던 일(같은 sessionStorage 키).
   const [remembered, setRemembered] = useState<{ id: string; dest: string | null } | null>(null)
@@ -230,12 +252,18 @@ export function DeskShell({
     ? destInUrl ?? (remembered?.id === urlCaseId ? remembered.dest : null)
     : null
 
+  // 펫무브 페이지가 직접 그릴 때: 구역 첫 주소(앱 기준 '/')엔 그릴 화면이 없다 — 내 케이스로 넘긴다.
+  // (앱에서는 '/' 가 서버에서 /cases 로 넘어가므로 이 겉틀까지 오지 않는다.)
+  useEffect(() => {
+    if (hosted && pathname === '/') router.replace('/cases')
+  }, [hosted, pathname, router])
+
   const onboarding = cases.length === 0
   const inServices = section.kind === 'services'
   const go = (href: string) => (e: React.MouseEvent) => {
     if (e.defaultPrevented) return // 인터셉터가 처리(셸 주소)
     e.preventDefault()
-    if (href !== window.location.pathname + window.location.search) router.push(href)
+    if (href !== currentAppHref()) router.push(href)
   }
 
   // 끼워져 있을 때 바깥 페이지(윗줄을 그리는 쪽)와 주고받는 신호.
@@ -253,7 +281,7 @@ export function DeskShell({
       if (data?.type !== EMBED_GO_MESSAGE) return
       const href = data.to === 'services' ? '/services' : journeyHref
       const move = () => {
-        if (href !== window.location.pathname + window.location.search) router.push(href)
+        if (href !== currentAppHref()) router.push(href)
       }
       if (navGuard) navGuard.guard(move)
       else move()
@@ -350,14 +378,15 @@ export function DeskShell({
       style={{
         background: 'var(--pm-bg)',
         color: 'var(--pm-ink)',
-        height: '100dvh',
+        // 펫무브 페이지가 직접 그릴 땐 그 페이지의 윗줄 아래만 쓴다.
+        height: hosted ? 'calc(100dvh - var(--pm-host-top, 0px))' : '100dvh',
         minHeight: 0,
         overflow: 'hidden',
         display: 'flex',
         flexDirection: 'column',
         // 모바일 부품의 저장 바가 하단 탭 자리(53px)를 비워 두는 값 — PC 엔 하단 탭이 없다.
         ['--pm-nav-clear' as string]: '0px',
-        ...(embedded
+        ...(outerChrome
           ? { ['--pm-desk-max' as string]: '1080px', ['--pm-desk-pad' as string]: '24px' }
           : null),
       }}
@@ -375,10 +404,10 @@ export function DeskShell({
           position: 'relative',
           zIndex: 30,
           // 끼워진 맡기기 화면엔 그릴 줄이 없다 — 빈 머리줄의 밑선만 남지 않게 통째로 감춘다.
-          display: embedded && inServices ? 'none' : undefined,
+          display: outerChrome && inServices ? 'none' : undefined,
         }}
       >
-        {!embedded && (
+        {!outerChrome && (
           <div style={{ ...container, height: 60, display: 'flex', alignItems: 'center', gap: 36 }}>
             <a
               href={journeyHref}
@@ -401,7 +430,7 @@ export function DeskShell({
               <a href={`${WWW}/guide/`} style={topLink(false)}>
                 가이드
               </a>
-              <a href="/services" onClick={go('/services')} style={topLink(inServices)}>
+              <a href={withBase('/services')} onClick={go('/services')} style={topLink(inServices)}>
                 맡기기
               </a>
               <a href={`${WWW}/contact/`} style={topLink(false)}>
@@ -453,18 +482,18 @@ export function DeskShell({
               display: 'flex',
               alignItems: 'stretch',
               gap: 28,
-              borderTop: embedded ? 'none' : '.5px solid var(--pm-line)',
+              borderTop: outerChrome ? 'none' : '.5px solid var(--pm-line)',
             }}
           >
             {!onboarding && (
               <>
-                <a href={journeyHref} onClick={go(journeyHref)} style={subLink(section.kind === 'journey')}>
+                <a href={withBase(journeyHref)} onClick={go(journeyHref)} style={subLink(section.kind === 'journey')}>
                   준비
                 </a>
-                <a href={docsHref} onClick={go(docsHref)} style={subLink(section.kind === 'docs')}>
+                <a href={withBase(docsHref)} onClick={go(docsHref)} style={subLink(section.kind === 'docs')}>
                   서류
                 </a>
-                <a href="/me" onClick={go('/me')} style={subLink(section.kind === 'me')}>
+                <a href={withBase('/me')} onClick={go('/me')} style={subLink(section.kind === 'me')}>
                   내 정보
                 </a>
               </>
@@ -560,6 +589,17 @@ function DeskPane({
 }
 
 /**
+ * 왼쪽 목록에서 지금 열린 행을 짚는 선택자. 앱에선 href 가 앱 기준 주소 그대로다.
+ * 구역 아래에 얹혔을 땐(APP_BASE) 링크에 앞부분이 붙고, 얹는 쪽 설정에 따라 끝에 `/` 가 붙기도 한다.
+ */
+function selectedRowSelector(href: string): string {
+  const targets = APP_BASE ? [href, withBase(href), `${withBase(href)}/`] : [href]
+  return targets
+    .flatMap((h) => [`.pm-desk-list a[href="${h}"]`, `.pm-desk-list a[href^="${h}?"]`])
+    .join(',\n          ')
+}
+
+/**
  * 목록(왼쪽) + 상세(오른쪽) 나란히. selectedHref = 왼쪽 목록에서 지금 열린 행 표시용.
  *  - tight: 세로 선으로 이어진 목록(준비 단계) — 켜진 행 표시가 위아래 행을 덮지 않게 좌우로만 번진다.
  *  - dropUpload: 오른쪽 칸에 파일을 끌어다 놓으면 그 화면의 '파일 추가'로 넘긴다(준비·서류).
@@ -589,8 +629,7 @@ function Split({
       {/* 지금 열린 행 표시 — 부품을 고치지 않고 href 로 짚는다(?dest 유무 둘 다). */}
       {selectedHref && (
         <style>{`
-          .pm-desk-list a[href="${selectedHref}"],
-          .pm-desk-list a[href^="${selectedHref}?"] {
+          ${selectedRowSelector(selectedHref)} {
             background-color: var(--pm-accent-soft) !important;
             box-shadow: ${
               tight
@@ -963,7 +1002,7 @@ function GuardianDetail() {
 function AnimalDetail({ caseId }: { caseId: string }) {
   const caseRow = useCase(caseId)
   useEffect(() => {
-    if (!caseRow) window.history.replaceState(null, '', '/me')
+    if (!caseRow) window.history.replaceState(null, '', withBase('/me'))
   }, [caseRow])
   if (!caseRow) return null
   return <AnimalEditView caseRow={caseRow} caseId={caseId} />

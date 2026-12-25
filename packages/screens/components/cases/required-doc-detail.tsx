@@ -2,7 +2,7 @@
 
 
 import { C } from '@petmove/screens/lib/palette'
-import Link from 'next/link'
+import Link from '@petmove/screens/components/app-link'
 import { useEffect, useState, useTransition } from 'react'
 import type { RequiredDocItem } from '@petmove/domain'
 import { useCases } from '@petmove/screens/components/portal-shell/case-data-provider'

@@ -1,6 +1,6 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
+import { useRouter } from '@petmove/screens/lib/nav'
 
 /**
  * 약관·개인정보처리방침(/terms, /privacy)용 상단 뒤로가기 바.

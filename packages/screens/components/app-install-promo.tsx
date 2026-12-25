@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { usePathname } from 'next/navigation'
+import { usePathname } from '@petmove/screens/lib/nav'
 import { InstallAppSheet } from '@petmove/screens/components/settings/install-app-sheet'
 
 /**

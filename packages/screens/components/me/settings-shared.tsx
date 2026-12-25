@@ -1,7 +1,7 @@
 'use client'
 
-import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import Link from '@petmove/screens/components/app-link'
+import { usePathname } from '@petmove/screens/lib/nav'
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { isSurfacePage } from '@petmove/screens/components/portal-shell/surface-page'
 import { C } from '@petmove/screens/lib/palette'

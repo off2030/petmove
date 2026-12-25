@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import Link from '@petmove/screens/components/app-link'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useConfirm } from '@petmove/ui'
 import { signOut, updateMyProfile } from '@petmove/screens/lib/actions/profile'

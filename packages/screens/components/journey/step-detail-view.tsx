@@ -2,8 +2,8 @@
 
 
 import { C } from '@petmove/screens/lib/palette'
-import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import Link from '@petmove/screens/components/app-link'
+import { useRouter } from '@petmove/screens/lib/nav'
 import { useEffect, useMemo, useRef, useState, useTransition } from 'react'
 import {
   buildCaseJourneyContext,

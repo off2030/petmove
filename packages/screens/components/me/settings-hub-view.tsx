@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import Link from '@petmove/screens/components/app-link'
 import { type CSSProperties, type ReactNode } from 'react'
 import { buildCaseJourneyContext, type CaseRow } from '@petmove/domain'
 import { useCases } from '@petmove/screens/components/portal-shell/case-data-provider'

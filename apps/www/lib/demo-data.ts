@@ -1,7 +1,7 @@
 // /lab/demo(개편 데모) 전용 데이터 — 맡겼을 때 비용 · 준비하는 세 가지 방법.
 //
 // ⚠️ 비용은 웹앱 '맡기기' 화면의 값을 손으로 옮겨 적었다. 출처는 한 곳뿐이다:
-//   apps/portal/components/services/services-view.tsx
+//   packages/screens/components/services/services-view.tsx
 //     · OFFLINE_DETAIL / ONLINE_DETAIL 의 cost
 //     · DEST_PRICING 의 offlineCost
 // 숫자를 여기서 새로 만들지 않는다. 웹앱 값이 바뀌면 여기도 같이 바꿔야 하고,

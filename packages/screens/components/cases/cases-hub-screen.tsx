@@ -1,7 +1,7 @@
 'use client'
 
-import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import Link from '@petmove/screens/components/app-link'
+import { useRouter } from '@petmove/screens/lib/nav'
 import { useEffect } from 'react'
 import { getTripType } from '@petmove/domain'
 import { useCases } from '@petmove/screens/components/portal-shell/case-data-provider'

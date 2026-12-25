@@ -2,7 +2,7 @@
 
 
 import { C } from '@petmove/screens/lib/palette'
-import { useRouter } from 'next/navigation'
+import { useRouter } from '@petmove/screens/lib/nav'
 import type { ContactRow, ContactSection } from '@petmove/screens/lib/th-aqs-contacts'
 import { TH_AQS_CONTACTS } from '@petmove/screens/lib/th-aqs-contacts'
 

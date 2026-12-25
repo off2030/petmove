@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter } from '@petmove/screens/lib/nav'
 import type { CaseRow } from '@petmove/domain'
 import {
   BreedField,

@@ -9,6 +9,11 @@ const mapping = {
   AUTOMATION_CALENDAR_DB_KEY: "AUTOMATION_CALENDAR_DB_KEY",
   SUPABASE_URL: "WWW_SUPABASE_URL",
   SUPABASE_PUBLISHABLE_KEY: "WWW_SUPABASE_PUBLISHABLE_KEY",
+  // 내 여정(고객 화면) — 앱과 같은 화면 코드(packages/screens)가 읽는 이름. 같은 Supabase 프로젝트다.
+  NEXT_PUBLIC_SUPABASE_URL: "WWW_SUPABASE_URL",
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "WWW_SUPABASE_PUBLISHABLE_KEY",
+  // 저장(서버 액션)이 본인 케이스 확인 뒤 쓰는 서비스 키 — 앱(portal)과 같은 값.
+  SUPABASE_SERVICE_ROLE_KEY: "WWW_SUPABASE_SERVICE_ROLE_KEY",
 };
 for (const [name, source] of Object.entries(mapping)) {
   const value = process.env[source];

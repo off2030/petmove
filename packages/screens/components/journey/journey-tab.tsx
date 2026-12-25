@@ -1,6 +1,6 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
+import { useRouter } from '@petmove/screens/lib/nav'
 import { useEffect, useState, useTransition } from 'react'
 import { parseDestinations, shouldPromptArrival } from '@petmove/domain'
 import { useConfirm } from '@petmove/ui'

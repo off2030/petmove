@@ -1,6 +1,6 @@
 'use client'
 
-import { usePathname, useRouter } from 'next/navigation'
+import { usePathname, useRouter } from '@petmove/screens/lib/nav'
 import { useEffect, useRef, useState } from 'react'
 import { useCases } from './case-data-provider'
 import { readLastDest } from './last-case'

@@ -1,0 +1,24 @@
+/* 내 여정(고객 화면)을 이 사이트에 얹는 데 필요한 것만 — 화면 자체의 스타일은
+   packages/screens/styles/app.css (앱과 같은 파일)에 있다. */
+
+/* 메뉴 윗줄(demo-shell) 높이 — 고객 화면 겉틀이 이만큼을 빼고 창을 채운다. */
+.pm-app-root,.my-loading,.my-login{--pm-host-top:56px}
+@media(min-width:760px){.pm-app-root,.my-loading,.my-login{--pm-host-top:60px}}
+
+/* 내 여정에선 바깥 페이지가 스크롤할 것이 없다(안쪽 칸이 각자 스크롤한다). 스크롤 막대 자리는
+   홈과 같게 남겨 윗줄이 좌우로 움찔하지 않게 한다. */
+html:has(.pm-app-root),html:has(.my-loading){overflow-y:scroll}
+html:has(.pm-app-root) body,html:has(.my-loading) body{overflow:hidden;height:100dvh}
+
+.my-loading{height:calc(100dvh - var(--pm-host-top));background:#F4F6F8}
+
+.my-login{min-height:calc(100dvh - var(--pm-host-top));background:#F4F6F8;display:grid;place-items:center;padding:24px}
+.my-login-card{width:100%;max-width:380px;background:#fff;border-radius:20px;padding:32px 28px;text-align:center;
+  box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.my-login-card h1{font-size:20px;font-weight:700;margin:0 0 8px;color:#16181D}
+.my-login-card p{font-size:14px;line-height:1.6;color:#5B6472;margin:0 0 22px}
+.my-login-card button{width:100%;height:48px;border-radius:12px;border:1px solid #D5DAE1;background:#fff;
+  font:inherit;font-size:15px;font-weight:600;color:#16181D;cursor:pointer}
+.my-login-card button:hover{background:#F7F8FA}
+.my-login-card button:disabled{opacity:.6;cursor:default}
+.my-login-card .my-login-error{margin:16px 0 0;color:#C2410C;font-size:13px}

@@ -26,6 +26,9 @@
     "paths": {
       "@/*": [
         "./*"
+      ],
+      "@petmove/screens/*": [
+        "../../packages/screens/*"
       ]
     },
     "ignoreDeprecations": "6.0"

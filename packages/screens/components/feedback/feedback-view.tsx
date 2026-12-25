@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import Link from '@petmove/screens/components/app-link'
 import { useState, useTransition } from 'react'
 import { parseDestinations, readJourneyFeedback } from '@petmove/domain'
 import { useCase, useCases } from '@petmove/screens/components/portal-shell/case-data-provider'

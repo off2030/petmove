@@ -4,7 +4,7 @@
 import { C } from '@petmove/screens/lib/palette'
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
-import { useRouter } from 'next/navigation'
+import { useRouter } from '@petmove/screens/lib/nav'
 import { JAPAN_AIRPORTS, type AirportMap } from '@petmove/screens/lib/japan-airport-quarantine'
 
 /**

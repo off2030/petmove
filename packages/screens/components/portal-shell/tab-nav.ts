@@ -1,4 +1,5 @@
 import type { useRouter } from 'next/navigation'
+import { withBase } from '@petmove/screens/lib/route-base'
 
 /**
  * 탭(pane) 라우트 판정 + 무(無)네비게이션 전환.
@@ -53,12 +54,12 @@ export function isShellHref(href: string): boolean {
 
 /** 하단 탭·스와이프·행 링크의 이동 — 셸 주소면 pushState(즉시), 아니면 일반 네비게이션. */
 export function pushTab(router: AppRouter, href: string): void {
-  if (isShellHref(href)) window.history.pushState(null, '', href)
+  if (isShellHref(href)) window.history.pushState(null, '', withBase(href))
   else router.push(href)
 }
 
 /** replace 판 — 히스토리에 쌓지 않는 전환(여정 마무리 후 목적지 교체 등). */
 export function replaceTab(router: AppRouter, href: string): void {
-  if (isShellHref(href)) window.history.replaceState(null, '', href)
+  if (isShellHref(href)) window.history.replaceState(null, '', withBase(href))
   else router.replace(href)
 }

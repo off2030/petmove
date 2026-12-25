@@ -388,7 +388,7 @@ export async function updateRabiesEntryFields(
 
     // 포털에서 새로 만들어진 항목은 '타병원 접종' 기본 — 보호자는 어느 병원 약품인지
     // 모르는 상태고, admin 이 본병원이면 펫무브워크에서 명시적으로 체크 해제하는 흐름.
-    // (apps/portal/lib/actions/apply-case.ts:142 의 신청폼 경로와 동일 정책.) 이 flag 가
+    // (packages/screens/lib/actions/apply-case.ts:142 의 신청폼 경로와 동일 정책.) 이 flag 가
     // 없으면 portal/admin 의 약품 4필드가 '병원 지정' 카탈로그 hint 로 표시돼서, 보호자
     // 본인은 본 적 없는 약품명·제조사가 본인이 입력한 양 보이는 사고가 난다.
     if (isFreshEntry && Object.keys(entry).length > 0) {

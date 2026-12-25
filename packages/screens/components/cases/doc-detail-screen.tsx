@@ -1,6 +1,6 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
+import { useRouter } from '@petmove/screens/lib/nav'
 import { useEffect } from 'react'
 import { attachmentInDestinationScope, findRequiredDoc } from '@petmove/domain'
 import { RequiredDocDetail } from '@petmove/screens/components/cases/required-doc-detail'

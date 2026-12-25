@@ -42,6 +42,8 @@ const eslintConfig = defineConfig([
     'build/**',
     'next-env.d.ts',
     'node_modules/**',
+    // 빌드 도구용 파일(PostCSS 플러그인) — 화면 코드가 아니라 React 규칙 대상이 아니다.
+    'postcss-scope.cjs',
   ]),
 ])
 

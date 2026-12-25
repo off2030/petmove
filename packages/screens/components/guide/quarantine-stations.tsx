@@ -2,7 +2,7 @@
 
 
 import { C } from '@petmove/screens/lib/palette'
-import { useRouter } from 'next/navigation'
+import { useRouter } from '@petmove/screens/lib/nav'
 import { QUARANTINE_REGIONS, type QuarantineStation } from '@petmove/screens/lib/quarantine-stations'
 
 /**

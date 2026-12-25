@@ -1,6 +1,6 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
+import { useRouter } from '@petmove/screens/lib/nav'
 import { useEffect } from 'react'
 import { buildDocsView } from '@petmove/screens/lib/docs/catalog'
 import { DocsView } from '@petmove/screens/components/cases/docs-view'

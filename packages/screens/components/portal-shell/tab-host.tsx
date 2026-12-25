@@ -1,7 +1,7 @@
 'use client'
 
 import dynamic from 'next/dynamic'
-import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { usePathname, useRouter, useSearchParams } from '@petmove/screens/lib/nav'
 import { useEffect, useState } from 'react'
 import { useCase, useCases } from './case-data-provider'
 import { hasJourney } from '@petmove/screens/lib/cases/journey-filter'

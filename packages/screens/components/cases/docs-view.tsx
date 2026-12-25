@@ -2,7 +2,7 @@
 
 
 import { C } from '@petmove/screens/lib/palette'
-import Link from 'next/link'
+import Link from '@petmove/screens/components/app-link'
 import { useEffect, useTransition } from 'react'
 import {
   deleteStepDocument,

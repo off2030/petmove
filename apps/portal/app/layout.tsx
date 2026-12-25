@@ -2,7 +2,8 @@ import type { Metadata, Viewport } from 'next'
 // Pretendard variable dynamic subset — 유니코드 범위별 분할 woff2 (실사용 범위만 로드).
 // self-hosted: Next 가 패키지의 CSS·woff2 를 해시 정적 자산으로 번들, 외부 CDN fetch 없음.
 import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css'
-import './globals.css'
+// 앱 전체 스타일(토큰·pm-* 클래스) — 홈페이지와 같이 쓰려고 packages/screens 에 둔다.
+import '@petmove/screens/styles/app.css'
 import { ConfirmProvider } from '@petmove/ui'
 import { ServiceWorkerRegister } from '@petmove/screens/components/sw-register'
 import { AppInstallPromo } from '@petmove/screens/components/app-install-promo'

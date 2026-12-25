@@ -1,7 +1,7 @@
 'use client'
 
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useRouter, useSearchParams } from '@petmove/screens/lib/nav'
 import {
   isOneWayOnlyDestination,
   destinationKoLabel,

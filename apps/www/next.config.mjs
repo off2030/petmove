@@ -108,6 +108,22 @@ const nextConfig = {
   distDir: process.env.PM_DIST_DIR || '.next',
   // 구 Ghost URL 이 전부 `/` 로 끝남 — 슬러그 보존의 핵심. /docs/japan-pet-travel-guide/ 형태 유지.
   trailingSlash: true,
+  // ── 내 여정(고객 화면) — 앱(apps/portal)과 같은 화면 부품을 이 사이트에서 직접 그린다 ──
+  // 화면 부품은 앱 기준 주소(/cases/…)로 쓰여 있다. 이 사이트에선 그 앞에 붙는 구역 주소.
+  // 지금은 비공개 데모 아래(/lab/demo/my). 공개할 때 이 값과 app/ 폴더 위치를 함께 옮긴다.
+  env: { NEXT_PUBLIC_PM_APP_BASE: '/lab/demo/my' },
+  // workspace 패키지(.ts 그대로)를 Next 가 트랜스파일하도록.
+  transpilePackages: ['@petmove/screens', '@petmove/auth', '@petmove/ui', '@petmove/domain'],
+  experimental: {
+    // 첨부 서류(사진·PDF) 올리기 — 앱과 같은 한도.
+    serverActions: { bodySizeLimit: '15mb' },
+  },
+  async rewrites() {
+    return [
+      // 여행지 사진(620장·178MB)은 앱 쪽에만 둔다 — 같은 주소로 받아 온다.
+      { source: '/destinations/:path*', destination: 'https://app.petmove.co.kr/destinations/:path*' },
+    ]
+  },
   async headers() {
     return [
       {

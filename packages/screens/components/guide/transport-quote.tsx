@@ -1,6 +1,6 @@
 'use client'
 
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useRouter, useSearchParams } from '@petmove/screens/lib/nav'
 import { C } from '@petmove/screens/lib/palette'
 import { TransportPartners } from '@petmove/screens/components/journey/transport-partners'
 

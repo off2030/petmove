@@ -1,6 +1,6 @@
 'use client'
 
-import Link from 'next/link'
+import Link from '@petmove/screens/components/app-link'
 import { useEffect, useState } from 'react'
 import { avatarGlyph, avatarGlyphColor, avatarGradient, avatarPhoto } from '@petmove/screens/lib/avatar'
 import { useCases } from '@petmove/screens/components/portal-shell/case-data-provider'

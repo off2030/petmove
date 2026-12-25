@@ -1,10 +1,10 @@
 'use client'
 
 import { C as PM } from '@petmove/screens/lib/palette'
-import Link from 'next/link'
+import Link from '@petmove/screens/components/app-link'
 import Image from 'next/image'
 import { useEffect, useState } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useRouter, useSearchParams } from '@petmove/screens/lib/nav'
 import { getTripType, readJourneyFeedback } from '@petmove/domain'
 import { CaseHeader } from '@petmove/screens/components/cases/case-header'
 import { FACES, FaceIcon } from '@petmove/screens/components/feedback/feedback-view'

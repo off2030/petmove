@@ -13,6 +13,7 @@
 
 import { reportActionError } from './_shared'
 import { redirect } from 'next/navigation'
+import { withBase } from '@petmove/screens/lib/route-base'
 import { createAdminClient } from '@petmove/auth'
 import { createClient, getCurrentUser } from '@petmove/auth/server'
 import type { CaseRow } from '@petmove/domain'
@@ -353,7 +354,7 @@ export async function signOut(): Promise<void> {
   } catch {
     /* 이미 만료된 토큰이어도 cookie 정리는 진행 */
   }
-  redirect('/login')
+  redirect(withBase('/login'))
 }
 
 /**

@@ -1,0 +1,77 @@
+import { Suspense } from 'react'
+import type { Metadata } from 'next'
+import { redirect } from 'next/navigation'
+import { ConfirmProvider } from '@petmove/ui'
+import { getCurrentUser } from '@petmove/auth/server'
+import { DeskShell } from '@petmove/screens/components/desk/desk-shell'
+import { CaseDataProvider } from '@petmove/screens/components/portal-shell/case-data-provider'
+import { MediaViewerProvider } from '@petmove/screens/components/portal-shell/media-viewer'
+import { NavGuardProvider } from '@petmove/screens/components/portal-shell/nav-guard'
+import { ThemeProvider } from '@petmove/screens/components/portal-shell/theme-provider'
+import { listMyCases } from '@petmove/screens/lib/actions/cases'
+import { getPartnerOrgsByIds, listAvailableOrgs } from '@petmove/screens/lib/actions/partners'
+import { ensureMyProfile } from '@petmove/screens/lib/actions/profile'
+import { MY_BASE } from '@/lib/lab-links'
+// 고객 화면 스타일 — 앱과 같은 파일. postcss.config.mjs 가 이 화면이 떠 있을 때만 먹게 가둔다.
+import '@petmove/screens/styles/app.css'
+import '@/styles/my.css'
+
+export const dynamic = 'force-dynamic'
+
+export const metadata: Metadata = {
+  title: '내 여정 · 펫무브',
+  robots: { index: false, follow: false },
+}
+
+/**
+ * 내 여정 — 고객 화면을 이 사이트의 페이지로 그린다(앱을 끼워 넣지 않는다).
+ *
+ * 화면 부품·데이터 읽기·저장은 전부 앱과 같은 코드(packages/screens)다. 여기선 앱의
+ * (authed)/layout 이 하던 일만 한다: 로그인 확인 → 내 케이스·프로필을 한 번 읽어 → 화면에 넘긴다.
+ * 겉틀은 PC 배치(DeskShell) — 메뉴 윗줄은 이 사이트(DemoShell)가, 아랫줄부터는 겉틀이 그린다.
+ *
+ * 로그인은 이 사이트 주소의 세션이다(app.petmove.co.kr 의 로그인과 따로) — 공개 전에 하나로 합친다.
+ * proxy.ts 의 /lab 키 주소 게이트 뒤에 있다(운영자 전용).
+ */
+export default async function MyLayout({ children }: { children: React.ReactNode }) {
+  const user = await getCurrentUser()
+  if (!user) redirect(`${MY_BASE}/login/`)
+
+  const [casesResult, profileResult, transportOrgsResult] = await Promise.all([
+    listMyCases(),
+    ensureMyProfile(),
+    listAvailableOrgs('transport'),
+  ])
+  const cases = casesResult.ok ? casesResult.value : []
+  const profile = profileResult.ok ? profileResult.value : null
+  const transportAvailable = transportOrgsResult.ok && transportOrgsResult.value.length > 0
+  const primary = cases[0] ?? null
+  const partnersResult = primary
+    ? await getPartnerOrgsByIds(primary.org_id ?? null, primary.transport_org_id ?? null)
+    : null
+  const partners = partnersResult?.ok ? partnersResult.value : { vet: null, transport: null }
+
+  return (
+    <div className="pm-app-root">
+      <ThemeProvider>
+        <ConfirmProvider>
+          <NavGuardProvider>
+            <MediaViewerProvider>
+              <CaseDataProvider
+                initialCases={cases}
+                initialProfile={profile}
+                initialPartners={partners}
+                initialTransportAvailable={transportAvailable}
+                userEmail={user.email ?? null}
+              >
+                <Suspense fallback={<div className="my-loading" />}>
+                  <DeskShell hosted>{children}</DeskShell>
+                </Suspense>
+              </CaseDataProvider>
+            </MediaViewerProvider>
+          </NavGuardProvider>
+        </ConfirmProvider>
+      </ThemeProvider>
+    </div>
+  )
+}

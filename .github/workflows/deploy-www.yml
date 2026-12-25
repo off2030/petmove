@@ -4,9 +4,11 @@ on:
     branches: [master]
     paths:
       - 'apps/www/**'
-      # WWW uses only the standalone transport directory, not case/report domain logic.
-      - 'packages/domain/src/transport-partners.ts'
-      - 'packages/domain/package.json'
+      # WWW renders the customer screens ("내 여정") from the shared packages, like the portal app.
+      - 'packages/auth/**'
+      - 'packages/domain/**'
+      - 'packages/screens/**'
+      - 'packages/ui/**'
       - 'package.json'
       - '.npmrc'
       - 'pnpm-lock.yaml'
@@ -49,5 +51,6 @@ jobs:
           AUTOMATION_CALENDAR_DB_KEY: ${{ secrets.AUTOMATION_CALENDAR_DB_KEY }}
           WWW_SUPABASE_URL: ${{ secrets.WWW_SUPABASE_URL }}
           WWW_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.WWW_SUPABASE_PUBLISHABLE_KEY }}
+          WWW_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.WWW_SUPABASE_SERVICE_ROLE_KEY }}
       - name: Deploy WWW
         run: vercel deploy --prod --yes --token="$VERCEL_TOKEN"
