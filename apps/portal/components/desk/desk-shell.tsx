@@ -20,7 +20,12 @@ import { activeDestinationView } from '@/lib/cases/active-destination'
 import { buildDocsView } from '@/lib/docs/catalog'
 import { hasJourney } from '@/lib/cases/journey-filter'
 import { signOut } from '@/lib/actions/profile'
-import { EMBED_HOME_MESSAGE, useEmbedded } from '@/lib/desk/embedded'
+import {
+  EMBED_GO_MESSAGE,
+  EMBED_SECTION_MESSAGE,
+  isEmbedHostOrigin,
+  useEmbedded,
+} from '@/lib/desk/embedded'
 
 /**
  * PC 겉틀 — 운영자 전용 비공개 시안 (2026-12). DeskSwitch 가 넓은 화면에서만 mount.
@@ -32,10 +37,11 @@ import { EMBED_HOME_MESSAGE, useEmbedded } from '@/lib/desk/embedded'
  *  - 부품: JourneyTab·StepDetailScreen·DocsTab … 모바일 화면을 그대로 가져다 놓는다.
  *  - 배치: 모바일은 '목록 → 눌러서 상세'(한 번에 한 화면), PC 는 목록과 상세를 나란히.
  *
- * 겉틀(2026-12-24 설계안 1단계): 메뉴 한 줄. 왼쪽 = 폰 하단 탭과 같은 이름·순서(준비·서류·
- *       맡기기·내 정보), 오른쪽 = 펫무브 페이지로 가는 가이드·문의 + 계정 메뉴(설정·로그아웃 —
- *       폰의 '더보기' 자리). 하단 탭은 없다.
- * 준비·서류 = 왼쪽 목록(준비는 압축 모드: 낮은 사진 띠 + 한 줄짜리 단계) + 오른쪽 상세.
+ * 겉틀: 메뉴 두 줄(2026-12-25 — 한 줄로 줄였던 것을 되돌림). 윗줄 = 펫무브 페이지(www)와
+ *       이어지는 공통 메뉴(가이드·맡기기·문의 + 내 여정), 아랫줄 = 내 여정 구역 메뉴(준비·서류·
+ *       내 정보 + 계정 메뉴: 설정·로그아웃). 하단 탭은 없다. 펫무브 페이지 안에 끼워져 열리면
+ *       윗줄은 바깥 페이지가 그린다(lib/desk/embedded.ts).
+ * 준비·서류 = 왼쪽 목록(준비는 압축 모드: 한 줄짜리 단계, 사진은 원래 높이) + 오른쪽 상세.
  *       오른쪽 칸에선 '뒤로 가기' 링크를 숨기고(목록이 옆에 있다), 파일을 끌어다 놓으면 첨부된다.
  *
  * 모바일 화면 부품 안의 position:fixed 요소(저장 바·되돌리기 토스트 등)는 칸(DeskPane)의
@@ -232,6 +238,30 @@ export function DeskShell({
     if (href !== window.location.pathname + window.location.search) router.push(href)
   }
 
+  // 끼워져 있을 때 바깥 페이지(윗줄을 그리는 쪽)와 주고받는 신호.
+  //  - 보낸다: 지금 맡기기 화면인지 — 바깥 윗줄이 '맡기기' / '내 여정' 중 어디를 켤지 안다.
+  //  - 받는다: 바깥 윗줄의 '맡기기' · '내 여정' 을 눌렀다 — 이 안에서 그 화면으로 간다.
+  useEffect(() => {
+    if (!embedded) return
+    window.parent.postMessage({ type: EMBED_SECTION_MESSAGE, services: inServices }, '*')
+  }, [embedded, inServices])
+  useEffect(() => {
+    if (!embedded) return
+    const onMessage = (e: MessageEvent) => {
+      if (!isEmbedHostOrigin(e.origin)) return
+      const data = e.data as { type?: string; to?: string } | null
+      if (data?.type !== EMBED_GO_MESSAGE) return
+      const href = data.to === 'services' ? '/services' : journeyHref
+      const move = () => {
+        if (href !== window.location.pathname + window.location.search) router.push(href)
+      }
+      if (navGuard) navGuard.guard(move)
+      else move()
+    }
+    window.addEventListener('message', onMessage)
+    return () => window.removeEventListener('message', onMessage)
+  }, [embedded, journeyHref, navGuard, router])
+
   const body = (
     <main style={{ flex: 1, minHeight: 0, position: 'relative' }}>
       {section.kind === 'journey' && (
@@ -327,9 +357,16 @@ export function DeskShell({
         flexDirection: 'column',
         // 모바일 부품의 저장 바가 하단 탭 자리(53px)를 비워 두는 값 — PC 엔 하단 탭이 없다.
         ['--pm-nav-clear' as string]: '0px',
+        ...(embedded
+          ? { ['--pm-desk-max' as string]: '1080px', ['--pm-desk-pad' as string]: '24px' }
+          : null),
       }}
     >
-      {/* 메뉴 한 줄 — 왼쪽은 폰 하단 탭과 같은 이름·순서, 오른쪽은 가이드·문의 + 계정. */}
+      {/* 메뉴 두 줄.
+          윗줄 = 펫무브 페이지(www)와 같은 메뉴(가이드 · 맡기기 · 문의 + 내 여정). 내 여정 구역에선
+                 '내 여정'이 켜진다. 펫무브 페이지 안에 끼워져 열렸을 땐(embedded) 바깥 페이지가
+                 이 줄을 그리므로 여기선 그리지 않는다 — 같은 줄이 두 번 나오지 않게.
+          아랫줄 = 내 여정 구역 메뉴(준비 · 서류 · 내 정보 + 계정). 맡기기 화면에선 숨긴다. */}
       <header
         style={{
           flexShrink: 0,
@@ -337,59 +374,43 @@ export function DeskShell({
           borderBottom: '.5px solid var(--pm-line)',
           position: 'relative',
           zIndex: 30,
+          // 끼워진 맡기기 화면엔 그릴 줄이 없다 — 빈 머리줄의 밑선만 남지 않게 통째로 감춘다.
+          display: embedded && inServices ? 'none' : undefined,
         }}
       >
-        <div style={{ ...container, height: 56, display: 'flex', alignItems: 'stretch', gap: 32 }}>
-          <a
-            href={embedded ? `${WWW}/` : journeyHref}
-            target={embedded ? '_top' : undefined}
-            onClick={
-              embedded
-                ? (e) => {
-                    // 어디가 홈인지는 바깥 페이지가 안다(데모면 데모 홈) — 신호만 보내고 맡긴다.
-                    e.preventDefault()
-                    window.parent.postMessage({ type: EMBED_HOME_MESSAGE }, '*')
-                  }
-                : go(journeyHref)
-            }
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 8,
-              fontWeight: 700,
-              fontSize: 18,
-              letterSpacing: '0.02em',
-              color: 'var(--pm-ink)',
-              textDecoration: 'none',
-            }}
-          >
-            <LogoMark size={26} />
-            <span>펫무브</span>
-          </a>
-          <nav style={{ display: 'flex', alignItems: 'stretch', gap: 26 }}>
-            {!onboarding && (
-              <>
-                <a href={journeyHref} onClick={go(journeyHref)} style={subLink(section.kind === 'journey')}>
-                  준비
-                </a>
-                <a href={docsHref} onClick={go(docsHref)} style={subLink(section.kind === 'docs')}>
-                  서류
-                </a>
-              </>
-            )}
-            <a href="/services" onClick={go('/services')} style={subLink(inServices)}>
-              맡기기
+        {!embedded && (
+          <div style={{ ...container, height: 60, display: 'flex', alignItems: 'center', gap: 36 }}>
+            <a
+              href={journeyHref}
+              onClick={go(journeyHref)}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 8,
+                fontWeight: 700,
+                fontSize: 18,
+                letterSpacing: '0.02em',
+                color: 'var(--pm-ink)',
+                textDecoration: 'none',
+              }}
+            >
+              <LogoMark size={26} />
+              <span>펫무브</span>
             </a>
-            {!onboarding && (
-              <a href="/me" onClick={go('/me')} style={subLink(section.kind === 'me')}>
-                내 정보
+            <nav style={{ display: 'flex', alignItems: 'center', gap: 28, fontSize: 15 }}>
+              <a href={`${WWW}/guide/`} style={topLink(false)}>
+                가이드
               </a>
-            )}
-          </nav>
-          <span style={{ flex: 1 }} />
-          <div style={{ display: 'flex', alignItems: 'center', gap: 22, fontSize: 14 }}>
-            {!embedded && <span
-              title="운영자 계정으로 로그인했을 때만 보이는 PC 화면 시안이에요"
+              <a href="/services" onClick={go('/services')} style={topLink(inServices)}>
+                맡기기
+              </a>
+              <a href={`${WWW}/contact/`} style={topLink(false)}>
+                문의
+              </a>
+            </nav>
+            <span style={{ flex: 1 }} />
+            <span
+              title="아직 공개하지 않은 PC 화면 시안이에요"
               style={{
                 fontSize: 12,
                 fontWeight: 600,
@@ -401,21 +422,64 @@ export function DeskShell({
               }}
             >
               비공개 시안
-            </span>}
-            <a href={`${WWW}/guide/`} style={topLink(false)}>
-              가이드
+            </span>
+            <a
+              href={journeyHref}
+              onClick={go(journeyHref)}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                height: 36,
+                padding: '0 16px',
+                borderRadius: 999,
+                fontSize: 14,
+                fontWeight: 700,
+                textDecoration: 'none',
+                // 내 여정 구역 안 = 채움(현재 위치), 밖(맡기기) = 테두리(돌아가는 길).
+                background: inServices ? 'transparent' : 'var(--pm-accent)',
+                color: inServices ? 'var(--pm-ink)' : '#fff',
+                border: inServices ? '1px solid var(--pm-line-2)' : '1px solid var(--pm-accent)',
+              }}
+            >
+              내 여정
             </a>
-            <a href={`${WWW}/contact/`} style={topLink(false)}>
-              문의
-            </a>
-            <AccountMenu
-              name={profile?.display_name ?? null}
-              email={userEmail}
-              settingsActive={section.kind === 'settings'}
-              onSettings={go('/settings')}
-            />
           </div>
-        </div>
+        )}
+        {!inServices && (
+          <div
+            style={{
+              ...container,
+              height: 46,
+              display: 'flex',
+              alignItems: 'stretch',
+              gap: 28,
+              borderTop: embedded ? 'none' : '.5px solid var(--pm-line)',
+            }}
+          >
+            {!onboarding && (
+              <>
+                <a href={journeyHref} onClick={go(journeyHref)} style={subLink(section.kind === 'journey')}>
+                  준비
+                </a>
+                <a href={docsHref} onClick={go(docsHref)} style={subLink(section.kind === 'docs')}>
+                  서류
+                </a>
+                <a href="/me" onClick={go('/me')} style={subLink(section.kind === 'me')}>
+                  내 정보
+                </a>
+              </>
+            )}
+            <span style={{ flex: 1 }} />
+            <div style={{ display: 'flex', alignItems: 'center', fontSize: 14 }}>
+              <AccountMenu
+                name={profile?.display_name ?? null}
+                email={userEmail}
+                settingsActive={section.kind === 'settings'}
+                onSettings={go('/settings')}
+              />
+            </div>
+          </div>
+        )}
       </header>
       {preview ? (
         <div className="pm-preview-ro" style={{ display: 'contents' }}>
@@ -429,11 +493,13 @@ export function DeskShell({
 }
 
 // ── 겉틀 치수·링크 스타일 ──
+// 폭·좌우 여백은 변수로 — 펫무브 페이지 안에 끼워졌을 땐 그 페이지의 폭(1080 · 24)에 맞춰
+// 바깥 윗줄과 세로 선이 이어지게 한다(겉틀 루트가 변수를 바꾼다).
 const container: React.CSSProperties = {
   width: '100%',
-  maxWidth: 1240,
+  maxWidth: 'var(--pm-desk-max, 1240px)',
   margin: '0 auto',
-  padding: '0 32px',
+  padding: '0 var(--pm-desk-pad, 32px)',
   boxSizing: 'border-box',
 }
 

@@ -7,13 +7,15 @@
 //   2. 검색 바로 아래에 준비하는 세 가지 방법(직접 · 온라인 안심케어 · 오프라인 올케어).
 //      멀어서 못 오는 사람에게 온라인 안심케어가 답이라는 걸 첫 화면 근처에서 말한다.
 //   3. 운영 병원을 드러낸다. '업체 찾기·협찬 자리'와 '준비 중' 도구는 뺐다.
-// 상단 줄·푸터는 다른 시안과 같은 lab-chrome 을 쓴다(웹앱 PC 배치 윗줄과 같은 구성).
+// 상단 줄은 데모 공통 틀(demo-shell.tsx)이 그린다 — 홈과 내 여정이 같은 한 줄을 쓴다.
+// 푸터는 다른 시안과 같은 lab-chrome.
 // '내 여정'·'웹에서 시작하기'는 웹앱 주소로 내보내지 않고 데모 안의 내 여정(/lab/demo/my/)으로
 // 간다 — 펫무브 페이지와 웹앱이 한 사이트로 이어진 모습을 보기 위해서다.
 // 화면에 '데모' 표시는 두지 않는다 — 공개 헤더의 운영자 전용 '데모' 메뉴로 들어오고,
 // 여기서 보이는 그대로가 앞으로 쓸 홈이어야 한다.
 import { useMemo, useState } from 'react'
-import { LabFooter, LabHeader } from '@/components/lab/lab-chrome'
+import Link from 'next/link'
+import { LabFooter } from '@/components/lab/lab-chrome'
 import { AppLink } from '@/components/app-link'
 import { DEMO_MY_URL } from '@/lib/lab-links'
 import { findFact, verdict, useToday } from '@/lib/lab-quick-answer'
@@ -58,7 +60,6 @@ export function DemoHome() {
 
   return (
     <div className="pg pg-lab pg-labx pg-demo">
-      <LabHeader home={HOME} my={DEMO_MY_URL} />
 
       <section className="lhero">
         <div className="container">
@@ -161,9 +162,9 @@ export function DemoHome() {
                 <div className="path">
                   <div className="path-t">직접 준비하기</div>
                   <p className="path-s">무료 · 설치 없이 웹에서 바로 시작해요</p>
-                  <a className="btn-main" href={DEMO_MY_URL}>
+                  <Link className="btn-main" href={DEMO_MY_URL}>
                     이 일정으로 준비 시작 <i className="ti ti-arrow-right" />
-                  </a>
+                  </Link>
                 </div>
                 <div className="path path-care">
                   <div className="path-t">펫무브에 맡기기</div>
@@ -261,9 +262,9 @@ export function DemoHome() {
                   </p>
                 )}
                 {w.key === 'self' ? (
-                  <a className="btn-main" href={DEMO_MY_URL}>
+                  <Link className="btn-main" href={DEMO_MY_URL}>
                     웹에서 시작하기 <i className="ti ti-arrow-right" />
-                  </a>
+                  </Link>
                 ) : (
                   <a className="btn-line" href={CONTACT.kakao} target="_blank" rel="noopener">
                     <i className="ti ti-message-circle" /> 상담하기
@@ -410,10 +411,10 @@ export function DemoHome() {
           <h2>출국일부터 확인해 보세요</h2>
           <p>설치 없이 웹에서 무료로 시작하고, 어려우면 맡기세요</p>
           <div className="store-row">
-            <a className="store start" href={DEMO_MY_URL}>
+            <Link className="store start" href={DEMO_MY_URL}>
               웹에서 시작하기
               <i className="ti ti-arrow-right" style={{ fontSize: 17 }} />
-            </a>
+            </Link>
             <a className="store ghost dfinal-care" href={CONTACT.kakao} target="_blank" rel="noopener">
               <i className="ti ti-message-circle" style={{ fontSize: 16 }} />
               상담하기

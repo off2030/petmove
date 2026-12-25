@@ -10,6 +10,7 @@
 //   · 앱 받기는 서랍 맨 아래 보조 링크로만 남긴다
 // 공개 헤더(site-header.tsx)는 건드리지 않는다 — 시안이 확정되면 그때 옮긴다.
 import { useState } from 'react'
+import Link from 'next/link'
 import { LogoMark } from '@/components/logo-mark'
 import { AppLink } from '@/components/app-link'
 import { APP_URL } from '@/lib/lab-links'
@@ -42,11 +43,7 @@ export function LabCompareBar({ variant }: { variant: LabVariant }) {
   )
 }
 
-/**
- * my — '내 여정'이 가는 곳. 시안 (가)·(나)는 웹앱 주소 그대로, 개편 데모는 펫무브 페이지 안의
- * 내 여정 화면(/lab/demo/my/)으로 넘긴다.
- */
-export function LabHeader({ home, my = APP_URL }: { home: string; my?: string }) {
+export function LabHeader({ home }: { home: string }) {
   const [open, setOpen] = useState(false)
   return (
     <>
@@ -62,7 +59,7 @@ export function LabHeader({ home, my = APP_URL }: { home: string; my?: string })
             <a href="/contact/">문의</a>
           </nav>
           <span className="lbh-right">
-            <a className="lbh-me" href={my}>
+            <a className="lbh-me" href={APP_URL}>
               내 여정
             </a>
             <button className="lbh-burger" aria-label="메뉴" onClick={() => setOpen(true)}>
@@ -87,7 +84,7 @@ export function LabHeader({ home, my = APP_URL }: { home: string; my?: string })
           <a href="#service">맡기기</a>
           <a href="/contact/">문의</a>
         </nav>
-        <a className="lbh-dme" href={my}>
+        <a className="lbh-dme" href={APP_URL}>
           내 여정
         </a>
         <AppLink className="lbh-dapp" fallbackHref="/download/">
@@ -100,7 +97,11 @@ export function LabHeader({ home, my = APP_URL }: { home: string; my?: string })
 }
 
 /** 푸터 — 공개 푸터(site-footer.tsx)와 같은 뼈대, 메뉴 이름만 상단 줄과 맞춘다. */
-export function LabFooter({ home, my = APP_URL }: { home: string; my?: string }) {
+/**
+ * my — '내 여정'이 가는 곳. 시안 (가)·(나)는 웹앱 주소 그대로, 개편 데모는 데모 안의
+ * 내 여정(/lab/demo/my/)으로 넘긴다(같은 틀 안이라 Link 로 — 틀이 다시 뜨지 않게).
+ */
+export function LabFooter({ home, my }: { home: string; my?: string }) {
   return (
     <footer className="sf">
       <div className="container">
@@ -112,7 +113,7 @@ export function LabFooter({ home, my = APP_URL }: { home: string; my?: string })
           <a href="/guide/">가이드</a>
           <a href="#service">맡기기</a>
           <a href="/contact/">문의</a>
-          <a href={my}>내 여정</a>
+          {my ? <Link href={my}>내 여정</Link> : <a href={APP_URL}>내 여정</a>}
         </nav>
         <div className="sf-row">
           <a href="https://blog.naver.com/petmove" target="_blank" rel="noopener" className="sf-blog">

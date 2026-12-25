@@ -947,7 +947,7 @@ export function TimelineCalm({
   data: JourneyData
   caseId: string
   /**
-   * PC 배치(DeskShell)의 왼쪽 목록 칸용 압축 모드 — 사진을 낮추고, '다음 할 일' 카드를 빼고
+   * PC 배치(DeskShell)의 왼쪽 목록 칸용 압축 모드 — '다음 할 일' 카드를 빼고
    * (그 단계가 오른쪽 칸에 이미 열려 있다), 단계 행을 한 줄로 줄여 전체 일정이 한눈에 들어오게.
    * 기본 false = 모바일 화면 그대로.
    */
@@ -1132,8 +1132,8 @@ export function TimelineCalm({
     border: 'none',
   }
 
-  // 사진 높이 — 압축 모드는 낮은 띠. 완료 도장(96px)이 들어가야 하는 완료 화면은 원래 높이.
-  const heroPhotoHeight = compact && !complete ? 116 : 200
+  // 사진 높이 — 압축 모드에서도 원래 높이(2026-12-25: 낮은 띠 116 은 보기 좋지 않아 되돌림).
+  const heroPhotoHeight = 200
 
   const dDayLabel = formatDDay(trip.daysLeft)
   // 링 둘째 줄 '상태' — 출국일 있으면 D-day(카운트다운), 없으면 'N일째' 카운트업(생성일 기준).
