@@ -1,5 +1,8 @@
 # 펫무브 (PETMOVE) — B2C 유료 모바일 앱
 
+> **코드 위치 (2026-12-25 이동)** — 화면·저장 코드(구 `apps/portal/components` · `lib` · `types`)는 **`packages/screens/`** 에 있다. 앱과 홈페이지(apps/www)가 같은 화면을 쓰기 위해서다. 가져올 때는 `@petmove/screens/components/…` · `@petmove/screens/lib/…`. 이 문서의 `components/…` · `lib/…` 경로는 `packages/screens/` 아래로 읽는다. `apps/portal` 에는 주소(`app/`)와 설정만 남는다.
+
+
 이 폴더는 **펫무브** 앱. 반려동물 보호자(고객)용 B2C **유료** 모바일 앱.
 **별도의 앱**인 펫무브워크(`apps/admin`) 와는 DB·도메인 규칙만 공유, 코드는 분리.
 

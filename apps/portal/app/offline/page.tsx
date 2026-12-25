@@ -1,6 +1,6 @@
 // 오프라인 폴백 — 네트워크 끊김 + 캐시도 없을 때 service worker 가 이 페이지 반환.
 // 정적 마크업만 (서버/DB 호출 X) — SW install 시 미리 캐시되어야 하므로.
-import { LogoMark } from '@/components/portal-shell/logo-mark'
+import { LogoMark } from '@petmove/screens/components/portal-shell/logo-mark'
 import { ReloadButton } from './reload-button'
 
 export const dynamic = 'force-static'

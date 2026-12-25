@@ -4,8 +4,9 @@ const config: Config = {
   darkMode: ['class'],
   content: [
     './app/**/*.{ts,tsx}',
-    './components/**/*.{ts,tsx}',
-    './lib/**/*.{ts,tsx}',
+    // 화면 부품·저장 코드는 packages/screens 로 옮겼다(앱과 홈페이지가 같이 쓴다).
+    '../../packages/screens/components/**/*.{ts,tsx}',
+    '../../packages/screens/lib/**/*.{ts,tsx}',
     '../../packages/ui/src/**/*.{ts,tsx}',
   ],
   // 스킨이 정의하는 색·typography tier 클래스 — 사용처 없어도 항상 생성.

@@ -1,5 +1,5 @@
 import { type NextRequest, NextResponse } from 'next/server'
-import { DESK_LAB_COOKIE, isLabKey } from '@/lib/desk/lab-key'
+import { DESK_LAB_COOKIE, isLabKey } from '@petmove/screens/lib/desk/lab-key'
 
 export const dynamic = 'force-dynamic'
 

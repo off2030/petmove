@@ -1,7 +1,7 @@
 import { ApplyForm, type OwnerPrefill } from './apply-form'
-import { listMyCases } from '@/lib/actions/cases'
-import { getMyProfile } from '@/lib/actions/profile'
-import { loadApplyDraft } from '@/lib/actions/apply-draft'
+import { listMyCases } from '@petmove/screens/lib/actions/cases'
+import { getMyProfile } from '@petmove/screens/lib/actions/profile'
+import { loadApplyDraft } from '@petmove/screens/lib/actions/apply-draft'
 import { getCurrentUser } from '@petmove/auth/server'
 
 // 조직 표시 없는 /apply = 펫무브 직영(platform). 어느 병원/운송 업체에도 안 속하는

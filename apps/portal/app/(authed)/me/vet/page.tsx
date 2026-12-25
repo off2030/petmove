@@ -1,5 +1,5 @@
-import { PartnerEditView } from '@/components/me/partner-edit-view'
-import { getPartnerOrgInfo } from '@/lib/actions/partners'
+import { PartnerEditView } from '@petmove/screens/components/me/partner-edit-view'
+import { getPartnerOrgInfo } from '@petmove/screens/lib/actions/partners'
 
 /**
  * 담당 동물병원 상세 — 연락처(주소·전화·네이버·카카오)를 서버에서 미리 읽어 페이지와 함께

@@ -26,12 +26,16 @@
     "paths": {
       "@/*": [
         "./*"
+      ],
+      "@petmove/screens/*": [
+        "../../packages/screens/*"
       ]
     },
     "ignoreDeprecations": "6.0"
   },
   "include": [
     "next-env.d.ts",
+    "../../packages/screens/types/**/*.ts",
     "**/*.ts",
     "**/*.tsx",
     ".next/types/**/*.ts",

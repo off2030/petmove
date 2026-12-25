@@ -8,7 +8,7 @@
  * 흐름:
  *   1) 푸시 토큰을 가진 보호자가 링크된, 삭제되지 않은 케이스만 후보로 가져온다.
  *   2) 각 케이스에서 collectMilestonePushes() 로 "지금 완료 상태인" 마일스톤 푸시를 계산
- *      (감지/문구는 앱과 동일 로직 재사용 — apps/portal/lib/journey/milestone-pushes).
+ *      (감지/문구는 앱과 동일 로직 재사용 — packages/screens/lib/journey/milestone-pushes).
  *   3) sent_milestone_pushes 에 key 를 INSERT ON CONFLICT DO NOTHING 으로 '선점'한 경우에만
  *      발송 → 케이스당 1회(크론 중첩에도 정확히 1회). 발송 실패 시 선점 해제 후 다음 회차 재시도.
  *   4) 발송 응답에서 무효(미등록) 토큰은 push_device_tokens 에서 제거(정리).
@@ -24,7 +24,7 @@
 
 import pg from 'pg'
 import type { CaseRow } from '@petmove/domain'
-import { collectMilestonePushes } from '../apps/portal/lib/journey/milestone-pushes'
+import { collectMilestonePushes } from '../packages/screens/lib/journey/milestone-pushes'
 
 const DRY_RUN = process.argv.includes('--dry-run')
 

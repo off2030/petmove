@@ -1,9 +1,9 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import type { CSSProperties, ReactNode } from 'react'
-import { LegalBackBar } from '@/components/legal-back-bar'
-import { C } from '@/lib/palette'
-import { KakaoChatLink } from '@/components/kakao-chat-link'
+import { LegalBackBar } from '@petmove/screens/components/legal-back-bar'
+import { C } from '@petmove/screens/lib/palette'
+import { KakaoChatLink } from '@petmove/screens/components/kakao-chat-link'
 
 /**
  * 고객지원 (/support) — 앱스토어 지원 URL. 시작 가이드와 같은 앱 톤(카드형)으로 렌더.

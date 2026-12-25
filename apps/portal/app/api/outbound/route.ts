@@ -10,7 +10,7 @@
  * 노출(impression)은 이동이 없어 서버 액션 그대로 둔다(lib/actions/outbound.ts).
  */
 
-import { logOutbound, type LogOutboundInput } from '@/lib/actions/outbound'
+import { logOutbound, type LogOutboundInput } from '@petmove/screens/lib/actions/outbound'
 
 export const dynamic = 'force-dynamic'
 

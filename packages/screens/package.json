@@ -1,0 +1,42 @@
+{
+  "name": "@petmove/screens",
+  "version": "0.0.0",
+  "private": true,
+  "description": "고객 화면 본체 — 앱(apps/portal)과 홈페이지(apps/www)가 같이 쓰는 화면 부품·저장 코드. 경로는 @petmove/screens/components/… · @petmove/screens/lib/… 로 직접 가져온다.",
+  "sideEffects": true,
+  "dependencies": {
+    "@capacitor-firebase/messaging": "^8.3.0",
+    "@capacitor/app": "^8.0.0",
+    "@capacitor/browser": "^8.0.0",
+    "@capacitor/core": "^8.3.3",
+    "@capacitor/filesystem": "^8.1.2",
+    "@capacitor/local-notifications": "^8.1.0",
+    "@capacitor/share": "^8.0.1",
+    "@capacitor/splash-screen": "^8.0.1",
+    "@capacitor/status-bar": "^8.0.0",
+    "@capgo/capacitor-social-login": "^8.3.30",
+    "@petmove/auth": "workspace:*",
+    "@petmove/domain": "workspace:*",
+    "@petmove/ui": "workspace:*",
+    "@sentry/nextjs": "^10.50.0",
+    "@supabase/ssr": "^0.10.2",
+    "@supabase/supabase-js": "^2.103.0",
+    "marked": "^18.0.3"
+  },
+  "peerDependencies": {
+    "next": ">=16.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "scripts": {
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "@types/node": "^25.6.0",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "eslint": "^9.39.4",
+    "eslint-config-next": "^16.2.4",
+    "typescript": "^6.0.2"
+  }
+}

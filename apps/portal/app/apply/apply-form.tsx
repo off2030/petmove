@@ -1,17 +1,17 @@
 'use client'
 
 
-import { COAT_COLOR_HEX as COLOR_HEX } from '@/lib/coat-colors'
+import { COAT_COLOR_HEX as COLOR_HEX } from '@petmove/screens/lib/coat-colors'
 import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { cn } from '@petmove/ui'
 import { DateTextField } from '@petmove/ui'
-import { applyCase } from '@/lib/actions/apply-case'
-import { clearApplyDraft, saveApplyDraft } from '@/lib/actions/apply-draft'
-import { BottomSheet } from '@/components/fields/bottom-sheet'
+import { applyCase } from '@petmove/screens/lib/actions/apply-case'
+import { clearApplyDraft, saveApplyDraft } from '@petmove/screens/lib/actions/apply-draft'
+import { BottomSheet } from '@petmove/screens/components/fields/bottom-sheet'
 import destsData from '@petmove/domain/data/destinations.json'
 import { isOneWayOnlyDestination, formatKoreanPhone, phoneDigits, phoneInputError, KOREAN_PHONE_MAX_DIGITS } from '@petmove/domain'
-import { APP_DESTINATIONS_SORTED } from '@/lib/app-destinations'
+import { APP_DESTINATIONS_SORTED } from '@petmove/screens/lib/app-destinations'
 import breedsData from '@petmove/domain/data/breeds.json'
 import colorsData from '@petmove/domain/data/colors.json'
 

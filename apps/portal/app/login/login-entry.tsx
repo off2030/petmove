@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { useEmbedded } from '@/lib/desk/embedded'
+import { useEmbedded } from '@petmove/screens/lib/desk/embedded'
 import { LoginForm } from './login-form'
 
 /**

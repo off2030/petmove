@@ -2,8 +2,8 @@
 
 import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { useCases } from '@/components/portal-shell/case-data-provider'
-import { ComingSoonView } from '@/components/me/coming-soon-view'
+import { useCases } from '@petmove/screens/components/portal-shell/case-data-provider'
+import { ComingSoonView } from '@petmove/screens/components/me/coming-soon-view'
 
 /**
  * 옛 /me/travel 진입점 — 여행 정보 편집은 동물별로 분리되어 동물 sub-page

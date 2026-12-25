@@ -14,7 +14,7 @@ import {
   type CaseRow,
 } from '../packages/domain/src'
 import { JP_CHECKS } from '../packages/domain/src/procedure-checks/jp'
-import { buildJourney } from '../apps/portal/lib/journey/scenario'
+import { buildJourney } from '../packages/screens/lib/journey/scenario'
 
 const krsl = { date: '2026-07-01', lab: 'krsl', value: '4.56' }
 const approved = { date: '2026-10-17', lab: 'apqa_seoul', value: '3.46' }

@@ -28,6 +28,7 @@
     "@capgo/capacitor-social-login": "^8.3.30",
     "@petmove/auth": "workspace:*",
     "@petmove/domain": "workspace:*",
+    "@petmove/screens": "workspace:*",
     "@petmove/ui": "workspace:*",
     "@sentry/nextjs": "^10.50.0",
     "@supabase/ssr": "^0.10.2",

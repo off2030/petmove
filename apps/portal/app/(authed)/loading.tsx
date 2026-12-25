@@ -1,4 +1,4 @@
-import { TabSkeleton } from '@/components/portal-shell/tab-skeleton'
+import { TabSkeleton } from '@petmove/screens/components/portal-shell/tab-skeleton'
 
 /**
  * (authed) 영역 전역 로딩 폴백 — /me·/services·/cases 등 더 가까운 loading 경계가 없는

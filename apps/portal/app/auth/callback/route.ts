@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server'
 import type { User } from '@supabase/supabase-js'
 import { createAdminClient } from '@petmove/auth'
 import { createClient } from '@petmove/auth/server'
-import { autoLinkCasesByEmail, ensureCustomerProfile } from '@/lib/supabase/customer'
+import { autoLinkCasesByEmail, ensureCustomerProfile } from '@petmove/screens/lib/supabase/customer'
 
 const OAUTH_NEXT_COOKIE = 'pm_oauth_next'
 

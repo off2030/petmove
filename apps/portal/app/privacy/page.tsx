@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
-import { renderLegalDoc } from '@/lib/legal'
-import { LegalBackBar } from '@/components/legal-back-bar'
+import { renderLegalDoc } from '@petmove/screens/lib/legal'
+import { LegalBackBar } from '@petmove/screens/components/legal-back-bar'
 
 // 요청마다 docs/legal/privacy.md 를 새로 읽어 렌더. 정적 prerender 면 Next 증분 빌드 캐시가
 // fs.readFile 을 의존성으로 추적 못 해 .md 만 바뀐 배포에서 옛 내용이 그대로 나옴.

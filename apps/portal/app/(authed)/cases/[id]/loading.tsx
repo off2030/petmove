@@ -1,4 +1,4 @@
-import { TabSkeleton } from '@/components/portal-shell/tab-skeleton'
+import { TabSkeleton } from '@petmove/screens/components/portal-shell/tab-skeleton'
 
 /**
  * 케이스 탭(일정·서류) 전환 로딩 경계. journey ↔ docs 스와이프/탭 전환 시 캐시 미스

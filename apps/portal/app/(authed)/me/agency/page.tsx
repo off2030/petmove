@@ -1,5 +1,5 @@
-import { PartnerEditView } from '@/components/me/partner-edit-view'
-import { getPartnerOrgInfo } from '@/lib/actions/partners'
+import { PartnerEditView } from '@petmove/screens/components/me/partner-edit-view'
+import { getPartnerOrgInfo } from '@petmove/screens/lib/actions/partners'
 
 /**
  * 담당 운송업체 상세 — vet 페이지와 동일하게 연락처를 서버에서 미리 읽어 페이지와 함께

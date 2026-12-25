@@ -18,8 +18,8 @@
  */
 import { readFileSync, writeFileSync } from 'fs'
 import { runChecksForCase } from '../packages/domain/src/procedure-checks/registry'
-import { collectReminders } from '../apps/portal/lib/journey/reminders'
-import { collectMilestonePushes } from '../apps/portal/lib/journey/milestone-pushes'
+import { collectReminders } from '../packages/screens/lib/journey/reminders'
+import { collectMilestonePushes } from '../packages/screens/lib/journey/milestone-pushes'
 import { APP_SUPPORTED_DESTINATION_KEYS, DESTINATION_OVERRIDES } from '../packages/domain/src/destination-config'
 import { JOURNEY_STEP_CATALOG } from '../packages/domain/src/journey-steps/catalog'
 import { resolveStepForDestination } from '../packages/domain/src/journey-steps/destination-overrides'

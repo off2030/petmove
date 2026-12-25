@@ -1,10 +1,10 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { supabaseBrowser } from '@/lib/supabase/browser'
-import { nativeGoogleLogin } from '@/lib/native/native-oauth'
-import { nativeAppleLogin } from '@/lib/native/native-apple'
-import { LogoMark } from '@/components/portal-shell/logo-mark'
+import { supabaseBrowser } from '@petmove/screens/lib/supabase/browser'
+import { nativeGoogleLogin } from '@petmove/screens/lib/native/native-oauth'
+import { nativeAppleLogin } from '@petmove/screens/lib/native/native-apple'
+import { LogoMark } from '@petmove/screens/components/portal-shell/logo-mark'
 
 const buttonBaseClass =
   'inline-flex w-full items-center justify-center gap-1.5 rounded-md h-10 px-md text-[14px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#212124]/30 disabled:pointer-events-none disabled:opacity-50 select-none'

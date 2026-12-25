@@ -1,9 +1,9 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
-import { LegalBackBar } from '@/components/legal-back-bar'
-import { C } from '@/lib/palette'
-import { APP_DESTINATIONS_KO } from '@/lib/app-destinations'
+import { LegalBackBar } from '@petmove/screens/components/legal-back-bar'
+import { C } from '@petmove/screens/lib/palette'
+import { APP_DESTINATIONS_KO } from '@petmove/screens/lib/app-destinations'
 
 /**
  * 자주 묻는 질문 — 시작 가이드(/help/start)·고객지원(/support)과 같은 앱 톤 카드형.

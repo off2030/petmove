@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
-import { LegalBackBar } from '@/components/legal-back-bar'
-import { C } from '@/lib/palette'
+import { LegalBackBar } from '@petmove/screens/components/legal-back-bar'
+import { C } from '@petmove/screens/lib/palette'
 
 /**
  * 펫무브 시작 가이드 — 신규 사용자 첫 안내 (빈 상태 화면·설정>지원·고객지원에서 진입).

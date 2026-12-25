@@ -58,7 +58,7 @@ const SCOPING_LINT_BASELINE = new Set([])
 
 // ── 2) 스캔 대상 — 케이스 data 를 쓰는 server action 계층 ──────────────────
 const SCAN_DIRS = [
-  'apps/portal/lib/actions',
+  'packages/screens/lib/actions',
   'apps/admin/lib/actions',
 ]
 
@@ -175,8 +175,8 @@ function groupByKey(list) {
  * 새 date_array 카드를 만들면 여기서 막힌다.
  */
 const WHITELIST_SETS = [
-  { file: 'apps/portal/lib/actions/cases.ts', name: 'PARASITE_FIELD_KEYS' },
-  { file: 'apps/portal/lib/actions/cases.ts', name: 'VACCINE_ARRAY_FIELD_KEYS' },
+  { file: 'packages/screens/lib/actions/cases.ts', name: 'PARASITE_FIELD_KEYS' },
+  { file: 'packages/screens/lib/actions/cases.ts', name: 'VACCINE_ARRAY_FIELD_KEYS' },
 ]
 const unclassifiedWhitelist = []
 for (const { file, name } of WHITELIST_SETS) {
@@ -211,7 +211,7 @@ for (const { file, name } of WHITELIST_SETS) {
  * 필드가 전역이면 flatten 이 무해한 no-op 이므로 **예외 없이 flatten 을 요구**한다 —
  * "이 필드가 목적지별인가"를 매번 기억하지 않아도 되게.
  */
-const RAW_READ_DIRS = ['apps/portal/components']
+const RAW_READ_DIRS = ['packages/screens/components']
 const rawReads = []
 for (const rel of RAW_READ_DIRS) {
   for (const file of walk(path.join(ROOT, rel))) {

@@ -41,7 +41,7 @@ const nextConfig = {
   // Monorepo root — Vercel 의 serverless 함수가 packages/* 를 번들에 포함하도록.
   outputFileTracingRoot: path.join(__dirname, '../../'),
   // workspace 패키지(.ts 직접 export)를 Next 가 트랜스파일·watch 하도록 명시.
-  transpilePackages: ['@petmove/auth', '@petmove/domain', '@petmove/ui'],
+  transpilePackages: ['@petmove/auth', '@petmove/domain', '@petmove/ui', '@petmove/screens'],
   experimental: {
     serverActions: {
       // 케이스 첨부 서류(사진·PDF) 업로드 — FormData 가 server action 본문으로 전달됨.

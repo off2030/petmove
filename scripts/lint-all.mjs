@@ -37,12 +37,20 @@ const eslintCode = await run(
   'admin eslint',
   { cwd: path.join(ROOT, 'apps/admin'), shell: process.platform === 'win32' },
 )
-const portalEslintCode = await run(
+// portal 의 화면·저장 코드는 packages/screens 에 있다(앱과 홈페이지가 같이 쓴다) — 둘 다 본다.
+const portalAppEslintCode = await run(
   localBin('eslint'),
   ['.'],
   'portal eslint',
   { cwd: path.join(ROOT, 'apps/portal'), shell: process.platform === 'win32' },
 )
+const screensEslintCode = await run(
+  localBin('eslint'),
+  ['.'],
+  'screens eslint',
+  { cwd: path.join(ROOT, 'packages/screens'), shell: process.platform === 'win32' },
+)
+const portalEslintCode = portalAppEslintCode || screensEslintCode
 const rlsCode = await run(process.execPath, ['scripts/lint-rls.mjs'], 'RLS recursion lint')
 const scopeCode = await run(process.execPath, ['scripts/lint-destination-scoping.mjs'], 'destination scoping lint')
 const journeyCode = await run(process.execPath, ['scripts/lint-journey-catalog.mjs'], 'journey catalog lint')
