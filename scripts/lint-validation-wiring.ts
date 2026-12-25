@@ -769,6 +769,8 @@ const DEAD_DECLARATION_KNOWN: Record<string, string> = {
 const PROFILE_FIELD_SCAN_DIRS = [
   path.join(CHECKS_DIR, '..'), // packages/domain/src
   path.join(CHECKS_DIR, '..', '..', '..', '..', 'apps'),
+  // 고객 화면·저장 코드 — apps/portal 에서 옮겨 왔다(앱과 홈페이지가 같이 쓴다).
+  path.join(CHECKS_DIR, '..', '..', '..', '..', 'packages', 'screens'),
 ]
 
 function collectSource(dir: string, acc: string[]): void {
@@ -882,8 +884,8 @@ const IMPORT_PERMIT_NOTIFY_OK: Record<string, string> = {
 
 function importPermitNotifyLeaks(appDests: string[]): Problem[] {
   const files = [
-    path.join(CHECKS_DIR, '..', '..', '..', '..', 'apps', 'portal', 'lib', 'journey', 'reminders.ts'),
-    path.join(CHECKS_DIR, '..', '..', '..', '..', 'apps', 'portal', 'lib', 'journey', 'milestone-pushes.ts'),
+    path.join(CHECKS_DIR, '..', '..', '..', '..', 'packages', 'screens', 'lib', 'journey', 'reminders.ts'),
+    path.join(CHECKS_DIR, '..', '..', '..', '..', 'packages', 'screens', 'lib', 'journey', 'milestone-pushes.ts'),
   ]
   const appSet = new Set(appDests)
   const found = new Set<string>()
@@ -1226,6 +1228,7 @@ function main(): void {
   // 저장 경로는 앱 쪽에 있다 — getSaveBlockError(step-detail-view)와 서버 액션.
   const appSources: string[] = []
   collectSource(path.join(CHECKS_DIR, '..', '..', '..', '..', 'apps'), appSources)
+  collectSource(path.join(CHECKS_DIR, '..', '..', '..', '..', 'packages', 'screens'), appSources)
   const deadClaims: string[] = []
   for (const [card, decision] of Object.entries(DATE_SAVE_BLOCK_DECISIONS)) {
     if (!decision.startsWith('차단')) continue
