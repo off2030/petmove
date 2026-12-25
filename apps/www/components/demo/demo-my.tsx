@@ -14,7 +14,7 @@ import { APP_ORIGIN, DEMO_URL } from '@/lib/lab-links'
 /** 웹앱이 로고를 눌렀을 때 보내는 신호 — apps/portal/lib/desk/embedded.ts 와 같은 값. */
 const EMBED_HOME_MESSAGE = 'pm-desk:home'
 
-export function DemoMy() {
+export function DemoMy({ src }: { src: string }) {
   useEffect(() => {
     const onMessage = (e: MessageEvent) => {
       if (e.origin !== APP_ORIGIN) return
@@ -29,7 +29,7 @@ export function DemoMy() {
   return (
     <iframe
       className="demo-my"
-      src={`${APP_ORIGIN}/`}
+      src={src}
       title="내 여정"
       allow="clipboard-write"
     />
