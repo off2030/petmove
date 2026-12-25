@@ -2,7 +2,7 @@
 
 import dynamic from 'next/dynamic'
 import { usePathname, useRouter, useSearchParams } from '@petmove/screens/lib/nav'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useLayoutEffect } from 'react'
 import { JOURNEY_STEP_CATALOG, getStepsForCase, resolveDone } from '@petmove/domain'
 import { useCase, useCases } from '@petmove/screens/components/portal-shell/case-data-provider'
 import {
@@ -184,8 +184,20 @@ export function DeskShell({
 
   // 셸 주소 링크는 pushState 로 — TabHost 의 전역 인터셉터와 같은 규약(이 겉틀에선 TabHost 가
   // mount 되지 않으므로 여기서 맡는다). 미저장 가드(navGuard)도 동일하게 거친다.
+  // 이 겉틀이 화면에서 빠진 뒤엔 클릭을 가로채지 않는다. 아래 클릭 처리기는 화면이 빠지고도
+  // 아주 잠깐(effect 정리 전) 살아 있어서, 그 순간에 바깥 메뉴(펫무브 페이지의 '내 여정')를 누르면
+  // 주소만 바꾸고 진짜 이동을 막아 화면이 그대로 남았다. layout effect 정리는 화면이 빠질 때 바로 돈다.
+  const aliveRef = useRef(true)
+  useLayoutEffect(() => {
+    aliveRef.current = true
+    return () => {
+      aliveRef.current = false
+    }
+  }, [])
+
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
+      if (!aliveRef.current) return
       if (e.defaultPrevented || e.button !== 0) return
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
       const a = (e.target as HTMLElement | null)?.closest?.('a')
