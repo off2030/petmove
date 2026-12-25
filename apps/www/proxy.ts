@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { isBlockedCrawler, isSearchCrawler } from '@/lib/crawler-policy'
+import { LAB_UI_COOKIE } from '@/lib/lab-links'
 
 const RATE_LIMIT_WINDOW_MS = 60_000
 const RATE_LIMIT_MAX_REQUESTS = 120
@@ -82,6 +83,18 @@ function blockedResponse(status: 403 | 429, retryAfter?: number): NextResponse {
 const LAB_KEY_SHA256 = 'dc30f30d6f8561b0085f44924508c103ae13e9e7939924b321f99270631005a0'
 const LAB_COOKIE = 'pm_lab'
 const LAB_HEADERS = { 'X-Robots-Tag': 'noindex, nofollow', 'Cache-Control': 'private, no-store' }
+const LAB_MAX_AGE = 60 * 60 * 24 * 365
+
+// 게이트를 통과한 브라우저에 '운영자 표시'를 남긴다 — 공개 헤더가 이걸 보고 '데모' 메뉴를 그린다.
+// 키 쿠키와 달리 스크립트에서 읽을 수 있고 사이트 전체(path=/)에 간다. 값은 비밀이 아니다.
+function markOperator(request: NextRequest, res: NextResponse): void {
+  res.cookies.set(LAB_UI_COOKIE, '1', {
+    secure: request.nextUrl.protocol === 'https:',
+    sameSite: 'lax',
+    path: '/',
+    maxAge: LAB_MAX_AGE,
+  })
+}
 
 async function sha256Hex(text: string): Promise<string> {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))
@@ -104,13 +117,16 @@ async function labGate(request: NextRequest): Promise<NextResponse> {
       secure: request.nextUrl.protocol === 'https:',
       sameSite: 'lax',
       path: '/lab',
-      maxAge: 60 * 60 * 24 * 365,
+      maxAge: LAB_MAX_AGE,
     })
+    markOperator(request, res)
     for (const [k, v] of Object.entries(LAB_HEADERS)) res.headers.set(k, v)
     return res
   }
   if (await isLabKey(request.cookies.get(LAB_COOKIE)?.value)) {
     const res = NextResponse.next()
+    // 표시 쿠키가 생기기 전에 들어온 브라우저도 다음 방문 때 메뉴가 보이게.
+    if (request.cookies.get(LAB_UI_COOKIE)?.value !== '1') markOperator(request, res)
     for (const [k, v] of Object.entries(LAB_HEADERS)) res.headers.set(k, v)
     return res
   }

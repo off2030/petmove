@@ -8,8 +8,9 @@
 //      멀어서 못 오는 사람에게 온라인 안심케어가 답이라는 걸 첫 화면 근처에서 말한다.
 //   3. 운영 병원을 드러낸다. '업체 찾기·협찬 자리'와 '준비 중' 도구는 뺐다.
 // 상단 줄·푸터는 다른 시안과 같은 lab-chrome 을 쓴다(웹앱 PC 배치 윗줄과 같은 구성).
+// 화면에 '데모' 표시는 두지 않는다 — 공개 헤더의 운영자 전용 '데모' 메뉴로 들어오고,
+// 여기서 보이는 그대로가 앞으로 쓸 홈이어야 한다.
 import { useMemo, useState } from 'react'
-import { DemoBar } from '@/components/demo/demo-bar'
 import { LabFooter, LabHeader } from '@/components/lab/lab-chrome'
 import { AppLink } from '@/components/app-link'
 import { APP_URL } from '@/lib/lab-links'
@@ -55,7 +56,6 @@ export function DemoHome() {
 
   return (
     <div className="pg pg-lab pg-labx pg-demo">
-      <DemoBar screen="home" />
       <LabHeader home={HOME} />
 
       <section className="lhero">

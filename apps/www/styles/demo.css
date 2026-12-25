@@ -1,13 +1,7 @@
 /* /lab/demo/* 개편 데모 전용 — .pg-demo 스코프. lab.css(.pg-lab · .pg-labx) 위에 얹는다.
    토큰은 site.css(--accent · --ink · --border …)를 그대로 쓴다. 파랑 = 액션, 노랑 = 장식. */
 
-/* 맨 위 띠 — 데모 안 화면 전환. lab.css 의 .lab-bar 에 '준비 중' 칸과 오른쪽 링크만 더한다. */
 .pg-demo{
-  .lab-bar-seg .soon{padding:4px 12px;border-radius:999px;color:#9A7B33;white-space:nowrap;cursor:default}
-  .lab-bar-seg .soon small{font-size:10.5px;opacity:.85}
-  .demo-bar-links{margin-left:auto;display:flex;gap:14px}
-  .demo-bar-links a{text-decoration:underline;text-underline-offset:2px}
-
   #clinic{scroll-margin-top:72px}
 
   /* ── 첫 화면 — 폰: 검색 한 줄기 / PC: 왼쪽 검색 + 오른쪽 사진 ── */
