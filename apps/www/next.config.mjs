@@ -128,6 +128,13 @@ const nextConfig = {
     return [
       // 여행지 사진(620장·178MB)은 앱 쪽에만 둔다 — 같은 주소로 받아 온다.
       { source: '/destinations/:path*', destination: 'https://app.petmove.co.kr/destinations/:path*' },
+      // 내 여정 화면이 내려받게 하는 서식(별지 25호·Form AC·R.1/1 등)과 일본 공항 검역소 약도도
+      // 앱 쪽 파일 그대로 — 화면 부품이 `/forms/…`·`/guide/japan-airport-quarantine/…` 로 가리킨다.
+      { source: '/forms/:path*', destination: 'https://app.petmove.co.kr/forms/:path*' },
+      {
+        source: '/guide/japan-airport-quarantine/:file(.+\\.png)',
+        destination: 'https://app.petmove.co.kr/guide/japan-airport-quarantine/:file',
+      },
     ]
   },
   async headers() {
