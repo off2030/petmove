@@ -4,6 +4,7 @@ import { DirectApply } from '@petmove/screens/components/apply/direct-apply'
 import { isAppDestination } from '@petmove/screens/lib/app-destinations'
 import { readPlan, countryKo } from '@/lib/demo-plan'
 import { MyLogin } from '@/components/my/my-login'
+import { ConfirmProvider } from '@petmove/ui'
 import '@petmove/screens/styles/app.css'
 import '@/styles/my.css'
 
@@ -17,7 +18,11 @@ export default async function ApplyPage({searchParams}: {searchParams: Promise<R
   const country = plan ? countryKo(plan.slug) : ''
   return <main className="pm-app-root my-apply">
     <MySession user={user.id} />
-    <DirectApply plan={plan ? { destination: isAppDestination(country) ? country : '',
-      trip: plan.trip, species: plan.species, depart: plan.depart } : undefined} />
+    {/* 등록 폼의 날짜 칸(DateTextField)이 확인창을 쓴다 — 앱은 최상위 겉틀이 감싸 주지만
+        이 페이지는 내 여정 겉틀((authed)) 밖이라 여기서 감싼다. 빠지면 2단계에서 화면이 죽는다. */}
+    <ConfirmProvider>
+      <DirectApply plan={plan ? { destination: isAppDestination(country) ? country : '',
+        trip: plan.trip, species: plan.species, depart: plan.depart } : undefined} />
+    </ConfirmProvider>
   </main>
 }
