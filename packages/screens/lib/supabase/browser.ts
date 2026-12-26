@@ -1,3 +1,6 @@
+import { createClient } from '@supabase/supabase-js'
+import { APP_BASE } from '../route-base'
+import { browserAccess } from './demo-session'
 import { createBrowserClient } from '@supabase/ssr'
 
 /**
@@ -20,10 +23,19 @@ import { createBrowserClient } from '@supabase/ssr'
  * persistSession 은 기본값(true) 유지 — 서버(SSR)와 쿠키로 세션을 공유해야 하므로 필수.
  * realtime 은 백그라운드 복귀 시 case-data-provider 가 setAuth 로 최신 토큰을 다시 물린다.
  */
-export const supabaseBrowser = createBrowserClient(
+export const supabaseBrowser = APP_BASE ? createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+  { accessToken: browserAccess },
+) : createBrowserClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
   process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
   {
     auth: { autoRefreshToken: false },
   },
 )
+
+export async function currentAccessToken() {
+  if (APP_BASE) return browserAccess()
+  return (await supabaseBrowser.auth.getSession()).data.session?.access_token
+}

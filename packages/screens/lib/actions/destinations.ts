@@ -20,7 +20,7 @@ import { preserveLegacyJapanReportSignals } from '@petmove/domain'
 
 import { reportActionError } from './_shared'
 import { revalidatePath } from 'next/cache'
-import { getCurrentUser } from '@petmove/auth/server'
+import { getCurrentUser } from '@petmove/screens/lib/supabase/server'
 import {
   summarizeJourney,
   resolveDone,

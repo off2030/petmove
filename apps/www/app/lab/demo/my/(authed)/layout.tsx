@@ -1,8 +1,9 @@
+import { MySession } from '@/components/my/my-session'
 import { Suspense } from 'react'
 import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { ConfirmProvider } from '@petmove/ui'
-import { getCurrentUser } from '@petmove/auth/server'
+import { getCurrentUser } from '@petmove/screens/lib/supabase/server'
 import { DeskShell } from '@petmove/screens/components/desk/desk-shell'
 import { CaseDataProvider } from '@petmove/screens/components/portal-shell/case-data-provider'
 import { MediaViewerProvider } from '@petmove/screens/components/portal-shell/media-viewer'
@@ -30,7 +31,7 @@ export const metadata: Metadata = {
  * (authed)/layout 이 하던 일만 한다: 로그인 확인 → 내 케이스·프로필을 한 번 읽어 → 화면에 넘긴다.
  * 겉틀은 PC 배치(DeskShell) — 메뉴 윗줄은 이 사이트(DemoShell)가, 아랫줄부터는 겉틀이 그린다.
  *
- * 로그인은 이 사이트 주소의 세션이다(app.petmove.co.kr 의 로그인과 따로) — 공개 전에 하나로 합친다.
+ * 로그인은 고객 앱 세션을 따른다.
  * proxy.ts 의 /lab 키 주소 게이트 뒤에 있다(운영자 전용).
  */
 export default async function MyLayout({ children }: { children: React.ReactNode }) {
@@ -60,6 +61,7 @@ export default async function MyLayout({ children }: { children: React.ReactNode
 
   return (
     <div className="pm-app-root">
+      <MySession user={user.id} />
       <ThemeProvider>
         <ConfirmProvider>
           <NavGuardProvider>

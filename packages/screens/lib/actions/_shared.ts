@@ -1,5 +1,5 @@
 import * as Sentry from '@sentry/nextjs'
-import { createClient, getCurrentUser } from '@petmove/auth/server'
+import { createClient, getCurrentUser } from '@petmove/screens/lib/supabase/server'
 
 /** portal server action 공통 결과 타입. */
 export type Result<T> = { ok: true; value: T } | { ok: false; error: string }

@@ -8,7 +8,7 @@
  */
 
 import { reportActionError } from './_shared'
-import { createClient, getCurrentUser } from '@petmove/auth/server'
+import { createClient, getCurrentUser } from '@petmove/screens/lib/supabase/server'
 
 type Result<T> = { ok: true; value: T } | { ok: false; error: string }
 

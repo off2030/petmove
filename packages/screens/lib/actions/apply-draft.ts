@@ -1,6 +1,6 @@
 'use server'
 
-import { createClient, getCurrentUser } from '@petmove/auth/server'
+import { createClient, getCurrentUser } from '@petmove/screens/lib/supabase/server'
 
 /**
  * 신청 폼 임시 저장 — 사용자당 1건 (`apply_drafts`).

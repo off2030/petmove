@@ -20,6 +20,7 @@ import { TabSkeleton } from '@petmove/screens/components/portal-shell/tab-skelet
 import { activeDestinationView } from '@petmove/screens/lib/cases/active-destination'
 import { buildDocsView } from '@petmove/screens/lib/docs/catalog'
 import { hasJourney } from '@petmove/screens/lib/cases/journey-filter'
+import { demoSignOut } from '@petmove/screens/lib/supabase/demo-session'
 import { signOut } from '@petmove/screens/lib/actions/profile'
 import {
   EMBED_GO_MESSAGE,
@@ -911,7 +912,7 @@ function AccountMenu({
             설정
           </a>
           {email && (
-            <form action={signOut}>
+            <form action={APP_BASE ? demoSignOut : signOut}>
               <button type="submit" role="menuitem" style={{ ...item, color: 'var(--pm-ink-2)' }}>
                 로그아웃
               </button>

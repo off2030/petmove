@@ -1,31 +1,55 @@
 'use client'
 
-// 내 여정 로그인 화면 — 지금은 구글만. 로그인 계정·데이터는 앱과 같다(같은 Supabase).
-// 카카오·네이버·이메일은 공개 전에 앱의 로그인 화면과 합치면서 붙인다.
-import { useState } from 'react'
-import { supabaseBrowser } from '@petmove/screens/lib/supabase/browser'
-import { PLAN_COOKIE, planLabel, planParams, type Plan } from '@/lib/demo-plan'
-import { MY_BASE } from '@/lib/lab-links'
+import { useEffect, useState } from 'react'
+import { demoLogin, syncSession } from '@petmove/screens/lib/supabase/demo-session'
+import { planLabel, planParams, readPlan, type Plan } from '@/lib/demo-plan'
+import { DEMO_MY_URL, MY_BASE } from '@/lib/lab-links'
 
-export function MyLogin({ error, plan }: { error: string | null; plan?: Plan }) {
-  const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState<string | null>(error)
+const resumeKey = 'pm_demo_resume'
 
-  async function google() {
-    // 기존 Google 콜백 주소를 유지하고 여행 조건만 10분간 전달한다.
-    const value = plan ? encodeURIComponent(planParams(plan)) : ''
-    document.cookie = PLAN_COOKIE + '=' + value + '; Path=' + MY_BASE + '/auth/callback/; SameSite=Lax; Max-Age=' +
-      (plan ? 600 : 0) + (location.protocol === 'https:' ? '; Secure' : '')
-    setBusy(true)
-    setMessage(null)
-    const { error } = await supabaseBrowser.auth.signInWithOAuth({
-      provider: 'google',
-      options: { redirectTo: `${window.location.origin}${MY_BASE}/auth/callback/` },
-    })
-    if (error) {
-      setMessage(error.message)
-      setBusy(false)
+function savedPlan() {
+  const query = sessionStorage.getItem(resumeKey)
+  return query ? readPlan(Object.fromEntries(new URLSearchParams(query))) : null
+}
+
+export function MyLogin({ plan, resume }: { plan?: Plan; resume?: boolean }) {
+  const [state, setState] = useState<'checking' | 'login' | 'error'>('checking')
+  useEffect(() => {
+    let active = true
+    const check = async () => {
+      try {
+        const session = await syncSession()
+        if (!active) return
+        if (!session) return setState('login')
+        let next = plan
+        try {
+          if (!next && resume) next = savedPlan() || undefined
+          sessionStorage.removeItem(resumeKey)
+          // 쿠키가 차단된 브라우저에서 로그인 화면과 여정 사이의 무한 이동 방지.
+          const last = Number(sessionStorage.getItem('pm_demo_entry'))
+          if (Date.now() - last < 4000) return setState('error')
+          sessionStorage.setItem('pm_demo_entry', String(Date.now()))
+        } catch { /* 저장소가 없어도 로그인은 진행한다. */ }
+        location.replace(next ? MY_BASE + '/start/?' + planParams(next) : DEMO_MY_URL)
+      } catch {
+        if (active) setState('error')
+      }
     }
+    void check()
+    window.addEventListener('focus', check)
+    return () => {
+      active = false
+      window.removeEventListener('focus', check)
+    }
+  }, [plan, resume])
+
+  function login() {
+    if (state === 'error') return location.reload()
+    try {
+      if (plan) sessionStorage.setItem(resumeKey, planParams(plan))
+      else if (!resume) sessionStorage.removeItem(resumeKey)
+    } catch { /* 저장소가 없는 브라우저 */ }
+    location.assign(demoLogin)
   }
 
   return (
@@ -33,11 +57,12 @@ export function MyLogin({ error, plan }: { error: string | null; plan?: Plan }) 
       <div className="my-login-card">
         <h1>내 여정 로그인</h1>
         {plan && <p><b>{planLabel(plan)}</b></p>}
-        <p>앱에서 쓰던 Google 계정으로 로그인하면 기존 여정과 연결돼요.</p>
-        <button type="button" onClick={google} disabled={busy}>
-          {busy ? '구글로 이동하는 중…' : 'Google 계정으로 계속'}
-        </button>
-        {message && <p className="my-login-error">{message}</p>}
+        <p role="status">{state === 'checking' ? '펫무브 앱 로그인 상태를 확인하고 있어요.'
+          : state === 'error' ? '로그인 상태를 확인하지 못했어요. 잠시 후 다시 시도해 주세요.'
+          : '앱에서 쓰는 계정으로 로그인하면 홈페이지에서도 같은 여정을 이어갈 수 있어요.'}</p>
+        {state !== 'checking' && <button type="button" onClick={login}>
+          {state === 'error' ? '다시 시도' : '펫무브 계정으로 로그인'}
+        </button>}
       </div>
     </main>
   )

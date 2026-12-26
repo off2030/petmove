@@ -11,7 +11,7 @@
  */
 
 import * as Sentry from '@sentry/nextjs'
-import { getCurrentUser } from '@petmove/auth/server'
+import { getCurrentUser } from '@petmove/screens/lib/supabase/server'
 import { createAdminClient } from '@petmove/auth'
 import { TRANSPORT_PARTNER_SLUGS } from '@petmove/domain'
 

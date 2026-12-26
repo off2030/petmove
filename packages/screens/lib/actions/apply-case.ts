@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { headers } from 'next/headers'
 import { createAdminClient } from '@petmove/auth'
-import { getCurrentUser } from '@petmove/auth/server'
+import { getCurrentUser } from '@petmove/screens/lib/supabase/server'
 import { formatMicrochip } from '@petmove/domain'
 
 // 신청서 2종:

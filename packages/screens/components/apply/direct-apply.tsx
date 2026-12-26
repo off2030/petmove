@@ -2,7 +2,7 @@ import { ApplyForm, type OwnerPrefill } from './apply-form'
 import { listMyCases } from '@petmove/screens/lib/actions/cases'
 import { getMyProfile } from '@petmove/screens/lib/actions/profile'
 import { loadApplyDraft } from '@petmove/screens/lib/actions/apply-draft'
-import { getCurrentUser } from '@petmove/auth/server'
+import { getCurrentUser } from '@petmove/screens/lib/supabase/server'
 
 // 조직 표시 없는 /apply = 펫무브 직영(platform). 어느 병원/운송 업체에도 안 속하는
 // 고객 직접 신청 → 직영 org 로 귀속, super_admin 만 관리. (조직별 신청은 /apply/<slug>)

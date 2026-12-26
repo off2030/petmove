@@ -3,6 +3,8 @@
 import Link from '@petmove/screens/components/app-link'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useConfirm } from '@petmove/ui'
+import { demoSignOut } from '@petmove/screens/lib/supabase/demo-session'
+import { APP_BASE } from '@petmove/screens/lib/route-base'
 import { signOut, updateMyProfile } from '@petmove/screens/lib/actions/profile'
 import { useCases } from '@petmove/screens/components/portal-shell/case-data-provider'
 import { C, EditPageShell, SectionCard } from '@petmove/screens/components/me/settings-shared'
@@ -396,7 +398,7 @@ export function SettingsView() {
           마지막 라벨('앱 정보')이 시각적으로 흡수해 보이는 문제 해결. 계정 삭제 우측엔
           유예 중이면 'D-N 일 후 삭제 예정' 부제 노출. */}
       <SectionCard label="계정" plain>
-        <form action={signOut}>
+        <form action={APP_BASE ? demoSignOut : signOut}>
           <button
             type="submit"
             style={{

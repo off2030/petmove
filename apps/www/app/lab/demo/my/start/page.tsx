@@ -1,6 +1,7 @@
+import { MySession } from '@/components/my/my-session'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { getCurrentUser } from '@petmove/auth/server'
+import { getCurrentUser } from '@petmove/screens/lib/supabase/server'
 import { listMyCases } from '@petmove/screens/lib/actions/cases'
 import { isAppDestination } from '@petmove/screens/lib/app-destinations'
 import { readPlan, countryKo, planLabel, planParams } from '@/lib/demo-plan'
@@ -13,7 +14,8 @@ export const metadata = { title: '준비 시작 · 펫무브', robots: { index: 
 export default async function Start({ searchParams }: {searchParams: Promise<Record<string, unknown>>}) {
   const plan = readPlan(await searchParams)
   if (!plan) redirect(DEMO_URL)
-  if (!await getCurrentUser()) return <MyLogin error={null} plan={plan}/>
+  const user = await getCurrentUser()
+  if (!user) return <MyLogin plan={plan}/>
   const result = await listMyCases()
   const country = countryKo(plan.slug)
   const query = planParams(plan)
@@ -21,6 +23,7 @@ export default async function Start({ searchParams }: {searchParams: Promise<Rec
   const related = result.ok ? result.value.filter(c => c.destination?.split(',').some(v => v.trim() === country)
     && (!c.data?.species || c.data.species === plan.species)) : []
   return <main className="my-login"><div className="my-login-card my-start">
+    <MySession user={user.id} />
     <h1>{planLabel(plan)}</h1>
     {!result.ok ? <a href={MY_BASE + '/start/?' + query}>여정을 다시 불러오기</a> : <>
       <p>{related.length ? '같은 목적지의 여정이 있어요. 이어서 준비하거나 새로 등록하세요.'

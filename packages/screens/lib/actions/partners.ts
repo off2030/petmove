@@ -18,7 +18,7 @@
  */
 
 import { reportActionError } from './_shared'
-import { createClient, getCurrentUser } from '@petmove/auth/server'
+import { createClient, getCurrentUser } from '@petmove/screens/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 
 // 펫무브 직영(platform) — 담당 동물병원 미정 상태. org_id 가 이 값이면 담당 병원 없음.

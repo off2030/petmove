@@ -2,7 +2,6 @@ import { COUNTRIES } from './site-data'
 import { QUICK_FACTS, type Species } from './lab-home-data'
 
 export type Plan = { slug: string; species: Species; depart: string; trip: 'one_way' | 'round' }
-export const PLAN_COOKIE = 'pm_demo_resume'
 export function planParams({ slug, species, depart, trip }: Plan) {
   return new URLSearchParams({ slug, species, depart, trip }).toString()
 }

@@ -1,8 +1,7 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { isBlockedCrawler, isSearchCrawler } from '@/lib/crawler-policy'
-import { createServerClient } from '@supabase/ssr'
-import { LAB_UI_COOKIE, MY_BASE } from '@/lib/lab-links'
+import { LAB_UI_COOKIE } from '@/lib/lab-links'
 
 const RATE_LIMIT_WINDOW_MS = 60_000
 const RATE_LIMIT_MAX_REQUESTS = 120
@@ -108,38 +107,6 @@ async function isLabKey(key: string | null | undefined): Promise<boolean> {
   return (await sha256Hex(key)) === LAB_KEY_SHA256
 }
 
-// ── 내 여정(고객 화면) 로그인 세션 갱신 ──────────────────────────────────
-// 내 여정 구역의 요청마다 Supabase 세션을 확인해, 만료된 토큰이면 여기서 새로 받아 쿠키에 다시
-// 심는다(앱의 proxy.ts 와 같은 일). 서버 화면·저장 코드는 쿠키를 고쳐 쓸 수 없는 자리가 많아
-// 갱신을 이 한 곳에 모은다. 로그인 여부로 막지는 않는다 — 그건 화면(layout)이 한다.
-async function nextWithSession(request: NextRequest): Promise<NextResponse> {
-  const { pathname } = request.nextUrl
-  const inMy = pathname === MY_BASE || pathname.startsWith(`${MY_BASE}/`)
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
-  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
-  if (!inMy || !url || !key) return NextResponse.next()
-
-  let response = NextResponse.next({ request })
-  const supabase = createServerClient(url, key, {
-    cookies: {
-      getAll() {
-        return request.cookies.getAll()
-      },
-      setAll(cookiesToSet) {
-        cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
-        response = NextResponse.next({ request })
-        cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options))
-      },
-    },
-  })
-  try {
-    await supabase.auth.getClaims()
-  } catch {
-    // 일시적인 네트워크 오류 — 그대로 통과시키고 화면 쪽 확인에 맡긴다.
-  }
-  return response
-}
-
 async function labGate(request: NextRequest): Promise<NextResponse> {
   const queryKey = request.nextUrl.searchParams.get('key')
   if (await isLabKey(queryKey)) {
@@ -158,7 +125,7 @@ async function labGate(request: NextRequest): Promise<NextResponse> {
     return res
   }
   if (await isLabKey(request.cookies.get(LAB_COOKIE)?.value)) {
-    const res = await nextWithSession(request)
+    const res = NextResponse.next()
     // 표시 쿠키가 생기기 전에 들어온 브라우저도 다음 방문 때 메뉴가 보이게.
     if (request.cookies.get(LAB_UI_COOKIE)?.value !== '1') markOperator(request, res)
     for (const [k, v] of Object.entries(LAB_HEADERS)) res.headers.set(k, v)

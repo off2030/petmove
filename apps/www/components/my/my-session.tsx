@@ -1,0 +1,43 @@
+'use client'
+
+import { useEffect } from 'react'
+import { syncSession } from '@petmove/screens/lib/supabase/demo-session'
+import { supabaseBrowser } from '@petmove/screens/lib/supabase/browser'
+import { MY_BASE } from '@/lib/lab-links'
+
+export function MySession({ user }: { user: string }) {
+  useEffect(() => {
+    try { sessionStorage.removeItem('pm_demo_entry') } catch { /* 저장소가 없는 브라우저 */ }
+    let active = true
+    let timer: ReturnType<typeof setTimeout>
+    const check = async () => {
+      if (document.hidden) return
+      clearTimeout(timer)
+      try {
+        const session = await syncSession()
+        if (!active) return
+        if (!session || session.user !== user) {
+          location.replace(MY_BASE + '/login/')
+          return
+        }
+        const delay = Math.min(180000, Math.max(5000, session.expires * 1000 - Date.now() - 30000))
+        timer = setTimeout(check, delay)
+        await supabaseBrowser.realtime.setAuth(session.access)
+      } catch {
+        if (active) timer = setTimeout(check, 15000)
+      }
+    }
+    void check()
+    window.addEventListener('pageshow', check)
+    window.addEventListener('focus', check)
+    document.addEventListener('visibilitychange', check)
+    return () => {
+      active = false
+      clearTimeout(timer)
+      window.removeEventListener('pageshow', check)
+      window.removeEventListener('focus', check)
+      document.removeEventListener('visibilitychange', check)
+    }
+  }, [user])
+  return null
+}

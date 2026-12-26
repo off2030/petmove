@@ -12,7 +12,7 @@
  * 카톡 열기를 그대로 진행한다.
  */
 
-import { getCurrentUser } from '@petmove/auth/server'
+import { getCurrentUser } from '@petmove/screens/lib/supabase/server'
 import { createAdminClient } from '@petmove/auth'
 
 const PLATFORM_ORG_ID = '00000000-0000-0000-0000-000000000002' // 펫무브 직영(platform)

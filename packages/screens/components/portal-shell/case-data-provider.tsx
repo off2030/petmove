@@ -1,6 +1,6 @@
 'use client'
 
-import { supabaseBrowser } from '@petmove/screens/lib/supabase/browser'
+import { currentAccessToken, supabaseBrowser } from '@petmove/screens/lib/supabase/browser'
 import type { CaseRow } from '@petmove/domain'
 import {
   createContext,
@@ -242,10 +242,9 @@ export function CaseDataProvider({
       resumeInFlightRef.current = Promise.allSettled([
         refreshCases(),
         refreshProfile(),
-        supabaseBrowser.auth
-          .getSession()
-          .then(({ data }) => {
-            if (data.session) supabaseBrowser.realtime.setAuth(data.session.access_token)
+        currentAccessToken()
+          .then((token) => {
+            if (token) supabaseBrowser.realtime.setAuth(token)
           })
           .catch(() => {}),
       ]).then(() => {

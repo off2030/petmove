@@ -15,7 +15,7 @@ import { reportActionError } from './_shared'
 import { cookies } from 'next/headers'
 import { createAdminClient } from '@petmove/auth'
 import { verifyPreviewToken } from '@petmove/auth/preview-token'
-import { createClient, getCurrentUser } from '@petmove/auth/server'
+import { createClient, getCurrentUser } from '@petmove/screens/lib/supabase/server'
 import {
   emptyVaccineProductsData,
   computeAutoFill,
