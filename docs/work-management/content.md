@@ -4,7 +4,8 @@
 
 - 카카오톡 문의 선별·로컬 대기열 저장: [petmove-kakao-inquiries](../../.agents/skills/petmove-kakao-inquiries/SKILL.md).
 - 네이버 블로그는 [petmove-naver-post](../../.agents/skills/petmove-naver-post/SKILL.md)에 따라 하루 한 편을 발행한다. 출국일이 지났고 실제 사진이 있는 펫무브워크 사례를 우선한다. 해당 날짜에 예약된 Q&A는 마지막 예약일 다음 날로 옮기고 사례가 없으면 기존 Q&A 순서를 따른다.
-- 내원 동물 사진 선별·인스타그램 게시물 작성·Meta 임시저장/지정 게시: [petmove-instagram](../../.agents/skills/petmove-instagram/SKILL.md). 기존 블로그 담당이 업무 PC에서 매일 10:30(한국 시간)에 블로그 업무 뒤 전날 내원한 로잔동물의료센터 동물 중 사진이 있는 대상을 전체 확인한다. 정기 작업은 임시저장까지이며 공개·예약 발행은 별도 지시로 실행한다. Edge를 사용하고 실제 Meta 저장본으로 중복·완료를 확인한다.
+- [인스타그램](../../.agents/skills/petmove-instagram/SKILL.md)은 블로그 사례 작성 직후 해당 동물과 전날 로잔동물의료센터에 내원한 동물 전체를 대조한다. 같은 여행은 한 번만 처리한다. Edge에서 실제 Meta 임시저장·예약·게시됨을 확인하고 새 글은 임시저장한다. 공개·예약 발행은 별도 지시로 실행한다.
+- [검색 평가](../../.agents/skills/petmove-naver-post/references/search-review.md)는 예약 31에서 매주 월요일에 네이버 주간 통계와 검색어별 노출을 확인한다. 글별 7일·30일 및 4주 단위 평가는 해당 기간의 집계가 끝난 첫 실행에 보고한다.
 - 홈페이지의 안내문·콘텐츠 작성은 이 영역이다. 페이지나 기능 자체를 만드는 일은 [개발](development.md)과 구분한다.
 
 인스타그램은 메이·바시·토토로 교체 게시에서 확정한 **흰 배경·파란 강조의 2장 캐러셀 디자인**을 유지한다. 첫 장은 실제 동물 사진 아래에 이름·목적지·준비 문구, 두 번째 장은 상단 `펫무브 | 로잔동물의료센터`, 국가별 제목 2줄, 서비스 1줄과 `www.petmove.co.kr`을 넣는다. 상세 배치와 승인된 안내 카드 이미지는 인스타그램 스킬의 [2장 구성](../../.agents/skills/petmove-instagram/references/two-slide-layout.md)을 따른다. 매일 만드는 게시물은 **Meta 임시저장까지만** 진행하며 과거 개별 공개·삭제 지시를 이후 정기 작업에 적용하지 않는다.

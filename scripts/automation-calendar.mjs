@@ -76,7 +76,11 @@ function localSchedules(c) {
           timezone: "Asia/Seoul",
           state: a.status ?? "UNKNOWN",
           source_url: null,
-          description: String(a.name).includes("인스타그램")
+          description: a.kind === "heartbeat" && a.name === "펫무브 콘텐츠 한시 감독"
+            ? "오전 콘텐츠 실행과 실제 저장 결과, 발행 누락 및 검색 평가를 한시적으로 점검합니다."
+            : a.id === "31" && content
+            ? "블로그 사례와 Q&A를 예약하고 사례·전날 내원 동물의 인스타그램 초안을 저장합니다. 월요일과 평가 기한에 네이버 검색 성과를 확인합니다."
+            : String(a.name).includes("인스타그램")
             ? String(a.name).includes("블로그")
               ? "블로그 예약을 보충하고 전날 내원 동물의 인스타그램 게시물을 임시저장합니다."
               : "전날 내원 동물의 사진으로 인스타그램 게시물을 작성·임시저장합니다."
