@@ -1,6 +1,7 @@
 'use client'
 
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
+import { APP_BASE } from '@petmove/screens/lib/route-base'
 
 /**
  * 포털 테마 (시스템/라이트/다크). 설정 > 화면 의 스위처가 이 컨텍스트를 사용.
@@ -55,11 +56,20 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [mode, setModeState] = useState<ThemeMode>('light')
   const [resolved, setResolved] = useState<Resolved>('light')
 
-  // mount: localStorage 의 저장된 mode 로 동기 (no-flash 스크립트가 이미 DOM 엔 반영함).
+  // mount: localStorage 의 저장된 mode 로 동기. 앱은 no-flash 스크립트가 이미 DOM 에 반영해 둔 값과
+  // 같아 달라지는 게 없다. 펫무브 페이지(홈페이지) 안에 얹혔을 땐 다른 페이지에서 넘어와 이 구역이
+  // 처음 그려지는 경우가 있어(그땐 스크립트가 돌지 않는다) 여기서 한 번 더 반영한다.
   useEffect(() => {
     const stored = (localStorage.getItem(STORAGE_KEY) as ThemeMode | null) ?? 'light'
+    const r = resolve(stored)
     setModeState(stored)
-    setResolved(resolve(stored))
+    setResolved(r)
+    apply(r)
+    // 얹힌 구역을 떠나면(홈·가이드로 이동) 바깥 페이지는 늘 밝다 — html 표시를 되돌린다.
+    // 고른 값(localStorage)은 그대로라 돌아오면 다시 적용된다.
+    return () => {
+      if (APP_BASE) apply('light')
+    }
   }, [])
 
   // OS 다크 설정 변경 라이브 반영 — mode==='system' 일 때만.

@@ -12,12 +12,10 @@ import { NativeAuthListener } from '@petmove/screens/components/native-auth-list
 import { NotificationTapListener } from '@petmove/screens/components/notification-tap-listener'
 import { NativeStatusBar } from '@petmove/screens/components/native-statusbar'
 import { ThemeProvider } from '@petmove/screens/components/portal-shell/theme-provider'
+import { THEME_NO_FLASH } from '@petmove/screens/lib/theme-no-flash'
 import { NavGuardProvider } from '@petmove/screens/components/portal-shell/nav-guard'
 import { MediaViewerProvider } from '@petmove/screens/components/portal-shell/media-viewer'
 
-// 최초 paint 전(하이드레이션 전) <html data-theme> + theme-color 를 동기 설정해 다크모드 FOUC 방지.
-// 저장된 pm-theme(없으면 light) → 'system' 일 때만 OS 따라감. ThemeProvider 가 이후 상태를 이어받음.
-const themeNoFlash = `(function(){try{var m=localStorage.getItem('pm-theme')||'light';var d=m==='dark'||(m==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light';document.documentElement.classList.toggle('dark',d);var c=d?'#17171A':'#FFFFFF';var e=document.querySelector('meta[name="theme-color"]');if(!e){e=document.createElement('meta');e.setAttribute('name','theme-color');document.head.appendChild(e);}e.setAttribute('content',c);}catch(_){}})();`
 
 // Portal 폰트: Pretendard = 위 npm 패키지 dynamic subset, Alonzo = globals.css self-hosted @font-face.
 // next/font/google 은 빌드 때 Google Fonts 네트워크 fetch 가 필요해 재현 가능한 출시 빌드를 막는다.
@@ -50,7 +48,7 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="min-h-dvh bg-background text-foreground antialiased font-sans">
-        <script dangerouslySetInnerHTML={{ __html: themeNoFlash }} />
+        <script dangerouslySetInnerHTML={{ __html: THEME_NO_FLASH }} />
         {/* Supabase 사전 연결 — 첫 client 호출(realtime·auth·storage)의 DNS+TLS 왕복 절약.
             React 19 가 <head> 로 호이스팅. CORS fetch 재사용을 위해 crossOrigin 명시. */}
         {process.env.NEXT_PUBLIC_SUPABASE_URL && (

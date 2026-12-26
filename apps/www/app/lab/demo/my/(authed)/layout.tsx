@@ -8,6 +8,7 @@ import { CaseDataProvider } from '@petmove/screens/components/portal-shell/case-
 import { MediaViewerProvider } from '@petmove/screens/components/portal-shell/media-viewer'
 import { NavGuardProvider } from '@petmove/screens/components/portal-shell/nav-guard'
 import { ThemeProvider } from '@petmove/screens/components/portal-shell/theme-provider'
+import { THEME_NO_FLASH } from '@petmove/screens/lib/theme-no-flash'
 import { listMyCases } from '@petmove/screens/lib/actions/cases'
 import { getPartnerOrgsByIds, listAvailableOrgs } from '@petmove/screens/lib/actions/partners'
 import { ensureMyProfile } from '@petmove/screens/lib/actions/profile'
@@ -63,6 +64,8 @@ export default async function MyLayout({ children }: { children: React.ReactNode
 
   return (
     <div className="pm-app-root">
+      {/* 고른 화면 모드(다크)를 첫 그림 전에 반영 — 밝게 떴다가 어두워지는 깜빡임 방지. 앱과 같은 스크립트. */}
+      <script dangerouslySetInnerHTML={{ __html: THEME_NO_FLASH }} />
       <MySession user={user.id} />
       <ThemeProvider>
         <ConfirmProvider>

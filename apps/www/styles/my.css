@@ -24,6 +24,8 @@ html:has(.pm-app-root) body,html:has(.my-loading) body{overflow:hidden;height:10
 .my-login-card .my-login-error{margin:16px 0 0;color:#C2410C;font-size:13px}
 
 .my-loading{display:grid;place-items:center;color:#45576a;font-size:15px}
+/* 화면이 뜨기 전 잠깐 보이는 칸도 다크에선 어둡게 — 밝게 번쩍이지 않게. */
+html[data-theme="dark"] .pm-app-root .my-loading{background:var(--pm-bg);color:var(--pm-ink-2)}
 .my-plan-date{color:#165882;background:#e3f2fd;border-radius:12px;padding:12px 16px;margin:18px 20px 0;font-size:14px}
 .my-apply{height:calc(100dvh - var(--pm-host-top));overflow-y:auto;overscroll-behavior:contain}
 .my-apply>div{min-height:100%;max-width:740px;margin:auto}
@@ -32,6 +34,13 @@ html:has(.pm-app-root) body,html:has(.my-loading) body{overflow:hidden;height:10
 /* 좁은 화면의 메뉴 서랍(윗줄 안에 있다)이 내 여정 아랫줄 메뉴(겹침 순서 30)에 가려지지 않게.
    시트·확인창(50 이상)보다는 아래. */
 html:has(.pm-app-root) .demo-top{z-index:35}
+/* 다크 모드 — 내 여정 화면(겉틀 .pm-desk)이 어두울 땐 윗줄(demo-shell)과 바깥 바탕도 같은 색으로.
+   윗줄은 site.css 토큰(--ink·--ink2·--border·--bg)으로 칠하므로 그 토큰만 앱의 다크 토큰으로 바꾼다
+   (좁은 화면의 메뉴 서랍도 같은 토큰을 쓴다). 등록·약관처럼 밝게만 그리는 화면엔 .pm-desk 가 없어
+   걸리지 않는다. */
+html[data-theme="dark"]:has(.pm-desk),html[data-theme="dark"]:has(.pm-desk) body{background:var(--pm-bg)}
+html[data-theme="dark"]:has(.pm-desk) .demo-top{--ink:var(--pm-ink);--ink2:var(--pm-ink-2);--border:var(--pm-line);--bg:var(--pm-surface)}
+html[data-theme="dark"]:has(.pm-desk) .demo-top .lbh{background:var(--pm-surface)}
 /* '다음 할 일' 카드 — 목록과 상세가 나란히 보이는 폭에선 뺀다(그 단계가 오른쪽에 열려 있다).
    폰 폭에선 목록만 보이므로 앱처럼 둔다. */
 @media(min-width:960px){.pm-app-root .pm-desk .pm-next-card{display:none}}
