@@ -18,12 +18,12 @@ import Link from 'next/link'
 import { LabFooter } from '@/components/lab/lab-chrome'
 import { AppLink } from '@/components/app-link'
 import { findCountry, planParams, readPlan } from '@/lib/demo-plan'
-import { REVIEW_PERIOD } from '@petmove/screens/lib/service-pricing'
+import type { demoFacts } from '@/lib/demo-facts'
+import { carePeriod, REVIEW_PERIOD } from '@petmove/screens/lib/service-pricing'
 import { DEMO_MY_URL, MY_BASE } from '@/lib/lab-links'
-import { verdict, useToday } from '@/lib/lab-quick-answer'
+import { useToday } from '@/lib/lab-quick-answer'
 import { COUNTRIES, OTHER_GROUPS, REVIEWS, CONTACT, buildSearchIndex, postPath } from '@/lib/site-data'
 import {
-  QUICK_FACTS,
   TIER_LABEL,
   TIER_COUNTRIES,
   POPULAR,
@@ -41,32 +41,34 @@ const TIERS: PrepTier[] = ['long', 'mid', 'short']
 const countryKo = (slug: string) => COUNTRIES.find((c) => c.slug === slug)?.ko ?? slug
 const guideHref = (slug: string) => `/lab/demo/docs/${slug}-pet-travel-guide/`
 
-export function DemoHome() {
+export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
   const [query, setQuery] = useState('')
   const [species, setSpecies] = useState<Species>('dog')
   const [depart, setDepart] = useState('')
   const { today, iso: todayIso } = useToday()
-  const index = useMemo(() => buildSearchIndex(), [])
+  const index = useMemo(() => buildSearchIndex().map(entry => ({
+    ...entry, search: (entry.t + ' ' + entry.g).toLowerCase(),
+  })), [])
 
   const [trip, setTrip] = useState<'one_way' | 'round'>('round')
   const q = query.trim().toLowerCase()
   const country = findCountry(q)
-  const fact = country && QUICK_FACTS.find(f => f.slug === country.slug)
+  const fact = country && facts.find(f => f.slug === country.slug)
   const plainCountry = !fact && country
-  const needsReview = country && REVIEW_PERIOD.has(country.slug)
+  const period = country && carePeriod(country.slug, trip)
   const hasTrip = country?.slug === 'thailand' || country?.slug === 'philippines'
-  const choice = country && {slug: country.slug, species, depart, trip: hasTrip ? trip : 'round' as const}
+  const choice = country && {slug: country.slug, species, depart, trip: fact?.oneWayOnly ? 'one_way' as const : hasTrip ? trip : 'round' as const}
   const start = choice ? MY_BASE + '/start/?' + planParams(choice) : DEMO_MY_URL
-  const specific = q.split(/\s+/).filter(word => word !== country?.ko)
+  const words = q.split(/\s+/)
+  const specific = words.filter(word => word !== country?.ko)
   const hits = q ? index.filter(p => {
     if (country && p.u === '/docs/' + country.slug + '-pet-travel-guide/') return false
-    const hay = (p.t + ' ' + p.g).toLowerCase()
-    return (country && p.g === country.ko) || q.split(/\s+/).every(word => hay.includes(word))
+    return (country && p.g === country.ko) || words.every(word => p.search.includes(word))
   }).sort((a,b) => {
     const score = (title: string) => specific.filter(word => title.includes(word)).length
     return score(b.t) - score(a.t)
   }).slice(0,6) : []
-  const v = fact && !needsReview ? verdict(fact, depart, today) : null
+  const days = today && depart ? Math.round((new Date(depart + 'T00:00:00').getTime() - today.getTime()) / 86400000) : null
   const price = fact ? carePrice(fact.slug, trip) : undefined
 
   useEffect(() => {
@@ -105,6 +107,7 @@ export function DemoHome() {
 
       <section className="lhero">
         <div className="container">
+          <link rel="preload" as="image" href="/img/hero-card.jpg" media="(min-width: 960px)" fetchPriority="high" />
           <div className="dhero">
             <div className="dhero-copy">
               <span className="eyebrow">{CLINIC.name}가 운영하는 검역 준비 서비스</span>
@@ -168,23 +171,23 @@ export function DemoHome() {
                       {fact.ko} · {species === 'dog' ? '강아지' : '고양이'}
                       {fact.oneWayOnly && <span className="tag">편도 이주형</span>}
                     </div>
-                    <div className="ans-s">{needsReview ? '접종·검사 이력에 따라 준비 기간을 확인해 주세요.' : '처음부터 준비할 때 예상 ' + fact.prepLabel}</div>
+                    <div className="ans-s">{period ? '올케어 예상 준비 기간 ' + period : '접종·검사 이력에 따라 준비 기간을 확인해 주세요.'}</div>
                   </div>
-                  <a className="ans-link" href={guideHref(fact.slug)}>
+                  <Link className="ans-link" href={guideHref(fact.slug)}>
                     총정리 <i className="ti ti-chevron-right" />
-                  </a>
+                  </Link>
                 </div>
-                {needsReview ? null : v ? (
-                  <div className={`verdict ${v.tone}`}>
+                {days !== null && Number.isFinite(days) ? (
+                  <div className={days < 0 ? 'verdict bad' : 'verdict warn'} role="status">
                     <i className="ti ti-calendar-plus" />
                     <div>
-                      <b>{v.title}</b>
-                      <span>{v.sub}</span>
+                      <b>{days < 0 ? '이미 지난 날짜예요' : '출국까지 ' + days + '일'}</b>
+                      <span>{days < 0 ? '출국 예정일을 다시 골라 주세요.' : '실제 출국 가능일은 내 여정에서 접종·검사 기록을 입력해 확인하세요.'}</span>
                     </div>
                   </div>
                 ) : (
                   <p className="ans-hint">
-                    <i className="ti ti-calendar-plus" /> 출국 예정일을 넣으면 예상 준비 기간과 비교해요
+                    <i className="ti ti-calendar-plus" /> 출국 예정일을 넣으면 남은 일수를 알려드려요
                   </p>
                 )}
                 <Link className="btn-main mobile-start" href={start}>이 일정으로 준비 시작 →</Link>
@@ -245,20 +248,20 @@ export function DemoHome() {
           )}
 
           {!fact && plainCountry && (
-            <div className="answer plain-pair"><a className="answer-plain" href={guideHref(plainCountry.slug)}>
-              <span>{plainCountry.ko} 입국 준비 총정리</span>
+            <div className="answer plain-pair"><Link className="answer-plain" href={guideHref(plainCountry.slug)}>
+              <span>{plainCountry.ko} 입국 준비 총정리{period && <small className="plain-period">올케어 예상 준비 기간 {period}</small>}</span>
               <i className="ti ti-chevron-right" />
-            </a><Link className="btn-main" href={start}>이 나라로 준비 시작</Link></div>
+            </Link><Link className="btn-main" href={start}>이 나라로 준비 시작</Link></div>
           )}
 
           {q && hits.length > 0 && (
             <div className="hits">
               <div className="hits-h">관련 글</div>
               {hits.map((h) => (
-                <a key={h.u} href={demoPath(h.u)}>
+                <Link key={h.u} prefetch={false} href={demoPath(h.u)}>
                   <span>{h.t}</span>
                   <span className="rtag">{h.g}</span>
-                </a>
+                </Link>
               ))}
             </div>
           )}
@@ -367,8 +370,18 @@ export function DemoHome() {
             </a>
           </div>
           <div className="clinic-options">
-            <h3>방문이 어려우신가요?</h3>
-            <p>가까운 병원에서 접종과 검사를 받고, 신청이나 서류 검토만 온라인으로 의뢰할 수 있어요.</p>
+            <h3>수의사가 어떻게 도와주나요?</h3>
+            <div className="clinic-step">
+              <i className="ti ti-calendar-plus" aria-hidden="true" />
+              <div><b>출국 전 일정을 함께 짜요</b>
+                <p>목적지와 출국일, 접종 기록을 보고 필요한 검사와 방문 시기를 안내해요.</p></div>
+            </div>
+            <div className="clinic-step">
+              <i className="ti ti-heart-plus" aria-hidden="true" />
+              <div><b>병원 방문부터 서류 준비까지</b>
+                <p>진료와 검사 후에는 목적지에 맞춰 증명서와 신청 서류를 준비해요.</p></div>
+            </div>
+            <p>방문이 어렵다면 가까운 병원에서 검사하고 온라인으로 서류 검토만 의뢰할 수 있어요.</p>
             <Link href="/lab/demo/contact/">상담 방법 확인하기 →</Link>
           </div>
         </div>
@@ -383,11 +396,11 @@ export function DemoHome() {
           <div className="tiers">
             {TIERS.map((t) => (
               <div className={`tier tier-${t}`} key={t}>
-                <div className="tier-t">{TIER_LABEL[t].title}</div>
-                <div className="tier-s">{TIER_LABEL[t].sub}</div>
+                <div className="tier-t">{t === 'mid' ? '3~6개월' : t === 'short' ? '1~2개월 안팎' : TIER_LABEL[t].title}</div>
+                <div className="tier-s">{t === 'mid' ? '검사 후 대기 기간을 확인하세요' : TIER_LABEL[t].sub}</div>
                 <div className="chips">
                   {TIER_COUNTRIES[t].filter(s => !REVIEW_PERIOD.has(s)).map((s) => (
-                    <a key={s} href={guideHref(s)}>{countryKo(s)}</a>
+                    <Link key={s} prefetch={false} href={guideHref(s)}>{countryKo(s)}</Link>
                   ))}
                 </div>
               </div>
@@ -443,7 +456,7 @@ export function DemoHome() {
                 <div key={g.label}>
                   <div className="topic-t">{g.label}</div>
                   {g.items.map((p) => (
-                    <a key={p.slug} href={demoPath(postPath(p))}>{p.title}</a>
+                    <Link key={p.slug} prefetch={false} href={demoPath(postPath(p))}>{p.title}</Link>
                   ))}
                 </div>
               ))}

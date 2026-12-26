@@ -1,3 +1,6 @@
+import { demoFacts } from '../apps/www/lib/demo-facts'
+import { carePeriod, REVIEW_PERIOD } from '../packages/screens/lib/service-pricing'
+import { DESTINATION_OVERRIDES } from '../packages/domain/src/destination-config'
 import assert from 'node:assert/strict'
 import { COUNTRIES } from '../apps/www/lib/site-data'
 import { findCountry, planParams, readPlan, type Plan } from '../apps/www/lib/demo-plan'
@@ -19,3 +22,16 @@ assert.equal(findCountry('일본 항체검사')?.slug, 'japan')
 assert.equal(carePrice('thailand','one_way').offline,'20~32')
 assert.equal(carePrice('thailand','round').offline,'20~60')
 console.log('Demo country lookup and plan round trips passed:', COUNTRIES.length)
+
+for (const fact of demoFacts()) {
+  const key = fact.slug === 'newzealand' ? 'new_zealand' : fact.slug
+  const profile = DESTINATION_OVERRIDES[key]
+  assert.equal(fact.oneWayOnly, !!profile.oneWayOnly)
+  assert.ok(fact.rows.every(row => !row.value.includes('undefined')))
+  const dose = fact.rows.find(row => row.label === '광견병 접종')
+  if (dose) assert.ok(dose.value.startsWith(profile.rabies?.doses + '회'))
+}
+for (const key of REVIEW_PERIOD) assert.equal(carePeriod(key, 'round'), undefined)
+assert.equal(carePeriod('thailand', 'one_way'), '2~4주')
+assert.equal(carePeriod('thailand', 'round'), '최소 2~6주')
+assert.equal(carePeriod('newzealand', 'round'), '최소 7~8개월')

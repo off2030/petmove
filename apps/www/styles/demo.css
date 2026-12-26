@@ -126,7 +126,13 @@
   .plain-pair{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
   .plain-pair .answer-plain{display:flex;gap:10px;align-items:center}
   .clinic-options{padding:26px;background:#f0f7fc;border-radius:20px}
-  .clinic-options h3{margin:0;font-size:18px}
+  .clinic-options h3{margin:0 0 18px;font-size:19px;letter-spacing:-.02em}
+  .clinic-step{display:flex;align-items:flex-start;gap:12px;padding:4px 0 16px}
+  .clinic-step .ti{margin:2px 3px 0 0;color:var(--accent-ink);width:26px;height:26px;flex:none}
+  .clinic-step b{font-size:16px;line-height:1.5}
+  .clinic-options .clinic-step p{font-size:14px;margin:3px 0 0}
+  .clinic-options > p{border-top:1px solid #d0dfed;padding-top:14px;margin:0 0 10px}
+  .plain-period{display:block;font-size:14px;margin-top:4px;color:var(--ink2);font-weight:500}
   .clinic-options p{line-height:1.65;color:#354459;font-size:15px}
   .clinic-options a{font-weight:700;color:var(--accent-ink);font-size:15px}
   @media (min-width:760px) and (max-width:959px){

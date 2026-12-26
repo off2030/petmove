@@ -72,3 +72,20 @@ export const DEST_PRICING: Record<string, { offlineCost?: string; period?: strin
 }
 // 기간 표기와 상세 가이드의 전제가 다른 곳은 검토 후 다시 노출한다.
 export const REVIEW_PERIOD = new Set(['taiwan', 'guam', 'turkey'])
+
+// 앱 오프라인 올케어와 데모 검색이 같은 기간을 사용한다. 검역상 최단 출국일과는 다르다.
+export const CARE_PERIOD = {
+  japan: '최소 6~7개월',
+  singapore: '최소 4~6개월',
+  thailand: { one_way: '2~4주', round: '최소 2~6주' },
+  philippines: { one_way: '최소 1~4주', round: '최소 2~6주' },
+  eu: '최소 3~4개월',
+} as const
+
+export function carePeriod(slug: string, trip: 'one_way' | 'round') {
+  if (REVIEW_PERIOD.has(slug)) return undefined
+  if (slug === 'thailand' || slug === 'philippines') return CARE_PERIOD[slug][trip]
+  if (slug === 'japan' || slug === 'singapore') return CARE_PERIOD[slug]
+  if (slug === 'eu' || slug === 'switzerland') return CARE_PERIOD.eu
+  return DEST_PRICING[slug === 'newzealand' ? 'new_zealand' : slug]?.period
+}

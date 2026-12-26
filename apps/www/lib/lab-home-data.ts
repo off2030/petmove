@@ -1,3 +1,5 @@
+import { COUNTRY_ALIASES } from './country-aliases'
+
 // /lab/home 시안 전용 데이터 — 플랫폼형 홈의 '바로 답' 카드·준비 기간 묶음·규정 변경 소식.
 //
 // ⚠️ 시안 단계라 손으로 옮겨 적었다. 출처는 두 곳뿐이다:
@@ -41,7 +43,7 @@ export const TIER_LABEL: Record<PrepTier, { title: string; sub: string }> = {
 
 export const QUICK_FACTS: QuickFact[] = [
   {
-    slug: 'japan', ko: '일본', aliases: ['japan', '재팬'], tier: 'long', prepDays: 210, prepLabel: '약 7개월',
+    slug: 'japan', ko: '일본', aliases: COUNTRY_ALIASES.japan, tier: 'long', prepDays: 210, prepLabel: '약 7개월',
     rows: [
       { label: '광견병 접종', value: '2회' },
       { label: '항체검사', value: '입국에 필수' },
@@ -51,7 +53,7 @@ export const QUICK_FACTS: QuickFact[] = [
     ],
   },
   {
-    slug: 'australia', ko: '호주', aliases: ['australia'], tier: 'long', prepDays: 210, prepLabel: '7개월 이상', oneWayOnly: true,
+    slug: 'australia', ko: '호주', aliases: COUNTRY_ALIASES.australia, tier: 'long', prepDays: 210, prepLabel: '7개월 이상', oneWayOnly: true,
     rows: [
       { label: '광견병 접종', value: '1회' },
       { label: '항체검사', value: '입국에 필수' },
@@ -61,7 +63,7 @@ export const QUICK_FACTS: QuickFact[] = [
     ],
   },
   {
-    slug: 'newzealand', ko: '뉴질랜드', aliases: ['new zealand', 'newzealand', 'nz'], tier: 'long', prepDays: 210, prepLabel: '7개월 이상', oneWayOnly: true,
+    slug: 'newzealand', ko: '뉴질랜드', aliases: COUNTRY_ALIASES.newzealand, tier: 'long', prepDays: 210, prepLabel: '7개월 이상', oneWayOnly: true,
     rows: [
       { label: '광견병 접종', value: '1회' },
       { label: '항체검사', value: '입국에 필수' },
@@ -70,7 +72,7 @@ export const QUICK_FACTS: QuickFact[] = [
     ],
   },
   {
-    slug: 'taiwan', ko: '대만', aliases: ['taiwan'], tier: 'long', prepDays: 210, prepLabel: '약 7개월',
+    slug: 'taiwan', ko: '대만', aliases: COUNTRY_ALIASES.taiwan, tier: 'long', prepDays: 210, prepLabel: '약 7개월',
     rows: [
       { label: '광견병 접종', value: '1회' },
       { label: '항체검사', value: '입국에 필수' },
@@ -80,7 +82,7 @@ export const QUICK_FACTS: QuickFact[] = [
     ],
   },
   {
-    slug: 'eu', ko: '유럽', aliases: ['eu', '유럽연합', 'europe'], tier: 'mid', prepDays: 120, prepLabel: '약 4개월',
+    slug: 'eu', ko: '유럽', aliases: COUNTRY_ALIASES.eu, tier: 'mid', prepDays: 120, prepLabel: '약 4개월',
     rows: [
       { label: '광견병 접종', value: '1회' },
       { label: '항체검사', value: '입국에 필수' },
@@ -90,7 +92,7 @@ export const QUICK_FACTS: QuickFact[] = [
     ],
   },
   {
-    slug: 'uk', ko: '영국', aliases: ['uk', 'england', '잉글랜드'], tier: 'mid', prepDays: 120, prepLabel: '약 4개월',
+    slug: 'uk', ko: '영국', aliases: COUNTRY_ALIASES.uk, tier: 'mid', prepDays: 120, prepLabel: '약 4개월',
     rows: [
       { label: '광견병 접종', value: '1회' },
       { label: '항체검사', value: '입국에 필수' },
@@ -100,7 +102,7 @@ export const QUICK_FACTS: QuickFact[] = [
     ],
   },
   {
-    slug: 'singapore', ko: '싱가포르', aliases: ['singapore'], tier: 'mid', prepDays: 120, prepLabel: '약 4개월', oneWayOnly: true,
+    slug: 'singapore', ko: '싱가포르', aliases: COUNTRY_ALIASES.singapore, tier: 'mid', prepDays: 120, prepLabel: '약 4개월', oneWayOnly: true,
     rows: [
       { label: '광견병 접종', value: '1회' },
       { label: '항체검사', value: '입국에 필수' },
@@ -109,7 +111,7 @@ export const QUICK_FACTS: QuickFact[] = [
     ],
   },
   {
-    slug: 'hawaii', ko: '하와이', aliases: ['hawaii'], tier: 'mid', prepDays: 90, prepLabel: '약 3개월',
+    slug: 'hawaii', ko: '하와이', aliases: COUNTRY_ALIASES.hawaii, tier: 'mid', prepDays: 90, prepLabel: '약 3개월',
     rows: [
       { label: '광견병 접종', value: '2회 (31일 이상 간격)' },
       { label: '항체검사', value: '입국에 필수 (FAVN)' },
@@ -118,7 +120,7 @@ export const QUICK_FACTS: QuickFact[] = [
     ],
   },
   {
-    slug: 'usa', ko: '미국', aliases: ['usa', 'us', 'america', '아메리카'], tier: 'short', prepDays: 30, prepLabel: '약 1개월',
+    slug: 'usa', ko: '미국', aliases: COUNTRY_ALIASES.usa, tier: 'short', prepDays: 30, prepLabel: '약 1개월',
     rows: [
       { label: '사전 절차', value: 'CDC 반려견 입국 신고서', species: 'dog' },
       { label: '나이', value: '생후 6개월 이상', species: 'dog' },
@@ -127,7 +129,7 @@ export const QUICK_FACTS: QuickFact[] = [
     ],
   },
   {
-    slug: 'thailand', ko: '태국', aliases: ['thailand', '타이'], tier: 'short', prepDays: 30, prepLabel: '약 1개월',
+    slug: 'thailand', ko: '태국', aliases: COUNTRY_ALIASES.thailand, tier: 'short', prepDays: 30, prepLabel: '약 1개월',
     rows: [
       { label: '사전 절차', value: '수입 허가증 사전 신청' },
       { label: '접종 기한', value: '광견병·종합백신 입국 21일 전까지' },
@@ -135,7 +137,7 @@ export const QUICK_FACTS: QuickFact[] = [
     ],
   },
   {
-    slug: 'philippines', ko: '필리핀', aliases: ['philippines'], tier: 'short', prepDays: 30, prepLabel: '약 1개월',
+    slug: 'philippines', ko: '필리핀', aliases: COUNTRY_ALIASES.philippines, tier: 'short', prepDays: 30, prepLabel: '약 1개월',
     rows: [
       { label: '사전 절차', value: '수입 허가증 (SPSIC)' },
       { label: '광견병 접종', value: '1회 (1년 백신만 인정)' },
@@ -144,7 +146,7 @@ export const QUICK_FACTS: QuickFact[] = [
     ],
   },
   {
-    slug: 'vietnam', ko: '베트남', aliases: ['vietnam'], tier: 'short', prepDays: 30, prepLabel: '약 1개월',
+    slug: 'vietnam', ko: '베트남', aliases: COUNTRY_ALIASES.vietnam, tier: 'short', prepDays: 30, prepLabel: '약 1개월',
     rows: [
       { label: '사전 절차', value: '수입 허가 · 사전 신고 없음' },
       { label: '도착 후', value: '요건을 갖추면 계류 없음' },
@@ -152,7 +154,7 @@ export const QUICK_FACTS: QuickFact[] = [
     ],
   },
   {
-    slug: 'canada', ko: '캐나다', aliases: ['canada'], tier: 'short', prepDays: 30, prepLabel: '약 1개월',
+    slug: 'canada', ko: '캐나다', aliases: COUNTRY_ALIASES.canada, tier: 'short', prepDays: 30, prepLabel: '약 1개월',
     rows: [
       { label: '제출 서류', value: '광견병 접종증명서 한 장' },
       { label: '불필요', value: '건강증명서 · 정부 배서 · 수입 허가' },

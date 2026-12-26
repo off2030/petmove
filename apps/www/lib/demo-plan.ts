@@ -1,5 +1,6 @@
 import { COUNTRIES } from './site-data'
-import { QUICK_FACTS, type Species } from './lab-home-data'
+import { COUNTRY_ALIASES } from './country-aliases'
+import type { Species } from './lab-home-data'
 
 export type Plan = { slug: string; species: Species; depart: string; trip: 'one_way' | 'round' }
 export function planParams({ slug, species, depart, trip }: Plan) {
@@ -20,7 +21,7 @@ export const planLabel = (p: Plan) =>
   [countryKo(p.slug), p.species === 'dog' ? '강아지' : '고양이', p.depart].filter(Boolean).join(' · ')
 
 const names = COUNTRIES.flatMap(country => {
-  const aliases = QUICK_FACTS.find(f => f.slug === country.slug)?.aliases ?? []
+  const aliases = COUNTRY_ALIASES[country.slug] ?? []
   return [country.ko, country.slug, ...aliases, ...(country.slug === 'taiwan' ? ['타이완'] :
     country.slug === 'singapore' ? ['싱가폴'] : country.slug === 'turkey' ? ['터키'] : [])]
     .map(name => ({ name, country }))

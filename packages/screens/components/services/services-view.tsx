@@ -1,6 +1,6 @@
 'use client'
 
-import { CARE_COST, DEST_PRICING, REVIEW_PERIOD } from '@petmove/screens/lib/service-pricing'
+import { CARE_PERIOD, CARE_COST, DEST_PRICING, REVIEW_PERIOD } from '@petmove/screens/lib/service-pricing'
 
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useRouter, useSearchParams } from '@petmove/screens/lib/nav'
@@ -492,7 +492,7 @@ export const OFFLINE_DETAIL: Record<string, DestDetail> = {
       { label: '일본 수출 검역 신청 · 예약', card: 'jp-export-quarantine' },
     ],
     cost: CARE_COST.japan,
-    period: '최소 6~7개월',
+    period: CARE_PERIOD.japan,
     reviews: JAPAN_REVIEWS,
   }),
   // 싱가포르 — 수입 허가(GoBusiness)·검역소(AQC) 예약은 보호자 직접 신청(selfApply)이라
@@ -500,7 +500,7 @@ export const OFFLINE_DETAIL: Record<string, DestDetail> = {
   싱가포르: offlineDetail({
     destKey: 'singapore',
     cost: CARE_COST.singapore,
-    period: '최소 4~6개월',
+    period: CARE_PERIOD.singapore,
   }),
   // 태국 편도(한국→태국) / 왕복(태국→한국 재입국) — 왕복은 귀국용 광견병 항체검사가
   // included 에 파생 추가돼 비용·기간이 늘어난다.
@@ -510,7 +510,7 @@ export const OFFLINE_DETAIL: Record<string, DestDetail> = {
     introHighlight: '태국 수입 허가 신청',
     procedureItems: [{ label: '수입 허가 신청', card: 'import-permit' }],
     cost: CARE_COST.thailand.one_way,
-    period: '2~4주',
+    period: CARE_PERIOD.thailand.one_way,
     reviews: THAILAND_REVIEWS,
   }),
   '태국:round': offlineDetail({
@@ -519,7 +519,7 @@ export const OFFLINE_DETAIL: Record<string, DestDetail> = {
     introHighlight: '태국 수입 허가 신청',
     procedureItems: [{ label: '수입 허가 신청', card: 'import-permit' }],
     cost: CARE_COST.thailand.round,
-    period: '최소 2~6주',
+    period: CARE_PERIOD.thailand.round,
     reviews: THAILAND_REVIEWS,
   }),
   // 필리핀 — 내부 기생충 치료는 프로파일(전 종 internal_parasite)에서 파생 포함.
@@ -529,7 +529,7 @@ export const OFFLINE_DETAIL: Record<string, DestDetail> = {
     introHighlight: '필리핀 수입 허가증(SPSIC) 신청',
     procedureItems: [{ label: '수입 허가증(SPSIC) 신청', card: 'import-permit' }],
     cost: CARE_COST.philippines.one_way,
-    period: '최소 1~4주',
+    period: CARE_PERIOD.philippines.one_way,
     reviews: PHILIPPINE_REVIEWS,
   }),
   '필리핀:round': offlineDetail({
@@ -538,12 +538,12 @@ export const OFFLINE_DETAIL: Record<string, DestDetail> = {
     introHighlight: '필리핀 수입 허가증(SPSIC) 신청',
     procedureItems: [{ label: '수입 허가증(SPSIC) 신청', card: 'import-permit' }],
     cost: CARE_COST.philippines.round,
-    period: '최소 2~6주',
+    period: CARE_PERIOD.philippines.round,
     reviews: PHILIPPINE_REVIEWS,
   }),
   // 유럽(EU 24개국) — EU Reg 576/2013 공통 절차라 한 벌로 공유(resolveDetail 가 'eu' 로 정규화).
   // 한국은 EU 비지정국이라 광견병 항체검사 필수. 일본과 달리 검역소 사전신고·수출검역 신청 절차는 없음.
-  eu: offlineDetail({ destKey: 'eu', cost: CARE_COST.eu, period: '최소 3~4개월' }),
+  eu: offlineDetail({ destKey: 'eu', cost: CARE_COST.eu, period: CARE_PERIOD.eu }),
   // 촌충국 5개 — EU 공통 절차는 같지만 **촌충 치료(에키노코쿠스)가 하나 더** 있다. 'eu'
   //   블록을 그대로 쓰면 destKey 가 'eu' 라 그 나라 프로파일(internal_parasite)을 못 봐서
   //   맡기기 목록에서 촌충이 통째로 빠졌다(2026-07-28 사용자 지적). 비용·기간은 EU 공통과
@@ -559,7 +559,7 @@ export const OFFLINE_DETAIL: Record<string, DestDetail> = {
       ] as const
     ).map(([ko, key]) => [
       ko,
-      offlineDetail({ destKey: key, cost: CARE_COST.eu, period: '최소 3~4개월' }),
+      offlineDetail({ destKey: key, cost: CARE_COST.eu, period: CARE_PERIOD.eu }),
     ]),
   ),
   // 스위스 — EU 공통 + FSVO 수입허가 신청 추가. 그 절차로 비용 상한 +10만원(46→56만).
@@ -568,7 +568,7 @@ export const OFFLINE_DETAIL: Record<string, DestDetail> = {
     introHighlight: '수입 허가 신청',
     procedureItems: [{ label: '수입 허가 신청', card: 'import-permit' }],
     cost: '36~56',
-    period: '최소 3~4개월',
+    period: CARE_PERIOD.eu,
   }),
   default: {
     intro: '복잡한 검역 절차, 수의사가 처음부터 끝까지 직접 준비·관리해 드려요.',
@@ -601,7 +601,7 @@ for (const k of SERVICE_ADVANCE_NOTICE_DESTINATIONS) {
     introHighlight: '사전 통지',
     procedureItems: [{ label: '사전 통지', card: `${ADVANCE_NOTICE_CARD_ID[k] ?? ''}` }],
     cost: '36~51',
-    period: '최소 3~4개월',
+    period: CARE_PERIOD.eu,
   })
 }
 
@@ -654,13 +654,13 @@ export const ONLINE_DETAIL: Record<string, DestDetail> = {
   eu: onlineDetail({
     introItems: 'EU 동물건강증명서(Annex III) 준비',
     items: ['EU 동물건강증명서(Annex III) 준비'],
-    period: '최소 3~4개월',
+    period: CARE_PERIOD.eu,
   }),
   // 스위스 — EU 공통 + FSVO 수입허가 신청 추가. (온라인 비용은 고정값 없어 상향 없음.)
   스위스: onlineDetail({
     introItems: 'EU 동물건강증명서(Annex III) 준비, 수입 허가 신청',
     items: ['EU 동물건강증명서(Annex III) 준비', '수입 허가 신청'],
-    period: '최소 3~4개월',
+    period: CARE_PERIOD.eu,
   }),
   default: {
     intro: '직접 준비하시되 혼자 헤매지 않게, 실패 없는 안전한 준비를 곁에서 도와드려요.',
@@ -680,7 +680,7 @@ export const ONLINE_DETAIL: Record<string, DestDetail> = {
 const ONLINE_ADVANCE_NOTICE: DestDetail = onlineDetail({
   introItems: 'EU 동물건강증명서(Annex III) 준비, 사전 통지',
   items: ['EU 동물건강증명서(Annex III) 준비', '사전 통지'],
-  period: '최소 3~4개월',
+  period: CARE_PERIOD.eu,
 })
 // 오프라인과 같은 명단 — 홍콩 제외(EU Annex III 안내가 홍콩에 나가던 것 차단, 2026-07-26).
 for (const k of SERVICE_ADVANCE_NOTICE_DESTINATIONS.map(destinationKoLabel))
