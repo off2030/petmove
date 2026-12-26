@@ -644,6 +644,9 @@ function Split({
         height: '100%',
         display: 'grid',
         gridTemplateColumns: 'minmax(340px, 400px) minmax(0, 1fr)',
+        // 줄 높이를 화면 높이에 묶는다 — 안 묶으면 줄이 오른쪽 칸 내용만큼 늘어나, 화면보다 긴
+        // 상세(안내 + 입력 + 첨부)의 아래쪽(저장 버튼)이 잘리고 굴려도 닿지 않는다.
+        gridTemplateRows: 'minmax(0, 1fr)',
       }}
     >
       {/* 지금 열린 행 표시 — 부품을 고치지 않고 href 로 짚는다(?dest 유무 둘 다).
