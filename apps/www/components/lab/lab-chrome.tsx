@@ -110,9 +110,9 @@ export function LabFooter({ home, my }: { home: string; my?: string }) {
           <span>펫무브</span>
         </a>
         <nav className="sf-row sf-nav" aria-label="푸터">
-          <a href="/guide/">가이드</a>
-          <a href="#service">맡기기</a>
-          <a href="/contact/">문의</a>
+          <a href={my ? home+'guide/' : '/guide/'}>가이드</a>
+          <a href={my ? home+'#service' : '#service'}>맡기기</a>
+          <a href={my ? home+'contact/' : '/contact/'}>문의</a>
           {my ? <Link href={my}>내 여정</Link> : <a href={APP_URL}>내 여정</a>}
         </nav>
         <div className="sf-row">

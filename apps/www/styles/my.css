@@ -22,3 +22,26 @@ html:has(.pm-app-root) body,html:has(.my-loading) body{overflow:hidden;height:10
 .my-login-card button:hover{background:#F7F8FA}
 .my-login-card button:disabled{opacity:.6;cursor:default}
 .my-login-card .my-login-error{margin:16px 0 0;color:#C2410C;font-size:13px}
+
+.my-loading{display:grid;place-items:center;color:#45576a;font-size:15px}
+.my-plan-date{color:#165882;background:#e3f2fd;border-radius:12px;padding:12px 16px;margin:18px 20px 0;font-size:14px}
+.my-apply{height:calc(100dvh - var(--pm-host-top));overflow-y:auto;overscroll-behavior:contain}
+.my-apply>div{min-height:100%;max-width:740px;margin:auto}
+@media(max-width:959px){
+  /* 목록은 마운트한 채 숨겨서 뒤로 왔을 때 원래 스크롤을 유지한다. */
+  .pm-app-root .pm-desk{--pm-desk-pad:16px!important}
+  .pm-app-root .pm-split{display:block!important;padding:0!important}
+  .pm-app-root .pm-detail-pane{border:0!important}
+  .pm-app-root .pm-desk[data-detail] .pm-desk-list,
+  .pm-app-root .pm-desk:not([data-detail]) .pm-detail-pane{display:none}
+  .pm-app-root .pm-desk-detail .pm-back-link{display:inline-flex!important;min-height:36px}
+  .pm-app-root .pm-desk .pm-svc-offers{grid-template-columns:1fr!important}
+  .pm-app-root .pm-desk>header>div{gap:18px!important}
+  .pm-app-root .pm-desk>header>div>a{white-space:nowrap}
+  .pm-app-root .pm-desk>header>div>div{min-width:0}
+  .pm-app-root .pm-desk>header>div>div button{max-width:32vw}
+  .pm-app-root input:not([type=checkbox]),.pm-app-root textarea{font-size:16px}
+}
+
+.my-start a{display:block;border:1px solid #d3deea;border-radius:12px;color:#124f76;padding:12px;margin:10px 0;font-size:15px}
+.my-start .primary{background:#006ca6;color:white;font-weight:700}

@@ -82,6 +82,7 @@ interface ApplyInput {
   // 신청 대상 조직 id (조직별 링크면 그 org, 없으면 직영). 서버에서 존재 검증 후 사용.
   org_id?: string
   // 1. 목적지
+  plannedDeparture?: string
   destination: string
   trip_type?: 'round' | 'one_way'
   // 2. 고객정보 (한 신청 = 한 보호자, 여러 동물 공유)
@@ -165,6 +166,13 @@ export async function applyCase(input: ApplyInput): Promise<
   // 조직 공개 신청서(/apply/<slug>)는 접수 창구라 종전대로 전부 필수.
   // 펫무브 앱 = 직영 창구 + 로그인 계정. 조직 신청서를 로그인 상태로 열어도 그쪽은 종전대로.
   const isPetmoveApp = !!user && input.org_id === DIRECT_ORG_ID
+  const hosted = !!process.env.NEXT_PUBLIC_PM_APP_BASE
+  if (hosted && !isPetmoveApp) return { ok: false, error: '로그인 상태를 확인해 주세요.' }
+  const planned = hosted ? input.plannedDeparture : undefined
+  if (planned && (!/^\d{4}-\d{2}-\d{2}$/.test(planned) ||
+    !Number.isFinite(Date.parse(planned)) || new Date(planned).toISOString().slice(0, 10) !== planned)) {
+    return { ok: false, error: '출국 예정일을 다시 확인해 주세요.' }
+  }
   const ownerRequired = !isPetmoveApp
   const sharedMissing =
     !input.destination?.trim() ||
@@ -315,6 +323,8 @@ export async function applyCase(input: ApplyInput): Promise<
       address_sido: input.address_sido || null,
       address_sigungu: input.address_sigungu || null,
       address_country: 'Republic of Korea',
+      // 출국 희망일은 확정 항공일과 구분한다. 항공권 구매 완료로 계산되지 않는다.
+      ...(planned ? { planned_departure: planned } : {}),
       birth_date: p.birth_date,
       species: p.species,
       breed: p.breed,

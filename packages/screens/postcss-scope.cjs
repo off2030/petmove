@@ -20,7 +20,7 @@ function scope(selector) {
   const s = selector.trim()
   if (!s || s.includes(ROOT)) return selector
   // html 자신에 거는 선택자 — :root, html, .dark(html 에 붙는 클래스)
-  const onHtml = s.match(/^(:root|html|\.dark)(?![\w-])/)
+  const onHtml = s.match(/^(:root|html|\.dark)(?![\w\\-])/)
   if (onHtml) return `${onHtml[1]}:where(:has(${ROOT}))${s.slice(onHtml[1].length)}`
   if (s.startsWith(':host')) return selector
   return `${WHEN} ${s}`

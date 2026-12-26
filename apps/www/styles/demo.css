@@ -114,3 +114,36 @@
   /* 내 여정 밖(웹앱의 맡기기 화면)에 있을 때 — 채움 대신 테두리(돌아가는 길). */
   .lbh-me.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--border)}
 }
+
+.pg-lab.pg-demo{
+  --accent:#006da9;
+  --accent-ink:#075889;
+  --ink3:#576472;
+  .qbox:focus-within{box-shadow:0 0 0 2px #2685bc,0 8px 24px #143c6012}
+  .seg button{white-space:nowrap}
+  .seg.trip{margin-top:10px;width:fit-content}
+  .mobile-start{display:none}
+  .plain-pair{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+  .plain-pair .answer-plain{display:flex;gap:10px;align-items:center}
+  .clinic-options{padding:26px;background:#f0f7fc;border-radius:20px}
+  .clinic-options h3{margin:0;font-size:18px}
+  .clinic-options p{line-height:1.65;color:#354459;font-size:15px}
+  .clinic-options a{font-weight:700;color:var(--accent-ink);font-size:15px}
+  @media (min-width:760px) and (max-width:959px){
+    .dhero .qbox{flex-direction:column;align-items:stretch}
+    .dhero .qsearch{flex:none}
+    .paths{align-items:start}
+    .paths .path:first-child{height:auto}
+  }
+  @media(max-width:759px){
+    .mobile-start{display:flex;margin-top:14px}
+    .paths .path:first-child{display:none}
+    .qopts .seg{flex:1}
+    .qopts .seg button{flex:1}
+    .popular{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+    .popular button{min-width:0;padding:8px 0;white-space:nowrap;font-size:13px}
+    .lead{word-break:keep-all}
+  }
+}
+.pg-article .demo-guide-start{display:inline-flex;padding:12px 18px;margin:0 0 20px;color:#fff;
+  background:#006da9;border-radius:12px;font-weight:700;font-size:15px}

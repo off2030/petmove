@@ -207,6 +207,7 @@ export function DeskShell({
       // 화면 부품의 링크는 앱 기준 주소(/cases/…)다. 구역 아래에 얹혔을 땐(APP_BASE) 앞부분이
       // 붙은 것(Link)과 안 붙은 것(<a>)이 섞여 있으니 앱 기준으로 맞춰서 본다.
       const href = stripBase(raw)
+      if (APP_BASE && !a.closest('.pm-desk') && !raw.startsWith(APP_BASE + '/')) return
       if (isShellHref(href)) {
         e.preventDefault()
         const go = () => {
@@ -378,7 +379,7 @@ export function DeskShell({
       {section.kind === 'guide' &&
         (() => {
           const Guide = GUIDE_SCREENS[section.slug]
-          return <Single>{Guide ? <Guide /> : null}</Single>
+          return <Single>{Guide ? <Guide /> : children}</Single>
         })()}
       {section.kind === 'other' && <Single>{children}</Single>}
     </main>
@@ -387,6 +388,11 @@ export function DeskShell({
   return (
     <div
       className="pm-desk"
+      data-detail={hosted && (
+        (section.kind === 'journey' && !!section.stepId) ||
+        (section.kind === 'docs' && !!section.docId) ||
+        (section.kind === 'me' && section.detail !== 'none')
+      ) ? 'open' : undefined}
       style={{
         background: 'var(--pm-bg)',
         color: 'var(--pm-ink)',
@@ -631,6 +637,7 @@ function Split({
 }) {
   return (
     <div
+      className="pm-split"
       style={{
         ...container,
         height: '100%',
@@ -655,7 +662,7 @@ function Split({
       {/* 오른쪽 칸에선 '뒤로 가기'가 필요 없다 — 목록이 바로 옆에 있다. */}
       <style>{`.pm-desk-detail .pm-back-link { display: none !important; }`}</style>
       <DeskPane className="pm-desk-list">{left}</DeskPane>
-      <div style={{ minWidth: 0, height: '100%', borderLeft: '.5px solid var(--pm-line)' }}>
+      <div className="pm-detail-pane" style={{ minWidth: 0, height: '100%', borderLeft: '.5px solid var(--pm-line)' }}>
         <DropZone enabled={dropUpload}>
           <DeskPane className="pm-desk-detail">
             <div style={{ maxWidth: 720, margin: '0 auto', minHeight: '100%' }}>{right}</div>
@@ -957,7 +964,13 @@ function JourneyDesk({
   }
   return (
     <Split
-      left={<JourneyTab caseId={caseId} dest={dest} active compact />}
+      left={<>
+        {APP_BASE && caseRow && !caseRow.departure_date &&
+          typeof caseRow.data?.planned_departure === 'string' && (
+            <div className="my-plan-date">출국 예정일　{caseRow.data.planned_departure} · 미확정</div>
+          )}
+        <JourneyTab caseId={caseId} dest={dest} active compact />
+      </>}
       tight
       dropUpload
       right={

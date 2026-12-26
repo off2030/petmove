@@ -1,37 +1,12 @@
-// /lab/demo(개편 데모) 전용 데이터 — 맡겼을 때 비용 · 준비하는 세 가지 방법.
-//
-// ⚠️ 비용은 웹앱 '맡기기' 화면의 값을 손으로 옮겨 적었다. 출처는 한 곳뿐이다:
-//   packages/screens/components/services/services-view.tsx
-//     · OFFLINE_DETAIL / ONLINE_DETAIL 의 cost
-//     · DEST_PRICING 의 offlineCost
-// 숫자를 여기서 새로 만들지 않는다. 웹앱 값이 바뀌면 여기도 같이 바꿔야 하고,
-// 실제 공개로 승격할 때는 두 앱이 함께 읽는 한 곳(packages/domain)으로 옮겨야 한다.
-// 비용 공개 여부 자체가 아직 미정이다 — 데모(운영자 전용)에서만 보여 준다.
+import { CARE_COST, DEST_PRICING } from '@petmove/screens/lib/service-pricing'
 
-export interface CarePrice {
-  /** 오프라인 올케어(병원 방문 · 전체 의뢰) — 만원 범위. */
-  offline?: string
-  /** 범위가 왕복·편도를 합친 값일 때 덧붙이는 설명. */
-  offlineNote?: string
-  /** 온라인 안심케어(비대면 · 부분 의뢰) — 웹앱에 고정값이 있는 나라만. 없으면 '상담 후 안내'. */
-  online?: string
-}
-
-/** 키 = lab-home-data QUICK_FACTS 의 slug. */
-export const CARE_PRICE: Record<string, CarePrice> = {
-  japan: { offline: '50~60' },
-  australia: { offline: '107~142' },
-  newzealand: { offline: '126~149' },
-  taiwan: { offline: '45~56' },
-  eu: { offline: '36~46' },
-  uk: { offline: '36~46' },
-  singapore: { offline: '76~92', online: '15만원 정도' },
-  hawaii: { offline: '36~63' },
-  usa: { offline: '10~51' },
-  thailand: { offline: '20~60', offlineNote: '편도는 20~32만원', online: '15만원 정도' },
-  philippines: { offline: '20~60', offlineNote: '편도는 20~32만원', online: '15만원 정도' },
-  vietnam: { offline: '36~46' },
-  canada: { offline: '36~46' },
+export function carePrice(slug: string, trip: 'one_way' | 'round') {
+  const key = slug === 'newzealand' ? 'new_zealand' : slug
+  const offline = key === 'uk' || key === 'eu' ? CARE_COST.eu :
+    key === 'japan' || key === 'singapore' ? CARE_COST[key] :
+    key === 'thailand' || key === 'philippines' ? CARE_COST[key][trip] : DEST_PRICING[key]?.offlineCost
+  const online = ['singapore','thailand','philippines'].includes(key) ? CARE_COST.online : undefined
+  return { offline, online }
 }
 
 export interface Way {

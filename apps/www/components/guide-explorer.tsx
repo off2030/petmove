@@ -15,11 +15,15 @@ import {
   type PostRef,
 } from '@/lib/site-data'
 
-function PostRows({ posts, mainFirst = false }: { posts: PostRef[]; mainFirst?: boolean }) {
+function guideUrl(path: string, demo: boolean) {
+  return demo && path !== '/docs/pet-transport-quote/' ? '/lab/demo' + path : path
+}
+
+function PostRows({ posts, demo, mainFirst = false }: { demo: boolean; posts: PostRef[]; mainFirst?: boolean }) {
   return (
     <div className="cpanel">
       {posts.map((p, i) => (
-        <a className={`cprow${mainFirst && i === 0 ? ' main' : ''}`} href={postPath(p)} key={p.slug}>
+        <a className={`cprow${mainFirst && i === 0 ? ' main' : ''}`} href={guideUrl(postPath(p), demo)} key={p.slug}>
           <span>{p.title}</span>
           <i className="ti ti-chevron-right" />
         </a>
@@ -28,7 +32,7 @@ function PostRows({ posts, mainFirst = false }: { posts: PostRef[]; mainFirst?: 
   )
 }
 
-export function GuideExplorer() {
+export function GuideExplorer({ demo = false }: { demo?: boolean }) {
   const [query, setQuery] = useState('')
   const [openPanel, setOpenPanel] = useState<string | null>(null)
   const index = useMemo(() => buildSearchIndex(), [])
@@ -72,7 +76,7 @@ export function GuideExplorer() {
             {hits.length ? (
               <div className="cpanel" style={{ marginTop: 0 }}>
                 {hits.map((p) => (
-                  <a className="cprow" href={p.u} key={p.u}>
+                  <a className="cprow" href={guideUrl(p.u, demo)} key={p.u}>
                     <span>{p.t}</span>
                     <span className="rtag">{p.g}</span>
                   </a>
@@ -94,7 +98,7 @@ export function GuideExplorer() {
               <h2 className="sec-h">인기 가이드</h2>
               <div className="feat">
                 {FEATURED.map((f) => (
-                  <a className="fcard" href={postPath(f)} key={f.slug}>
+                  <a className="fcard" href={guideUrl(postPath(f), demo)} key={f.slug}>
                     <span className="ftxt">
                       <span className="ft">{f.title}</span>
                       <span className="fx">{f.excerpt}</span>
@@ -122,7 +126,7 @@ export function GuideExplorer() {
                           const posts = COUNTRY_POSTS[c.slug]
                           if (!posts) {
                             return (
-                              <a className="chip" href={`/docs/${countryGuideSlug(c)}/`} key={c.slug}>
+                              <a className="chip" href={guideUrl(`/docs/${countryGuideSlug(c)}/`, demo)} key={c.slug}>
                                 {c.ko}
                               </a>
                             )
@@ -146,7 +150,7 @@ export function GuideExplorer() {
                       {countries
                         .filter((c) => COUNTRY_POSTS[c.slug] && openPanel === `cp-${c.slug}`)
                         .map((c) => (
-                          <PostRows posts={COUNTRY_POSTS[c.slug]} mainFirst key={c.slug} />
+                          <PostRows demo={demo} posts={COUNTRY_POSTS[c.slug]} mainFirst key={c.slug} />
                         ))}
                     </div>
                   )
@@ -177,7 +181,7 @@ export function GuideExplorer() {
                 })}
               </div>
               {OTHER_GROUPS.filter((grp) => openPanel === `tp-${grp.label}`).map((grp) => (
-                <PostRows posts={grp.items} key={grp.label} />
+                <PostRows demo={demo} posts={grp.items} key={grp.label} />
               ))}
             </div>
           </section>

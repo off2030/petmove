@@ -1,6 +1,7 @@
 'use client'
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef } from 'react'
+import { APP_BASE } from '@petmove/screens/lib/route-base'
 import { useRouter } from '@petmove/screens/lib/nav'
 import { useConfirm } from '@petmove/ui'
 
@@ -113,7 +114,9 @@ export function NavGuardProvider({ children }: { children: React.ReactNode }) {
           dirtyRef.current = false
           sentinelRef.current = false
           // router 는 앱 기준 주소를 받는다 — 구역 앞부분은 lib/nav 가 붙인다(이미 붙어 있으면 그대로).
-          router.push(url.pathname + url.search + url.hash)
+          if (APP_BASE && !a.closest('.pm-desk') && !url.pathname.startsWith(APP_BASE + '/')) {
+            window.location.assign(url.href)
+          } else router.push(url.pathname + url.search + url.hash)
         }
       })()
     }

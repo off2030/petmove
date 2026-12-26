@@ -1,3 +1,5 @@
+import { cookies } from 'next/headers'
+import { PLAN_COOKIE, readPlan, planParams } from '@/lib/demo-plan'
 import { NextResponse } from 'next/server'
 import { createAdminClient } from '@petmove/auth'
 import { createClient } from '@petmove/auth/server'
@@ -30,5 +32,10 @@ export async function GET(request: Request) {
       /* best-effort — 앱과 같다 */
     }
   }
-  return NextResponse.redirect(new URL(`${MY_BASE}/`, url.origin))
+  const resume = (await cookies()).get(PLAN_COOKIE)?.value
+  const plan = resume && readPlan(Object.fromEntries(new URLSearchParams(resume)))
+  const target = plan ? '/start/?' + planParams(plan) : '/cases/'
+  const response = NextResponse.redirect(new URL(MY_BASE + target, url.origin))
+  response.cookies.set(PLAN_COOKIE, '', { path: MY_BASE + '/auth/callback/', maxAge: 0 })
+  return response
 }

@@ -13,14 +13,17 @@
 // 간다 — 펫무브 페이지와 웹앱이 한 사이트로 이어진 모습을 보기 위해서다.
 // 화면에 '데모' 표시는 두지 않는다 — 공개 헤더의 운영자 전용 '데모' 메뉴로 들어오고,
 // 여기서 보이는 그대로가 앞으로 쓸 홈이어야 한다.
-import { useMemo, useState } from 'react'
+import { useMemo, useState, useEffect } from 'react'
 import Link from 'next/link'
 import { LabFooter } from '@/components/lab/lab-chrome'
 import { AppLink } from '@/components/app-link'
-import { DEMO_MY_URL } from '@/lib/lab-links'
-import { findFact, verdict, useToday } from '@/lib/lab-quick-answer'
+import { findCountry, planParams, readPlan } from '@/lib/demo-plan'
+import { REVIEW_PERIOD } from '@petmove/screens/lib/service-pricing'
+import { DEMO_MY_URL, MY_BASE } from '@/lib/lab-links'
+import { verdict, useToday } from '@/lib/lab-quick-answer'
 import { COUNTRIES, OTHER_GROUPS, REVIEWS, CONTACT, buildSearchIndex, postPath } from '@/lib/site-data'
 import {
+  QUICK_FACTS,
   TIER_LABEL,
   TIER_COUNTRIES,
   POPULAR,
@@ -28,14 +31,15 @@ import {
   type Species,
   type PrepTier,
 } from '@/lib/lab-home-data'
-import { CARE_PRICE, WAYS, CLINIC } from '@/lib/demo-data'
+import { carePrice, WAYS, CLINIC } from '@/lib/demo-data'
 
 const HOME = '/lab/demo/'
+const demoPath = (path: string) => path === '/docs/pet-transport-quote/' ? path : '/lab/demo' + path
 const YEARS = new Date().getFullYear() - 2006
 const TIERS: PrepTier[] = ['long', 'mid', 'short']
 
 const countryKo = (slug: string) => COUNTRIES.find((c) => c.slug === slug)?.ko ?? slug
-const guideHref = (slug: string) => `/docs/${slug}-pet-travel-guide/`
+const guideHref = (slug: string) => `/lab/demo/docs/${slug}-pet-travel-guide/`
 
 export function DemoHome() {
   const [query, setQuery] = useState('')
@@ -44,22 +48,60 @@ export function DemoHome() {
   const { today, iso: todayIso } = useToday()
   const index = useMemo(() => buildSearchIndex(), [])
 
+  const [trip, setTrip] = useState<'one_way' | 'round'>('round')
   const q = query.trim().toLowerCase()
-  const fact = findFact(q)
-  const plainCountry = !fact && q ? COUNTRIES.find((c) => c.ko.startsWith(q) || q.includes(c.ko)) : undefined
-  const hits = q
-    ? index
-        .filter((p) => {
-          const hay = `${p.t} ${p.g}`.toLowerCase()
-          return q.split(/\s+/).every((w) => hay.includes(w)) || (fact && p.g === fact.ko)
-        })
-        .slice(0, 6)
-    : []
-  const v = fact ? verdict(fact, depart, today) : null
-  const price = fact ? CARE_PRICE[fact.slug] : undefined
+  const country = findCountry(q)
+  const fact = country && QUICK_FACTS.find(f => f.slug === country.slug)
+  const plainCountry = !fact && country
+  const needsReview = country && REVIEW_PERIOD.has(country.slug)
+  const hasTrip = country?.slug === 'thailand' || country?.slug === 'philippines'
+  const choice = country && {slug: country.slug, species, depart, trip: hasTrip ? trip : 'round' as const}
+  const start = choice ? MY_BASE + '/start/?' + planParams(choice) : DEMO_MY_URL
+  const specific = q.split(/\s+/).filter(word => word !== country?.ko)
+  const hits = q ? index.filter(p => {
+    if (country && p.u === '/docs/' + country.slug + '-pet-travel-guide/') return false
+    const hay = (p.t + ' ' + p.g).toLowerCase()
+    return (country && p.g === country.ko) || q.split(/\s+/).every(word => hay.includes(word))
+  }).sort((a,b) => {
+    const score = (title: string) => specific.filter(word => title.includes(word)).length
+    return score(b.t) - score(a.t)
+  }).slice(0,6) : []
+  const v = fact && !needsReview ? verdict(fact, depart, today) : null
+  const price = fact ? carePrice(fact.slug, trip) : undefined
+
+  useEffect(() => {
+    const selected = new URLSearchParams(location.search).get('country')
+    const frame = requestAnimationFrame(() => {
+      try {
+        const saved = readPlan(JSON.parse(sessionStorage.getItem('demo-search') || '{}') ?? {})
+        if (saved && (!selected || selected === saved.slug)) {
+          setSpecies(saved.species)
+          setDepart(saved.depart)
+          setTrip(saved.trip)
+        }
+        const slug = selected || saved?.slug
+        if (slug && COUNTRIES.some(c => c.slug === slug)) setQuery(countryKo(slug))
+      } catch { /* 저장소 없이도 검색은 가능하다. */ }
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [])
+  function remember() {
+    try {
+      if (choice) sessionStorage.setItem('demo-search', JSON.stringify(choice))
+      else sessionStorage.removeItem('demo-search')
+    } catch { /* private browsing */ }
+  }
+  function search(value: string) {
+    setQuery(value)
+    if (!value) {
+      try { sessionStorage.removeItem('demo-search') } catch { /* 저장소 차단 */ }
+    }
+    if (value.includes('고양이') && !value.includes('강아지')) setSpecies('cat')
+    if (value.includes('강아지') && !value.includes('고양이')) setSpecies('dog')
+  }
 
   return (
-    <div className="pg pg-lab pg-labx pg-demo">
+    <div className="pg pg-lab pg-labx pg-demo" onClickCapture={e => { if ((e.target as HTMLElement).closest('a')) remember() }}>
 
       <section className="lhero">
         <div className="container">
@@ -67,7 +109,7 @@ export function DemoHome() {
             <div className="dhero-copy">
               <span className="eyebrow">{CLINIC.name}가 운영하는 검역 준비 서비스</span>
               <h1>어디로 떠나시나요?</h1>
-              <p className="lead">나라를 고르면 필요한 준비와 기간, 맡겼을 때 비용까지 바로 알려드려요</p>
+              <p className="lead">나라별 준비 방법을 확인하세요. 주요 여행지는 예상 기간과 비용도 알려드려요.</p>
 
               <div className="qbox">
                 <label className="qsearch">
@@ -76,19 +118,19 @@ export function DemoHome() {
                     type="search"
                     placeholder="나라 또는 궁금한 점 (일본 항체검사)"
                     value={query}
-                    onChange={(e) => setQuery(e.target.value)}
+                    onChange={(e) => search(e.target.value)}
                     aria-label="나라 또는 궁금한 점 검색"
                   />
                   {query && (
-                    <button className="qclear" onClick={() => setQuery('')} aria-label="지우기">
+                    <button className="qclear" onClick={() => search('')} aria-label="지우기">
                       <i className="ti ti-x" />
                     </button>
                   )}
                 </label>
                 <div className="qopts">
                   <div className="seg" role="group" aria-label="반려동물 종류">
-                    <button className={species === 'dog' ? 'on' : ''} onClick={() => setSpecies('dog')}>강아지</button>
-                    <button className={species === 'cat' ? 'on' : ''} onClick={() => setSpecies('cat')}>고양이</button>
+                    <button aria-pressed={species === 'dog'} className={species === 'dog' ? 'on' : ''} onClick={() => setSpecies('dog')}>강아지</button>
+                    <button aria-pressed={species === 'cat'} className={species === 'cat' ? 'on' : ''} onClick={() => setSpecies('cat')}>고양이</button>
                   </div>
                   <label className="qdate">
                     <span>출국 예정일</span>
@@ -126,23 +168,13 @@ export function DemoHome() {
                       {fact.ko} · {species === 'dog' ? '강아지' : '고양이'}
                       {fact.oneWayOnly && <span className="tag">편도 이주형</span>}
                     </div>
-                    <div className="ans-s">처음부터 준비하면 최소 {fact.prepLabel}</div>
+                    <div className="ans-s">{needsReview ? '접종·검사 이력에 따라 준비 기간을 확인해 주세요.' : '처음부터 준비할 때 예상 ' + fact.prepLabel}</div>
                   </div>
                   <a className="ans-link" href={guideHref(fact.slug)}>
                     총정리 <i className="ti ti-chevron-right" />
                   </a>
                 </div>
-                <dl className="facts">
-                  {fact.rows
-                    .filter((r) => !r.species || r.species === species)
-                    .map((r) => (
-                      <div key={r.label}>
-                        <dt>{r.label}</dt>
-                        <dd>{r.value}</dd>
-                      </div>
-                    ))}
-                </dl>
-                {v ? (
+                {needsReview ? null : v ? (
                   <div className={`verdict ${v.tone}`}>
                     <i className="ti ti-calendar-plus" />
                     <div>
@@ -152,9 +184,22 @@ export function DemoHome() {
                   </div>
                 ) : (
                   <p className="ans-hint">
-                    <i className="ti ti-calendar-plus" /> 출국 예정일을 넣으면 일정이 되는지 알려드려요
+                    <i className="ti ti-calendar-plus" /> 출국 예정일을 넣으면 예상 준비 기간과 비교해요
                   </p>
                 )}
+                <Link className="btn-main mobile-start" href={start}>이 일정으로 준비 시작 →</Link>
+                <dl className="facts">
+                  {fact.rows
+                    .filter((r) => (!r.species || r.species === species) &&
+                      !(hasTrip && trip === 'one_way' && r.value.includes('왕복')))
+                    .map((r) => (
+                      <div key={r.label}>
+                        <dt>{r.label}</dt>
+                        <dd>{r.value}</dd>
+                      </div>
+                    ))}
+                </dl>
+
               </div>
 
               {/* 두 갈래 — 같은 답을 본 사람이 여기서 '직접'과 '맡기기' 중에 고른다. */}
@@ -162,12 +207,18 @@ export function DemoHome() {
                 <div className="path">
                   <div className="path-t">직접 준비하기</div>
                   <p className="path-s">무료 · 설치 없이 웹에서 바로 시작해요</p>
-                  <Link className="btn-main" href={DEMO_MY_URL}>
+                  <Link className="btn-main" href={start}>
                     이 일정으로 준비 시작 <i className="ti ti-arrow-right" />
                   </Link>
                 </div>
                 <div className="path path-care">
                   <div className="path-t">펫무브에 맡기기</div>
+                  {hasTrip && (
+                    <div className="seg trip" role="group" aria-label="여행 유형">
+                      <button aria-pressed={trip === 'round'} className={trip === 'round' ? 'on' : ''} onClick={() => setTrip('round')}>왕복</button>
+                      <button aria-pressed={trip === 'one_way'} className={trip === 'one_way' ? 'on' : ''} onClick={() => setTrip('one_way')}>편도</button>
+                    </div>
+                  )}
                   <dl className="price">
                     <div>
                       <dt>
@@ -183,7 +234,7 @@ export function DemoHome() {
                     </div>
                   </dl>
                   <p className="path-n">
-                    {price?.offlineNote ? `${price.offlineNote} · ` : ''}정확한 비용은 상담 후 결정돼요
+                    정확한 비용은 상담 후 결정돼요
                   </p>
                   <a className="btn-ink" href={CONTACT.kakao} target="_blank" rel="noopener">
                     <i className="ti ti-message-circle" /> 상담하기
@@ -194,17 +245,17 @@ export function DemoHome() {
           )}
 
           {!fact && plainCountry && (
-            <a className="answer answer-plain" href={guideHref(plainCountry.slug)}>
+            <div className="answer plain-pair"><a className="answer-plain" href={guideHref(plainCountry.slug)}>
               <span>{plainCountry.ko} 입국 준비 총정리</span>
               <i className="ti ti-chevron-right" />
-            </a>
+            </a><Link className="btn-main" href={start}>이 나라로 준비 시작</Link></div>
           )}
 
           {q && hits.length > 0 && (
             <div className="hits">
               <div className="hits-h">관련 글</div>
               {hits.map((h) => (
-                <a key={h.u} href={h.u}>
+                <a key={h.u} href={demoPath(h.u)}>
                   <span>{h.t}</span>
                   <span className="rtag">{h.g}</span>
                 </a>
@@ -262,12 +313,12 @@ export function DemoHome() {
                   </p>
                 )}
                 {w.key === 'self' ? (
-                  <Link className="btn-main" href={DEMO_MY_URL}>
+                  <Link className="btn-main" href={start}>
                     웹에서 시작하기 <i className="ti ti-arrow-right" />
                   </Link>
                 ) : (
                   <a className="btn-line" href={CONTACT.kakao} target="_blank" rel="noopener">
-                    <i className="ti ti-message-circle" /> 상담하기
+                    <i className="ti ti-message-circle" /> {w.key === 'online' ? '온라인 서류 상담' : '방문 준비 상담'}
                   </a>
                 )}
               </div>
@@ -315,15 +366,10 @@ export function DemoHome() {
               병원 위치 보기 <i className="ti ti-chevron-right" />
             </a>
           </div>
-          <div className="clinic-ph">
-            <div className="ph">
-              <b>병원 사진 자리</b>
-              <span>시안 · 사진을 받으면 넣어요</span>
-            </div>
-            <div className="ph">
-              <b>수의사 소개 자리</b>
-              <span>시안 · 이름 · 사진 · 한 줄 소개</span>
-            </div>
+          <div className="clinic-options">
+            <h3>방문이 어려우신가요?</h3>
+            <p>가까운 병원에서 접종과 검사를 받고, 신청이나 서류 검토만 온라인으로 의뢰할 수 있어요.</p>
+            <Link href="/lab/demo/contact/">상담 방법 확인하기 →</Link>
           </div>
         </div>
       </section>
@@ -332,7 +378,7 @@ export function DemoHome() {
         <div className="container">
           <div className="sec-head">
             <h2>준비 기간으로 보는 나라</h2>
-            <a href="/guide/">전체 {COUNTRIES.length}개국 <i className="ti ti-chevron-right" /></a>
+            <Link href="/lab/demo/guide/">전체 {COUNTRIES.length}개국 <i className="ti ti-chevron-right" /></Link>
           </div>
           <div className="tiers">
             {TIERS.map((t) => (
@@ -340,7 +386,7 @@ export function DemoHome() {
                 <div className="tier-t">{TIER_LABEL[t].title}</div>
                 <div className="tier-s">{TIER_LABEL[t].sub}</div>
                 <div className="chips">
-                  {TIER_COUNTRIES[t].map((s) => (
+                  {TIER_COUNTRIES[t].filter(s => !REVIEW_PERIOD.has(s)).map((s) => (
                     <a key={s} href={guideHref(s)}>{countryKo(s)}</a>
                   ))}
                 </div>
@@ -379,8 +425,8 @@ export function DemoHome() {
               <h2>규정 변경 소식</h2>
             </div>
             <div className="news">
-              {RULE_NEWS.map((n) => (
-                <a key={n.href} href={n.href}>
+              {RULE_NEWS.slice(0,3).map((n) => (
+                <a key={n.href} href={demoPath(n.href)}>
                   <span className="when">{n.when}</span>
                   <span className="what"><b>{n.country}</b> {n.title}</span>
                   <i className="ti ti-chevron-right" />
@@ -397,7 +443,7 @@ export function DemoHome() {
                 <div key={g.label}>
                   <div className="topic-t">{g.label}</div>
                   {g.items.map((p) => (
-                    <a key={p.slug} href={postPath(p)}>{p.title}</a>
+                    <a key={p.slug} href={demoPath(postPath(p))}>{p.title}</a>
                   ))}
                 </div>
               ))}
@@ -408,10 +454,10 @@ export function DemoHome() {
 
       <div className="final" id="start">
         <div className="container">
-          <h2>출국일부터 확인해 보세요</h2>
+          <h2>내 여정을 시작해 보세요</h2>
           <p>설치 없이 웹에서 무료로 시작하고, 어려우면 맡기세요</p>
           <div className="store-row">
-            <Link className="store start" href={DEMO_MY_URL}>
+            <Link className="store start" href={start}>
               웹에서 시작하기
               <i className="ti ti-arrow-right" style={{ fontSize: 17 }} />
             </Link>

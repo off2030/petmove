@@ -42,7 +42,14 @@ export default async function MyLayout({ children }: { children: React.ReactNode
     ensureMyProfile(),
     listAvailableOrgs('transport'),
   ])
-  const cases = casesResult.ok ? casesResult.value : []
+  if (!casesResult.ok) return (
+    <main className="my-login"><div className="my-login-card" role="alert">
+      <h1>여정을 불러오지 못했어요</h1>
+      <p>잠시 후 다시 시도해 주세요. 기존 여정은 그대로 유지됩니다.</p>
+      <a href={MY_BASE + '/cases/'}>다시 불러오기</a>
+    </div></main>
+  )
+  const cases = casesResult.value
   const profile = profileResult.ok ? profileResult.value : null
   const transportAvailable = transportOrgsResult.ok && transportOrgsResult.value.length > 0
   const primary = cases[0] ?? null

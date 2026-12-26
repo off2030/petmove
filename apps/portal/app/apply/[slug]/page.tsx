@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation'
 import { createAdminClient } from '@petmove/auth'
-import { ApplyForm } from '../apply-form'
+import { ApplyForm } from '@petmove/screens/components/apply/apply-form'
 
 export const dynamic = 'force-dynamic'
 

@@ -3,7 +3,8 @@
 
 import { COAT_COLOR_HEX as COLOR_HEX } from '@petmove/screens/lib/coat-colors'
 import { useState, useEffect, useRef } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter } from '@petmove/screens/lib/nav'
+import { APP_BASE, withBase } from '@petmove/screens/lib/route-base'
 import { cn } from '@petmove/ui'
 import { DateTextField } from '@petmove/ui'
 import { applyCase } from '@petmove/screens/lib/actions/apply-case'
@@ -539,7 +540,9 @@ export function ApplyForm({
   prefillName,
   isAppleLogin = false,
   initialDraft = null,
+  plan,
 }: {
+  plan?: { destination: string; species: 'dog' | 'cat'; depart: string; trip: 'one_way' | 'round' }
   orgId: string
   orgName: string
   isPublic: boolean
@@ -625,11 +628,11 @@ export function ApplyForm({
   const lastAdvanceRef = useRef(0)
 
   // Form state — 임시 저장이 있으면 그 값이 prefill 보다 우선(사용자가 직접 쓴 값이므로).
-  const [destination, setDestination] = useState(dStr('destination'))
+  const [destination, setDestination] = useState(dStr('destination', plan?.destination ?? ''))
   const [destQuery, setDestQuery] = useState('')
   const [destSheetOpen, setDestSheetOpen] = useState(false)
   const [tripType, setTripType] = useState<'round' | 'one_way'>(
-    dStr('tripType') === 'one_way' ? 'one_way' : 'round',
+    dStr('tripType', plan?.trip) === 'one_way' ? 'one_way' : 'round',
   )
   const [customerName, setCustomerName] = useState(
     dStr('customerName', prefillOwner?.customerName ?? prefillName ?? ''),
@@ -768,7 +771,7 @@ export function ApplyForm({
       // 저장분에 없는 필드는 빈 폼 값으로 메운다(폼 필드가 늘어난 뒤 복원해도 안전).
       return saved.map((p) => ({ ...emptyPet(), ...(p as Partial<PetForm>) }))
     }
-    return [emptyPet()]
+    return [{ ...emptyPet(), species: plan?.species ?? '' }]
   })
   const MAX_PETS = 5
 
@@ -795,9 +798,12 @@ export function ApplyForm({
   const draftTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   // 아무것도 안 쓴 빈 폼까지 저장하면 '시도했다'는 신호가 오염된다 → 첫 입력 후부터.
   const draftTouched = useRef(false)
+  // 단순히 데모에서 양식을 열어 본 것만으로 앱의 임시저장을 변경하지 않는다.
+  const edited = useRef(false)
+  const [depart, setDepart] = useState(dStr('plannedDeparture', plan?.depart ?? ''))
 
   useEffect(() => {
-    if (!draftEnabled || submitted) return
+    if (!draftEnabled || submitted || (APP_BASE && !edited.current)) return
     const hasInput =
       destination.trim() !== '' ||
       customerName.trim() !== '' ||
@@ -813,6 +819,7 @@ export function ApplyForm({
         step,
         data: {
           destination,
+          ...(APP_BASE ? { plannedDeparture: depart } : {}),
           tripType,
           customerName,
           customerLastNameEn,
@@ -832,15 +839,22 @@ export function ApplyForm({
       if (draftTimer.current) clearTimeout(draftTimer.current)
     }
   }, [
-    draftEnabled, submitted, orgId, step, destination, tripType, customerName,
+    draftEnabled, submitted, orgId, step, destination, depart, tripType, customerName,
     customerLastNameEn, customerFirstNameEn, phone, addressKr, addressDetail,
     addressEn, addressZipcode, addressSido, addressSigungu, pets,
   ])
 
   /** '처음부터 다시' — 저장분을 지우고 폼을 새로 연다. */
-  function discardDraft() {
+  async function discardDraft() {
     if (draftTimer.current) clearTimeout(draftTimer.current)
     draftTouched.current = false
+    if (APP_BASE) {
+      if (!window.confirm('앱과 웹에서 작성하던 임시 저장을 지우고 새로 시작할까요?')) return
+      const result = await clearApplyDraft()
+      if (!result.ok) { setError('임시 저장을 지우지 못했어요. 다시 시도해 주세요.'); return }
+      window.location.reload()
+      return
+    }
     void clearApplyDraft()
     setRestored(false)
     router.refresh()
@@ -1001,14 +1015,14 @@ export function ApplyForm({
     setError(null)
     setStep(visibleSteps[Math.min(stepPos + 1, visibleSteps.length - 1)])
     lastAdvanceRef.current = Date.now()  // 방금 단계 전환 — 직후 자동 제출(ghost click) 차단용
-    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' })
+    if (typeof window !== 'undefined') (document.querySelector('.my-apply') ?? window).scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   function goBack() {
     setMissing(new Set())
     setError(null)
     setStep(visibleSteps[Math.max(stepPos - 1, 0)])
-    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' })
+    if (typeof window !== 'undefined') (document.querySelector('.my-apply') ?? window).scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -1039,6 +1053,7 @@ export function ApplyForm({
     // 한 신청 = 여러 동물 = 여러 case. 봇 검증(Turnstile 1회용)을 제출당 1회만 하도록 배치 호출.
     const result = await applyCase({
       org_id: orgId,
+      ...(APP_BASE && depart ? { plannedDeparture: depart } : {}),
       destination,
       // 편도 전용 목적지는 토글이 없으니 저장값도 편도로 — 읽기(getTripType)는 어차피
       //   프로파일이 단일 판정하지만, 저장값까지 맞춰야 펫무브워크 표시가 어긋나지 않는다.
@@ -1091,6 +1106,10 @@ export function ApplyForm({
       if (isPublic) {
         setSubmitted(true)
         setSubmitting(false)
+      } else if (APP_BASE) {
+        // 등록 이전의 목록 캐시를 재사용하지 않고 방금 등록한 여정으로 간다.
+        window.location.replace(withBase(result.ok && result.caseIds.length === 1
+          ? '/cases/' + result.caseIds[0] + '/journey/' : '/cases/'))
       } else if (skipOwner) {
         router.push('/me')
         router.refresh()
@@ -1120,8 +1139,19 @@ export function ApplyForm({
   }
 
   return (
-    <div className={pageShellClass}>
+    <div className={pageShellClass} onChangeCapture={() => { edited.current = true }}
+      onClickCapture={() => { edited.current = true }}>
       <div className={pageInnerClass}>
+        {APP_BASE && step === 1 && (
+          <div className="mb-6">
+            <h1 className="text-xl font-bold mb-4">새 여정 등록</h1>
+            <label className="block text-sm">출국 예정일 (선택)
+              <input className="block mt-2 rounded-xl border p-3 w-full" type="date"
+                value={depart} onChange={e => setDepart(e.target.value)} />
+            </label>
+            <p className="mt-2 text-sm text-slate-600">예정일은 계획용이에요. 항공권이 확정되면 준비 단계에서 따로 입력해 주세요.</p>
+          </div>
+        )}
         {/* Header — lang toggle + step progress */}
         <header className="mb-8">
           <div className="mb-5 flex items-baseline justify-between gap-3">
@@ -1164,7 +1194,7 @@ export function ApplyForm({
             style={{ background: 'rgba(11,174,255,0.08)' }}
           >
             <span className="text-[13px] text-[#212124]">
-              작성하던 내용을 불러왔어요.
+              {APP_BASE ? '작성하던 신청서를 불러왔어요. 검색한 조건으로 바꾸려면 처음부터 시작하세요.' : '작성하던 내용을 불러왔어요.'}
             </span>
             <button
               type="button"

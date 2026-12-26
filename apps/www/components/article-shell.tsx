@@ -5,18 +5,22 @@ import { AppLink } from '@/components/app-link'
 import { Toc } from '@/components/toc'
 import type { Article } from '@/lib/content'
 import { relatedPosts } from '@/lib/related'
-import { postPath } from '@/lib/site-data'
+import { COUNTRIES, countryGuideSlug, postPath } from '@/lib/site-data'
 
-export function ArticleShell({ article }: { article: Article }) {
+export function ArticleShell({ article, demo = false }: { article: Article; demo?: boolean }) {
+  const prefix = demo ? '/lab/demo' : ''
+  const country = demo && COUNTRIES.find(c => countryGuideSlug(c) === article.slug)
+  const start = country ? '/lab/demo/?country=' + country.slug : '/lab/demo/my/cases/'
+  const text = country ? country.ko + ' 준비 시작하기' : '내 여정으로 이동'
   const related = relatedPosts(article.slug)
   return (
     <div className="pg pg-article">
-      <SiteHeader active="guide" />
+      {!demo && <SiteHeader active="guide" />}
       <article className="article">
         <div className="crumb">
-          <a href="/guide/">가이드</a>
+          <a href={prefix + '/guide/'}>가이드</a>
           <span className="sep">›</span>
-          <a href="/guide/">{article.category}</a>
+          <a href={prefix + '/guide/'}>{article.category}</a>
         </div>
         <div className="art-head">
           <span className="art-cat">{article.category}</span>
@@ -26,20 +30,21 @@ export function ArticleShell({ article }: { article: Article }) {
           </div>
         </div>
 
+        {country && <a className="demo-guide-start" href={start}>{text} →</a>}
         {/* 본문 = 변환기 출력 HTML(자체 콘텐츠, 신뢰 소스). 커버·인트로·유용한 자료 포함. */}
         <div className="prose" dangerouslySetInnerHTML={{ __html: article.html }} />
         <Toc />
 
         <hr className="cta-sep" />
         <div className="cta2">
-          <a className="svc" href="/contact/">
+          <a className="svc" href={prefix + '/contact/'}>
             <i className="ti ti-message-circle" />
             전문가에게 맡기기
           </a>
-          <AppLink className="app">
+          {demo ? <a className="app" href={start}>{text}</a> : <AppLink className="app">
             <i className="ti ti-download" />
             무료 앱으로 시작하기
-          </AppLink>
+          </AppLink>}
         </div>
 
         {/* 같은 여행지 글 묶음 — CTA 아래(전환 동선을 가리지 않는 위치). 데이터=lib/related.ts */}
@@ -47,7 +52,7 @@ export function ArticleShell({ article }: { article: Article }) {
           <div className="related">
             <div className="rel-h">함께 보면 좋은 글</div>
             {related.map((p) => (
-              <a key={p.slug} href={postPath(p)}>
+              <a key={p.slug} href={prefix + postPath(p)}>
                 <span>{p.title}</span>
                 <i className="ti ti-arrow-right" />
               </a>
@@ -55,7 +60,7 @@ export function ArticleShell({ article }: { article: Article }) {
           </div>
         )}
       </article>
-      <SiteFooter />
+      {!demo && <SiteFooter />}
     </div>
   )
 }
