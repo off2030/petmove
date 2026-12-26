@@ -166,6 +166,9 @@ const nextConfig = {
       permanent: true,
     })
     return [
+      // 내 여정 구역 첫 주소 — 화면을 그리기 전에 넘긴다. 페이지 안에서 넘기면(redirect) 겉틀이 먼저
+      // 그려진 뒤 브라우저에서 주소가 바뀌는데, 주소창에 직접 열면 그때 화면이 죽는 일이 있었다(React #310).
+      { source: '/lab/demo/my{/}?', destination: '/lab/demo/my/cases/', permanent: false },
       // Preserve image URLs indexed by search engines and linked from older pages.
       ...Object.entries(optimizedImageRedirects).map(([source, destination]) => ({
         source,
