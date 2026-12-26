@@ -7,16 +7,27 @@ type Session = { user: string; access: string; expires: number }
 let pending: Promise<Session | null> | undefined
 let last: Session | null = null
 let signingOut = false
+let displayedUser: string | undefined
+
+export function bindDemoUser(user: string) {
+  displayedUser = user
+  return () => { if (displayedUser === user) displayedUser = undefined }
+}
 
 function website(action: string, token?: string) {
   return fetch(APP_BASE + '/auth/session/', {
     method: 'POST', redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(10000),
-    headers: { 'X-Petmove-Demo': action, ...(token ? { Authorization: 'Bearer ' + token } : {}) },
+    headers: {
+      'X-Petmove-Demo': action,
+      ...(token ? { Authorization: 'Bearer ' + token } : {}),
+      ...(action === 'logout' && displayedUser ? { 'X-Petmove-Account': displayedUser } : {}),
+    },
   })
 }
 
 async function exchange(action: 'sync' | 'logout') {
   const request = await website(action)
+  if (action === 'logout' && request.status === 409) return request
   if (!request.ok) throw new Error('demo unavailable')
   const { proof } = await request.json()
   return fetch(portal + '/api/auth/demo-session', {

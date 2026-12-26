@@ -1,3 +1,4 @@
+import { NextResponse } from 'next/server'
 import { createClient } from '@petmove/auth/server'
 import { checkProof, WEBSITE, PORTAL } from '@petmove/screens/lib/supabase/demo-proof'
 
@@ -36,7 +37,13 @@ export async function POST(request: Request) {
   if (proof.action === 'logout') {
     if (proof.user !== user.id) return empty(409)
     const result = await client.auth.signOut({ scope: 'local' })
-    return empty(result.error ? 503 : 204)
+    if (result.error) return empty(503)
+    // 다른 앱 탭이 복귀할 때 이전 계정 화면을 버리도록 한다. 계정이나 인증 정보는 담지 않는다.
+    const response = new NextResponse(null, { status: 204, headers })
+    response.cookies.set('__Host-pm_demo_logout', String(Date.now()), {
+      secure: true, path: '/', sameSite: 'lax', maxAge: 86400,
+    })
+    return response
   }
   return Response.json({ access: session.access_token, user: user.id,
     expires: session.expires_at }, { headers })

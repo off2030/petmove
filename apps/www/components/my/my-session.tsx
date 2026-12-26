@@ -1,13 +1,14 @@
 'use client'
 
 import { useEffect } from 'react'
-import { syncSession } from '@petmove/screens/lib/supabase/demo-session'
+import { bindDemoUser, syncSession } from '@petmove/screens/lib/supabase/demo-session'
 import { supabaseBrowser } from '@petmove/screens/lib/supabase/browser'
 import { MY_BASE } from '@/lib/lab-links'
 
 export function MySession({ user }: { user: string }) {
   useEffect(() => {
     try { sessionStorage.removeItem('pm_demo_entry') } catch { /* 저장소가 없는 브라우저 */ }
+    const unbind = bindDemoUser(user)
     let active = true
     let timer: ReturnType<typeof setTimeout>
     const check = async () => {
@@ -32,6 +33,7 @@ export function MySession({ user }: { user: string }) {
     window.addEventListener('focus', check)
     document.addEventListener('visibilitychange', check)
     return () => {
+      unbind()
       active = false
       clearTimeout(timer)
       window.removeEventListener('pageshow', check)

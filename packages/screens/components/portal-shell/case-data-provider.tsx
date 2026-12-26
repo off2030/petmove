@@ -230,7 +230,16 @@ export function CaseDataProvider({
   useEffect(() => {
     // 미리보기: 세션이 없어 refetch 가 무의미 — 생략.
     if (previewMode) return
+    // 데모가 이 브라우저에서 고객 앱 세션을 종료하면 열려 있던 탭의 데이터도 비운다.
+    // 계정 전환까지 끝난 경우에도 이전 계정의 React 상태를 재사용하지 않는다.
+    const logoutMark = () => document.cookie.split('; ').find(c => c.startsWith('__Host-pm_demo_logout='))
+    const initialMark = logoutMark()
     const onRefresh = () => {
+      const current = logoutMark()
+      if (current && current !== initialMark) {
+        window.location.replace('/cases')
+        return
+      }
       if (resumeInFlightRef.current) return // 진행 중 — 그 promise 가 곧 상태를 채운다.
       const now = Date.now()
       if (now - lastResumeAtRef.current < 2500) return // dedupe 창 — 연쇄 발화 무시.
@@ -254,9 +263,12 @@ export function CaseDataProvider({
     const onVisibility = () => {
       if (!document.hidden) onRefresh()
     }
+    const restore = (event: PageTransitionEvent) => { if (event.persisted) onRefresh() }
+    window.addEventListener('pageshow', restore)
     window.addEventListener('focus', onRefresh)
     document.addEventListener('visibilitychange', onVisibility)
     return () => {
+      window.removeEventListener('pageshow', restore)
       window.removeEventListener('focus', onRefresh)
       document.removeEventListener('visibilitychange', onVisibility)
     }

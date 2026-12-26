@@ -14,6 +14,7 @@ export async function POST(request: Request) {
   if (action === 'logout') {
     const user = await getCurrentUser()
     if (!user) return new Response(null, { status: 401 })
+    if (request.headers.get('x-petmove-account') !== user.id) return new Response(null, { status: 409 })
     return Response.json({ proof: signProof('logout', user.id) }, { headers })
   }
   if (action !== 'store' && action !== 'clear') return new Response(null, { status: 400 })
