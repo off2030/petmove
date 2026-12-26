@@ -4,6 +4,7 @@ import { useEffect } from 'react'
 import { bindDemoUser, syncSession } from '@petmove/screens/lib/supabase/demo-session'
 import { supabaseBrowser } from '@petmove/screens/lib/supabase/browser'
 import { MY_BASE } from '@/lib/lab-links'
+import { rememberReturn } from '@/lib/my-return'
 
 export function MySession({ user }: { user: string }) {
   useEffect(() => {
@@ -18,7 +19,9 @@ export function MySession({ user }: { user: string }) {
         const session = await syncSession()
         if (!active) return
         if (!session || session.user !== user) {
-          location.replace(MY_BASE + '/login/')
+          // 보던 화면을 적어 두고 로그인 확인으로 — 다시 로그인하면 이 화면으로 돌아온다.
+          rememberReturn()
+          location.replace(MY_BASE + '/login/?resume=1')
           return
         }
         const delay = Math.min(180000, Math.max(5000, session.expires * 1000 - Date.now() - 30000))

@@ -1,7 +1,6 @@
 import { MySession } from '@/components/my/my-session'
 import { Suspense } from 'react'
 import type { Metadata } from 'next'
-import { redirect } from 'next/navigation'
 import { ConfirmProvider } from '@petmove/ui'
 import { getCurrentUser } from '@petmove/screens/lib/supabase/server'
 import { DeskShell } from '@petmove/screens/components/desk/desk-shell'
@@ -13,6 +12,7 @@ import { listMyCases } from '@petmove/screens/lib/actions/cases'
 import { getPartnerOrgsByIds, listAvailableOrgs } from '@petmove/screens/lib/actions/partners'
 import { ensureMyProfile } from '@petmove/screens/lib/actions/profile'
 import { MY_BASE } from '@/lib/lab-links'
+import { MyLogin } from '@/components/my/my-login'
 // 고객 화면 스타일 — 앱과 같은 파일. postcss.config.mjs 가 이 화면이 떠 있을 때만 먹게 가둔다.
 import '@petmove/screens/styles/app.css'
 import '@/styles/my.css'
@@ -36,7 +36,9 @@ export const metadata: Metadata = {
  */
 export default async function MyLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser()
-  if (!user) redirect(`${MY_BASE}/login/`)
+  // 로그인 화면으로 넘기지 않고 이 주소에서 바로 확인한다 — 확인되면 열려던 화면이 그대로 열린다.
+  // (넘기면 주소를 잃어, 설정 같은 깊은 주소로 들어와도 늘 준비 화면으로 갔다.)
+  if (!user) return <MyLogin here />
 
   const [casesResult, profileResult, transportOrgsResult] = await Promise.all([
     listMyCases(),
