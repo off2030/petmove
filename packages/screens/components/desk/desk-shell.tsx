@@ -646,17 +646,21 @@ function Split({
         gridTemplateColumns: 'minmax(340px, 400px) minmax(0, 1fr)',
       }}
     >
-      {/* 지금 열린 행 표시 — 부품을 고치지 않고 href 로 짚는다(?dest 유무 둘 다). */}
+      {/* 지금 열린 행 표시 — 부품을 고치지 않고 href 로 짚는다(?dest 유무 둘 다).
+          목록과 상세가 나란히 보일 때만 — 펫무브 페이지의 좁은 화면(폰)에선 목록만 보여서
+          '열린 행'이 없다(apps/www/styles/my.css 의 한 칸 배치와 같은 경계 960px). */}
       {selectedHref && (
         <style>{`
-          ${selectedRowSelector(selectedHref)} {
-            background-color: var(--pm-accent-soft) !important;
-            box-shadow: ${
-              tight
-                ? '-10px 0 0 var(--pm-accent-soft), 10px 0 0 var(--pm-accent-soft)'
-                : '0 0 0 8px var(--pm-accent-soft)'
-            };
-            border-radius: ${tight ? '0' : '6px'};
+          @media (min-width: 960px) {
+            ${selectedRowSelector(selectedHref)} {
+              background-color: var(--pm-accent-soft) !important;
+              box-shadow: ${
+                tight
+                  ? '-10px 0 0 var(--pm-accent-soft), 10px 0 0 var(--pm-accent-soft)'
+                  : '0 0 0 8px var(--pm-accent-soft)'
+              };
+              border-radius: ${tight ? '0' : '6px'};
+            }
           }
         `}</style>
       )}
@@ -970,7 +974,10 @@ function JourneyDesk({
           typeof caseRow.data?.planned_departure === 'string' && (
             <div className="my-plan-date">출국 예정일　{caseRow.data.planned_departure} · 미확정</div>
           )}
-        <JourneyTab caseId={caseId} dest={dest} active compact />
+        {/* '다음 할 일' 카드 — 앱의 PC 배치에선 뺀다(그 단계가 오른쪽 칸에 열려 있다).
+            펫무브 페이지에선 폰 폭이면 목록만 보이므로 카드를 그려 두고, 나란히 보이는 폭에서만
+            CSS 로 숨긴다(apps/www/styles/my.css). */}
+        <JourneyTab caseId={caseId} dest={dest} active compact={!APP_BASE} />
       </>}
       tight
       dropUpload

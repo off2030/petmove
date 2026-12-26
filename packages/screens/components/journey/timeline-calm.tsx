@@ -1853,6 +1853,8 @@ export function TimelineCalm({
               여정 완료 후엔 이 자리를 완료 배너가 대신한다. */}
           {!compact && !complete && nextStages.length > 0 && (
             <div
+              // 펫무브 페이지(apps/www)가 넓은 화면에서 이 카드를 숨길 때 짚는 이름.
+              className="pm-next-card"
               style={{
                 marginTop: 10,
                 borderRadius: 16,
