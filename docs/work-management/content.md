@@ -3,7 +3,7 @@
 문의 수집 → 중복·개인정보 점검 → 정보 검증 → 글 작성 → 검토·예약 → 실제 저장 결과 확인 순서로 진행한다. 채널을 늘려도 각 문의·글을 식별해 중복 수집·발행을 방지한다.
 
 - 카카오톡 문의 선별·로컬 대기열 저장: [petmove-kakao-inquiries](../../.agents/skills/petmove-kakao-inquiries/SKILL.md).
-- 문의를 글로 작성·네이버 저장/예약: [petmove-naver-post](../../.agents/skills/petmove-naver-post/SKILL.md).
+- 네이버 블로그는 [petmove-naver-post](../../.agents/skills/petmove-naver-post/SKILL.md)에 따라 하루 한 편을 발행한다. 출국일이 지났고 실제 사진이 있는 펫무브워크 사례를 우선한다. 해당 날짜에 예약된 Q&A는 마지막 예약일 다음 날로 옮기고 사례가 없으면 기존 Q&A 순서를 따른다.
 - 내원 동물 사진 선별·인스타그램 게시물 작성·Meta 임시저장/지정 게시: [petmove-instagram](../../.agents/skills/petmove-instagram/SKILL.md). 기존 블로그 담당이 업무 PC에서 매일 10:30(한국 시간)에 블로그 업무 뒤 전날 내원한 로잔동물의료센터 동물 중 사진이 있는 대상을 전체 확인한다. 정기 작업은 임시저장까지이며 공개·예약 발행은 별도 지시로 실행한다. Edge를 사용하고 실제 Meta 저장본으로 중복·완료를 확인한다.
 - 홈페이지의 안내문·콘텐츠 작성은 이 영역이다. 페이지나 기능 자체를 만드는 일은 [개발](development.md)과 구분한다.
 
