@@ -27,6 +27,8 @@ html:has(.pm-app-root) body,html:has(.my-loading) body{overflow:hidden;height:10
 .my-plan-date{color:#165882;background:#e3f2fd;border-radius:12px;padding:12px 16px;margin:18px 20px 0;font-size:14px}
 .my-apply{height:calc(100dvh - var(--pm-host-top));overflow-y:auto;overscroll-behavior:contain}
 .my-apply>div{min-height:100%;max-width:740px;margin:auto}
+/* 읽을거리(약관·시작 가이드·자주 묻는 질문·고객지원) — 메뉴 윗줄 아래 칸만 스크롤한다. */
+.my-page{height:calc(100dvh - var(--pm-host-top));overflow-y:auto;overscroll-behavior:contain}
 @media(max-width:959px){
   /* 목록은 마운트한 채 숨겨서 뒤로 왔을 때 원래 스크롤을 유지한다. */
   .pm-app-root .pm-desk{--pm-desk-pad:16px!important}

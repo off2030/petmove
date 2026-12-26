@@ -118,6 +118,12 @@ const nextConfig = {
     // 첨부 서류(사진·PDF) 올리기 — 앱과 같은 한도.
     serverActions: { bodySizeLimit: '15mb' },
   },
+  // 약관·개인정보 처리방침은 앱과 같은 문서(저장소 맨 위 docs/legal/*.md)를 요청 때 읽는다.
+  // 앱 폴더 밖이라 자동으로는 배포본에 안 실린다 — 읽는 페이지 주소마다 적어 준다(apps/portal 과 같은 방식).
+  outputFileTracingIncludes: {
+    '/lab/demo/my/terms': ['../../docs/legal/terms.md'],
+    '/lab/demo/my/privacy': ['../../docs/legal/privacy.md'],
+  },
   async rewrites() {
     return [
       // 여행지 사진(620장·178MB)은 앱 쪽에만 둔다 — 같은 주소로 받아 온다.
