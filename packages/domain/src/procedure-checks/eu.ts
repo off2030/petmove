@@ -8,9 +8,14 @@ import {
   EU_ENTRY_FAMILY,
   validateEuTiterAfterVaccine,
 } from '../journey-steps/date-rules'
-import { TAPEWORM_DESTINATIONS } from '../destination-config'
+import {
+  TAPEWORM_DESTINATIONS,
+  isEuCertIssueBasis,
+  EU_TITER_TO_CERT_ISSUE_DAYS,
+} from '../destination-config'
 import type { ProcedureCheck } from './types'
 import {
+  addDays,
   addMonths,
   daysBetween,
   formatKoreanDate,
@@ -44,7 +49,8 @@ import { msgMicrochipBeforeRabies, msgRabiesPrimeMinAge , msgTiterBeforeVaccine 
  *  ① 마이크로칩 ≤ 광견병 1차 접종
  *  ② 1차 접종 ≥ 생후 12주 (84일)
  *  ③ 항체 검사 ≥ 연속 유효한 접종군의 기초접종 + 30일
- *  ④ 출국 ≥ 항체 검사 + 3개월 (캘린더 기준, 90일 아님)
+ *  ④ EU 회원국: 증명서 발급일(임상검사일) ≥ 항체 검사 + 90일 (규정 2026/131, 2026-12-27 확인)
+ *     영국·노르웨이·스위스: 입국 ≥ 항체 검사 + 3개월 (캘린더 기준, 90일 아님)
  *  ⑤ 출국 시 광견병 면역 유효
  *  ⑥ 내원·증명서 ≤ 출국 전 10일 이내
  *  ⑦ (촌충국가 한정) 촌충구충 24-120시간 (1-5일) 전
@@ -213,9 +219,9 @@ export const EU_CHECKS: ProcedureCheck[] = [
     id: 'eu.entry-min-3months-after-titer',
     country: EU_RABIES_REGIME,
     category: '광견병',
-    title: '입국(예정)일은 항체 검사일 3개월(캘린더) 이후',
+    title: '항체 검사 후 대기 — EU 는 증명서 발급일까지 90일, 영국·노르웨이·스위스는 입국일까지 3개월',
     description:
-      'RNATT 채혈일로부터 입국일까지 최소 3개월 경과 필요. 캘린더 기준 — 달에 따라 89~92일이 될 수 있음. (EU Reg 576/2013 Article 12 — "at least three months before"). 2026-07-16: 입국일(entry_date) 입력 시 그 값, 미입력이면 출국일(departure_date)로 대체 — 대부분 보호자가 입국일까지는 입력하지 않고 두 날짜도 통상 당일·익일 차이라 출국일로도 충분히 근사됨.',
+      '① EU 회원국(2026-12-27 확인): RNATT 채혈일로부터 **동물건강증명서 발급일**까지 최소 90일. EU 집행위 안내(규정 2026/131·2026/705) — "not less than 90 days before the date of issue of the animal health certificate accompanying the animal movement". 발급일 = 출국 전 임상검사일(vet_visit_date)로 본다. 임상검사일 미입력이면 입국일(없으면 출국일)이 채혈 + 90일 이후인지만 본다 — 증명서는 입국보다 늦게 발급될 수 없으므로 그보다 빠르면 확정 위반. ② 영국·노르웨이·스위스: 종전대로 채혈일로부터 입국일까지 최소 3개월(캘린더 — 달에 따라 89~92일). 영국은 gov.uk "You must wait 3 months from the date the blood sample was taken before you travel", 노르웨이·스위스는 새 기준 문구 미확인이라 유지. 입국일(entry_date) 입력 시 그 값, 미입력이면 출국일(departure_date)로 대체. id 의 "3months" 는 종전 이름을 그대로 둔 것(연결된 카드·기록이 id 를 참조).',
     severity: 'warning',
     addedAt: '2026-05-05',
     run: ({ caseRow, destination }) => {
@@ -229,6 +235,45 @@ export const EU_CHECKS: ProcedureCheck[] = [
       const usingEntry = !!entry
       const anchorLabel = usingEntry ? '입국일' : '출국일'
       const titers = readTiterEntries(caseRow)
+
+      // ── EU 회원국: 채혈 + 90일 ≤ 증명서 발급일(임상검사일) ──
+      if (isEuCertIssueBasis(ctx.destination)) {
+        const waitDays = EU_TITER_TO_CERT_ISSUE_DAYS
+        const visit = readVetVisitDate(caseRow, destination) || ''
+        const certAnchor = visit || anchor
+        if (!certAnchor || titers.length === 0) return SKIP
+        const certLabel = visit ? '임상검사일(증명서 발급일)' : anchorLabel
+        const asc = [...titers].sort((a, b) => a.date.localeCompare(b.date))
+        const passing = asc.find((t) => {
+          const earliest = addDays(t.date, waitDays)
+          return !!earliest && earliest <= certAnchor
+        })
+        if (passing) {
+          return {
+            ok: true,
+            message: `항체 검사(${passing.date}) + ${waitDays}일(${addDays(passing.date, waitDays)}) ≤ ${certLabel}(${certAnchor}). 차이 ${daysBetween(passing.date, certAnchor)}일.`,
+          }
+        }
+        const gap = daysBetween(asc[asc.length - 1].date, certAnchor)
+        const earliestIssue = addDays(asc[0].date, waitDays)
+        const offendingPaths: string[] = [
+          visit ? 'vet_visit_date' : usingEntry ? 'entry_date' : 'departure_date',
+        ]
+        for (const t of titers) offendingPaths.push(`rabies_titer_records[${t.originalIndex}].date`)
+        const message =
+          gap === null
+            ? `항체 검사일과 ${visit ? '임상검사일' : anchorLabel}을 확인할 수 없어요.`
+            : gap < 0
+              ? `${visit ? '임상검사일' : anchorLabel}이 광견병 항체 검사일보다 빨라요. 날짜를 확인하세요.`
+              : !earliestIssue
+                ? `광견병 항체 검사일로부터 ${waitDays}일이 지나야 건강증명서를 발급받을 수 있어요.`
+                : visit
+                  ? `검사일로부터 ${waitDays}일 후 ${formatKoreanDate(earliestIssue)}부터 건강증명서를 발급받을 수 있어요. 임상검사일을 확인하세요.`
+                  : `검사일로부터 ${waitDays}일 후 ${formatKoreanDate(earliestIssue)}부터 건강증명서를 발급받고 입국할 수 있어요.`
+        return { ok: false, message, offendingPaths }
+      }
+
+      // ── 영국·노르웨이·스위스: 채혈 + 3개월(캘린더) ≤ 입국일 ──
       if (!anchor || titers.length === 0) return SKIP
 
       // 가장 오래된 titer 부터 검사 — 채혈+3개월 ≤ 기준일 이면 통과

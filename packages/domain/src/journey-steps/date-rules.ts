@@ -6,6 +6,8 @@ import {
   destinationKoLabel,
   getVetVisitWindowDays,
   matchesDestinationKey,
+  isEuCertIssueBasis,
+  EU_TITER_TO_CERT_ISSUE_DAYS,
   parseDestinations,
 } from '../destination-config'
 import { getDepartureDate, getVetVisitDate, readByDestValue } from '../destination-scoped-fields'
@@ -1453,6 +1455,12 @@ const TITER_ENTRY_WAIT_DAYS: Record<string, number> = Object.fromEntries(
  *   빠뜨리면 `pnpm lint:validation-wiring` 6단계가 실패시킨다. 나라 이름을 손으로 넣는
  *   방식으로 되돌리지 말 것.
  *
+ * ⚠️ **EU 회원국은 기준이 다르다**(2026-12-27, destination-config 의 isEuCertIssueBasis 참조):
+ *   규정은 "채혈 → **증명서 발급일** 90일"이다. 증명서는 입국보다 늦게 발급될 수 없으므로
+ *   입국일이 채혈 + 90일보다 빠르면 어떤 발급일로도 규정을 못 맞춘다 — 그 경우만 여기서
+ *   막는다(달력 3개월이 아니라 정확히 90일). 발급일(임상검사일) 자체가 90일을 채웠는지는
+ *   주의 룰 eu.entry-min-3months-after-titer 가 본다. 영국·노르웨이·스위스는 종전 3개월 그대로.
+ *
  * 대상 외 목적지·항체 검사 미입력 시 SKIP.
  */
 export function validateEuEntryDate(v: string, ctx: DateRuleContext): string | null {
@@ -1493,6 +1501,20 @@ export function validateEuEntryDate(v: string, ctx: DateRuleContext): string | n
   }
   if (titerDates.length === 0) return null
   titerDates.sort()
+
+  // EU 회원국 — 채혈 + 90일 ≤ 증명서 발급일 ≤ 입국일. 입국일이 채혈 + 90일보다 빠르면 확정 위반.
+  if (monthsKey && isEuCertIssueBasis(ctx.destination)) {
+    const days = EU_TITER_TO_CERT_ISSUE_DAYS
+    const ok = titerDates.some((t) => {
+      const earliest = addDays(t, days)
+      return !!earliest && earliest <= v
+    })
+    if (ok) return null
+    const earliestIssue = addDays(titerDates[0], days)
+    return earliestIssue
+      ? `검사일로부터 ${days}일 후인 ${fmt(earliestIssue)}부터 건강증명서를 발급받고 입국할 수 있어요.`
+      : `광견병 항체 검사일로부터 ${days}일이 지나야 건강증명서를 발급받고 입국할 수 있어요.`
+  }
 
   // 일수 기반(정확한 N일) — 채혈 + N일 ≤ 입국일 만족 채혈이 하나라도 있으면 통과.
   if (daysKey) {

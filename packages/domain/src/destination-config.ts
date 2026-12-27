@@ -2123,6 +2123,50 @@ export function matchesDestinationKey(
 }
 
 /**
+ * EU 패밀리 중 **항체 검사 대기를 종전(채혈 → 입국 3개월)대로 두는** 나라.
+ *   · uk — gov.uk(2026-12-27 확인): "You must wait 3 months from the date the blood sample
+ *     was taken before you travel." EU 새 규정과 무관하게 지금도 3개월·여행일 기준이다.
+ *   · norway·switzerland — 새 기준 문구를 원문으로 확인하지 못했다(노르웨이는 2026-12-17부터
+ *     새 EEA 규정 적용 공지가 있으나 Mattilsynet 안내문은 여전히 "three months prior to
+ *     entering Norway"). 확인되면 이 목록에서 뺀다.
+ *   · israel — 채혈 후 대기 자체가 없다(il.ts).
+ */
+const EU_FAMILY_ENTRY_WAIT_KEPT = ['uk', 'norway', 'switzerland', 'israel']
+
+/**
+ * EU 회원국 — 항체 검사 채혈일부터 **동물건강증명서 발급일**까지 이 일수가 지나야 한다.
+ *
+ * 근거(2026-12-27 확인, EU 집행위 "Bringing a pet into the EU from a non-EU country",
+ * 규정 (EU) 2026/131·2026/705): 채혈은 "not less than 90 days before the date of issue of
+ * the animal health certificate accompanying the animal movement." 종전 앱 기준(채혈 → 입국
+ * 달력 3개월)과 두 가지가 다르다 — ①달력 3개월(89~92일)이 아니라 **정확히 90일**,
+ * ②기준일이 입국일이 아니라 **증명서 발급일**(= 출국 전 임상검사일, 입국 10일 전부터 가능).
+ * 그래서 '채혈 3개월 뒤 입국'으로 잡은 일정은 증명서 발급일에 90일을 못 채울 수 있다.
+ */
+export const EU_TITER_TO_CERT_ISSUE_DAYS = 90
+
+/** 목적지 **키**가 EU 증명서 발급일 기준(90일) 대상인가 — eu-family 중 위 예외를 뺀 회원국. */
+export function isEuCertIssueBasisKey(key: string | null | undefined): boolean {
+  if (!key) return false
+  return (
+    DESTINATION_OVERRIDES[key]?.archetype === 'eu-family' && !EU_FAMILY_ENTRY_WAIT_KEPT.includes(key)
+  )
+}
+
+/**
+ * 목적지 문자열이 EU 증명서 발급일 기준(90일) 대상인가.
+ * 종전 기준을 유지하는 나라가 함께 들어 있으면(예: '영국, 프랑스') false — 호출부가 종전
+ * 3개월·입국일 판정으로 떨어진다(섞였을 때 판정이 바뀌지 않게).
+ */
+export function isEuCertIssueBasis(destination: string | null | undefined): boolean {
+  if (!destination) return false
+  const keys = Object.keys(DESTINATION_OVERRIDES).filter(
+    (k) => DESTINATION_OVERRIDES[k]?.archetype === 'eu-family' && matchesDestinationKey(destination, k),
+  )
+  return keys.length > 0 && keys.every((k) => isEuCertIssueBasisKey(k))
+}
+
+/**
  * 케이스 destination 문자열에서 목적지 키(australia 등)에 해당하는 여행지 토큰.
  * 다중 여행지("호주, 프랑스")에서 그 나라의 by_dest 슬롯을 고를 때 쓴다. 매칭 없으면 null.
  */

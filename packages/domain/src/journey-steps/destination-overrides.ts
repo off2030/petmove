@@ -1,5 +1,5 @@
 import type { StepDefinition } from './types'
-import { DESTINATION_OVERRIDES } from '../destination-config'
+import { DESTINATION_OVERRIDES, isEuCertIssueBasisKey } from '../destination-config'
 
 /**
  * step 의 일부 속성을 목적지별로 override 하기 위한 매핑.
@@ -3067,7 +3067,7 @@ export const STEP_DESTINATION_OVERRIDES: Record<
   // 출처: EU Reg 576/2013·2018/772 + petmove.co.kr EU/영국/스위스 가이드 + gov.ie·mattilsynet.no·
   // moa.gov.cy·servizz.gov.mt(사전 통지, 2026-07-16 확인).
   // 항체 검사 기관: 2026-04-22부터 농림축산검역본부 단일화 (petmove.co.kr 공지).
-  eu: euFamilyOverrides({ label: '유럽연합(EU)', euAhc: true }),
+  eu: euFamilyOverrides({ label: '유럽연합(EU)', euAhc: true, certIssueBasis: true }),
   uk: (() => {
     const base = euFamilyOverrides({
       label: '영국',
@@ -3128,11 +3128,12 @@ export const STEP_DESTINATION_OVERRIDES: Record<
   })(),
   ireland: euFamilyOverrides({
     label: '아일랜드',
+    certIssueBasis: true,
     departureDescription:
       '아일랜드 도착 후 공항에서 입국 검사(Compliance Check)를 받으세요.\n사전 통지 후 이메일로 안내받은 절차에 따라 진행돼요.\n검역관이 마이크로칩과 서류(건강증명서·광견병 항체 검사 결과지·촌충 치료 기록)를 확인해요.\n서류가 완비되고 건강에 이상이 없으면 격리 없이 바로 인도돼요.',
   }),
-  malta: euFamilyOverrides({ label: '몰타' }),
-  portugal: euFamilyOverrides({ label: '포르투갈' }),
+  malta: euFamilyOverrides({ label: '몰타', certIssueBasis: true }),
+  portugal: euFamilyOverrides({ label: '포르투갈', certIssueBasis: true }),
   norway: {
     ...euFamilyOverrides({ label: '노르웨이' }),
     // 노르웨이는 EU 비회원국(EEA) → 한국 재입국 시 EU 반려동물 여권으로 검역증명서를 대체할 수
@@ -3146,8 +3147,8 @@ export const STEP_DESTINATION_OVERRIDES: Record<
       attachmentLabel: '노르웨이 정부 인증 건강증명서',
     },
   },
-  finland: euFamilyOverrides({ label: '핀란드' }),
-  cyprus: euFamilyOverrides({ label: '키프로스' }),
+  finland: euFamilyOverrides({ label: '핀란드', certIssueBasis: true }),
+  cyprus: euFamilyOverrides({ label: '키프로스', certIssueBasis: true }),
   switzerland: {
     ...euFamilyOverrides({
       label: '스위스',
@@ -3639,8 +3640,15 @@ function euFamilyOverrides(opts: {
   /** EU 회원국(24개국)만 true — 출국 전 임상검사 카드에 EU 동물건강증명서(Annex III) 안내를
    *  덧붙인다. 비EU(영국·노르웨이·스위스)는 자체 증명서라 끈다. */
   euAhc?: boolean
+  /** EU 회원국만 true — 항체 검사 대기가 '채혈 → 증명서 발급일 90일'(규정 2026/131).
+   *  영국·노르웨이·스위스·이스라엘은 끈다(종전 문구 유지). destination-config 의
+   *  isEuCertIssueBasisKey 와 같은 집합이어야 한다. */
+  certIssueBasis?: boolean
 }): Partial<Record<string, Partial<StepDefinition>>> {
-  const { label, flightExtraLine, departureDescription, euAhc } = opts
+  const { label, flightExtraLine, departureDescription, euAhc, certIssueBasis } = opts
+  const titerWaitLine = certIssueBasis
+    ? '건강증명서는 광견병 항체 검사 채혈일로부터 90일이 지난 뒤에 발급받아야 해요.'
+    : '광견병 항체 검사 채혈일로부터 3개월이 지난 후에 입국할 수 있어요.'
   const overrides: Partial<Record<string, Partial<StepDefinition>>> = {
     // 광견병 백신 — 1회 + 항체 검사 모델(2차 카드 제외). 생후 12주(84일), 마이크로칩 이후.
     'rabies-vaccine-1': {
@@ -3663,9 +3671,10 @@ function euFamilyOverrides(opts: {
       description: `EU 승인 검사기관에서 광견병 항체 검사를 받으세요.\n\n광견병 접종 후 30일 이상 지나서 검사하세요.\n동물병원을 통해 의뢰할 수 있어요.\n0.5 IU/mL 이상이면 합격이에요.`,
       validationIds: ['eu.titer-min-30days-after-vaccine'],
     },
-    // 항공권 — 채혈 + 3개월(캘린더) 대기. 입력 차단(validateEuEntryDate)과 짝.
+    // 항공권 — EU 회원국은 채혈 + 90일 뒤 증명서 발급, 그 외는 채혈 + 3개월(캘린더) 대기.
+    // 입력 차단(validateEuEntryDate)과 짝.
     'flight-purchase': {
-      description: `${label} 입국 일정에 맞춰 항공권을 구매하세요.\n\n광견병 항체 검사 채혈일로부터 3개월이 지난 후에 입국할 수 있어요.${flightExtraLine ? `\n${flightExtraLine}` : ''}\n항공사에 반려동물 동반 가능 여부를 꼭 확인하세요.`,
+      description: `${label} 입국 일정에 맞춰 항공권을 구매하세요.\n\n${titerWaitLine}${flightExtraLine ? `\n${flightExtraLine}` : ''}\n항공사에 반려동물 동반 가능 여부를 꼭 확인하세요.`,
       cardLine: `${label}에 입국할 수 있어요.`,
       // 3개월은 캘린더 기준(89~92일 가변)이라 고정 일수 earliest 미적용 — 입력 차단이 담당.
       earliest: undefined,
@@ -3748,7 +3757,11 @@ export function resolveStepForDestination(
   if (!destinationKey) return step
   const overrides =
     destinationKey === 'eu'
-      ? euFamilyOverrides({ label: euLabelFromToken(destinationToken), euAhc: true })
+      ? euFamilyOverrides({
+          label: euLabelFromToken(destinationToken),
+          euAhc: true,
+          certIssueBasis: true,
+        })
       : (STEP_DESTINATION_OVERRIDES[destinationKey] ?? archetypeStepOverrides(destinationKey))
   const override = overrides?.[step.id]
   if (!override) return step
@@ -3772,7 +3785,7 @@ function archetypeStepOverrides(
   if (profile?.archetype === 'eu-family') {
     const kw = profile.keywords ?? []
     const label = kw.find((k) => /[가-힣]/.test(k)) ?? kw[0] ?? destinationKey
-    return euFamilyOverrides({ label })
+    return euFamilyOverrides({ label, certIssueBasis: isEuCertIssueBasisKey(destinationKey) })
   }
   return undefined
 }
