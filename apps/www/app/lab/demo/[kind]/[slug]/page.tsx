@@ -38,7 +38,7 @@ export default async function Page({params}: {params: Promise<{kind:string;slug:
   return <>
     <ArticleJsonLd article={article} />
     {(() => {
-      // 준비 순서(시안) — 앱의 내 여정과 같은 단계를 글에 싣는다. 지금은 일본 글만(lib/guide-steps.ts).
+      // 준비 순서(시안) — 앱의 내 여정과 같은 단계를 글에 싣는다. 나라별 총정리 글이면 들어간다(lib/guide-steps.ts).
       const steps = guideSteps(slug, html)
       return <ArticleShell demo article={{...article, html}} steps={steps ? <GuideSteps data={steps} /> : undefined} />
     })()}

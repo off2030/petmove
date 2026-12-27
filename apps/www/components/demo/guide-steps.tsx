@@ -42,18 +42,27 @@ export function GuideSteps({ data }: { data: GuideStepsData }) {
     setDepart(value)
   }
 
-  const steps = data.steps[species].filter((s) => trip === 'round' || !s.roundOnly)
+  // 왕복·편도에 따라 단계가 달라지는 나라만 고르게 한다(편도만 되는 나라·차이가 없는 나라는 숨김).
+  const tripChoice = !data.oneWayOnly && data.steps[species].some((s) => s.roundOnly)
+  const oneWay = data.oneWayOnly || (tripChoice && trip === 'one_way')
+  const steps = data.steps[species].filter((s) => !oneWay || !s.roundOnly)
   const departMs = /^\d{4}-\d{2}-\d{2}$/.test(depart) && Number.isFinite(utc(depart)) ? utc(depart) : null
-  const start = departMs !== null ? departMs - data.minDays * DAY : null
-  const months = Math.round(data.minDays / 30)
-  const startHref = MY_BASE + '/start/?' + planParams({ slug: data.plan, species, depart: departMs !== null ? depart : '', trip })
+  // 최소 준비 기간은 규칙이 전부 확인된 나라만 싣는다(lib/guide-steps.ts 의 FULL_CHAIN).
+  const minDays = data.minDays
+  const start = departMs !== null && minDays !== null ? departMs - minDays * DAY : null
+  const startHref = MY_BASE + '/start/?' + planParams({
+    slug: data.plan, species, depart: departMs !== null ? depart : '', trip: oneWay ? 'one_way' : 'round',
+  })
 
   return (
     <section className="gsteps" aria-labelledby="gsteps-title">
       <h2 id="gsteps-title" data-toc>{data.country} 입국 준비 순서</h2>
       <p className="gsteps-sub">
-        펫무브 앱의 내 여정과 같은 순서예요. 처음부터 준비하면 최소 <b>{data.minDays}일(약 {months}개월)</b>이 걸려요.
-        출국일을 넣으면 단계마다 날짜를 계산해 드려요.
+        펫무브 앱의 내 여정과 같은 순서예요.{' '}
+        {minDays !== null ? <>
+          처음부터 준비하면 최소 <b>{minDays}일(약 {Math.round(minDays / 30)}개월)</b>이 걸려요.
+          출국일을 넣으면 단계마다 날짜를 계산해 드려요.
+        </> : '출국일을 넣으면 기한이 정해진 단계의 날짜를 알려 드려요.'}
       </p>
 
       <div className="gsteps-form">
@@ -61,23 +70,25 @@ export function GuideSteps({ data }: { data: GuideStepsData }) {
           <button type="button" aria-pressed={species === 'dog'} onClick={() => setSpecies('dog')}>강아지</button>
           <button type="button" aria-pressed={species === 'cat'} onClick={() => setSpecies('cat')}>고양이</button>
         </div>
-        <div className="gsteps-seg" role="group" aria-label="여행 유형">
-          <button type="button" aria-pressed={trip === 'round'} onClick={() => setTrip('round')}>왕복</button>
-          <button type="button" aria-pressed={trip === 'one_way'} onClick={() => setTrip('one_way')}>편도</button>
-        </div>
+        {tripChoice && (
+          <div className="gsteps-seg" role="group" aria-label="여행 유형">
+            <button type="button" aria-pressed={trip === 'round'} onClick={() => setTrip('round')}>왕복</button>
+            <button type="button" aria-pressed={trip === 'one_way'} onClick={() => setTrip('one_way')}>편도</button>
+          </div>
+        )}
         <label className="gsteps-date">
           <span>출국일</span>
           <input type="date" value={depart} onChange={(e) => pickDepart(e.target.value)} />
         </label>
       </div>
 
-      {start !== null && today !== null && (
+      {start !== null && minDays !== null && today !== null && (
         <p className={'gsteps-result' + (start < today ? ' late' : '')} role="status">
           {start >= today ? <>
             <b>{fmt(departMs!)}</b> 출국이면, 처음부터 준비할 때 늦어도 <b>{fmt(start)}</b>에는 시작해야 해요.
           </> : <>
             처음부터 준비한다면 <b>{fmt(departMs!)}</b> 출국은 맞추기 어려워요. 오늘 시작하면 가장 빠른 입국일은{' '}
-            <b>{fmt(today + data.minDays * DAY)}</b>이에요. 이미 마친 접종·검사가 있으면 더 일찍 갈 수 있어요.
+            <b>{fmt(today + minDays * DAY)}</b>이에요. 이미 마친 접종·검사가 있으면 더 일찍 갈 수 있어요.
           </>}
         </p>
       )}
@@ -117,7 +128,10 @@ export function GuideSteps({ data }: { data: GuideStepsData }) {
         {departMs !== null ? '이 일정으로 내 여정 만들기' : '내 여정으로 준비 시작하기'} →
       </a>
       <p className="gsteps-note">
-        날짜는 아무 준비도 안 된 상태를 기준으로 한 계산이에요. 내 여정에 실제 접종·검사 날짜를 넣으면 그에 맞춰 다시 계산해요.
+        {minDays !== null
+          ? '날짜는 아무 준비도 안 된 상태를 기준으로, 입국일을 출국일과 같은 날로 보고 계산했어요. '
+          : '날짜는 입국일을 출국일과 같은 날로 보고 계산했어요. '}
+        내 여정에 실제 접종·검사 날짜를 넣으면 그에 맞춰 다시 계산해요.
       </p>
     </section>
   )
