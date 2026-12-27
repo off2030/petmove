@@ -3135,7 +3135,7 @@ export const STEP_DESTINATION_OVERRIDES: Record<
   malta: euFamilyOverrides({ label: '몰타', certIssueBasis: true }),
   portugal: euFamilyOverrides({ label: '포르투갈', certIssueBasis: true }),
   norway: {
-    ...euFamilyOverrides({ label: '노르웨이' }),
+    ...euFamilyOverrides({ label: '노르웨이', certIssueBasis: true }),
     // 노르웨이는 EU 비회원국(EEA) → 한국 재입국 시 EU 반려동물 여권으로 검역증명서를 대체할 수
     // 없다. 한국 QIA 규정은 "EU 회원국에서 발행하고 출발국이 EU 회원국인 경우"만 여권 대체를
     // 허용(2026-07-17 확인). 공통 문구의 'EU 반려동물 여권' 대체 항목 제거.
@@ -3152,16 +3152,17 @@ export const STEP_DESTINATION_OVERRIDES: Record<
   switzerland: {
     ...euFamilyOverrides({
       label: '스위스',
+      certIssueBasis: true,
       flightExtraLine: '반려동물의 스위스 입국은 바젤·제네바·취리히 공항으로만 가능해요.',
     }),
-    // 항공권 — EU 공통(채혈 후 3개월)에 스위스 고유 하한이 하나 더 붙는다. 한국은 스위스가
+    // 항공권 — EU 공통(채혈 90일 뒤 증명서 발급, 2026-12-27 정정)에 스위스 고유 하한이 하나 더 붙는다. 한국은 스위스가
     // 분류한 광견병 위험국이라 **생후 7개월** 미만은 입국 자체가 금지다(BLV). 3개월 대기만
     // 채우면 생후 6개월 20일쯤이라 이 조건이 실제로 더 늦는 경우가 있다 — 둘 중 늦은 날짜가
     // 입국 가능일. 그래서 euFamilyOverrides 의 flight-purchase 를 통째로 덮어쓰고
     // validationIds 에 두 룰을 함께 지목한다(하나만 두면 나머지 경고가 카드 밖으로 샌다).
     'flight-purchase': {
       description:
-        '스위스 입국 일정에 맞춰 항공권을 구매하세요.\n\n광견병 항체 검사 채혈일로부터 3개월이 지난 후에 입국할 수 있어요.\n출국일에 생후 7개월 이상이어야 해요.\n반려동물의 스위스 입국은 바젤·제네바·취리히 공항으로만 가능해요.\n항공사에 반려동물 동반 가능 여부를 꼭 확인하세요.',
+        '스위스 입국 일정에 맞춰 항공권을 구매하세요.\n\n건강증명서는 광견병 항체 검사 채혈일로부터 90일이 지난 뒤에 발급받아야 해요.\n출국일에 생후 7개월 이상이어야 해요.\n반려동물의 스위스 입국은 바젤·제네바·취리히 공항으로만 가능해요.\n항공사에 반려동물 동반 가능 여부를 꼭 확인하세요.',
       cardLine: '스위스에 입국할 수 있어요.',
       earliest: undefined,
       validationIds: ['eu.entry-min-3months-after-titer', 'eu.ch-min-7months-on-departure'],
@@ -3640,8 +3641,8 @@ function euFamilyOverrides(opts: {
   /** EU 회원국(24개국)만 true — 출국 전 임상검사 카드에 EU 동물건강증명서(Annex III) 안내를
    *  덧붙인다. 비EU(영국·노르웨이·스위스)는 자체 증명서라 끈다. */
   euAhc?: boolean
-  /** EU 회원국만 true — 항체 검사 대기가 '채혈 → 증명서 발급일 90일'(규정 2026/131).
-   *  영국·노르웨이·스위스·이스라엘은 끈다(종전 문구 유지). destination-config 의
+  /** EU 회원국·노르웨이·스위스는 true — 항체 검사 대기가 '채혈 → 증명서 발급일 90일'
+   *  (규정 2026/131). 영국·이스라엘은 끈다(종전 문구 유지). destination-config 의
    *  isEuCertIssueBasisKey 와 같은 집합이어야 한다. */
   certIssueBasis?: boolean
 }): Partial<Record<string, Partial<StepDefinition>>> {

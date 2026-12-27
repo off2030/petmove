@@ -49,8 +49,9 @@ import { msgMicrochipBeforeRabies, msgRabiesPrimeMinAge , msgTiterBeforeVaccine 
  *  ① 마이크로칩 ≤ 광견병 1차 접종
  *  ② 1차 접종 ≥ 생후 12주 (84일)
  *  ③ 항체 검사 ≥ 연속 유효한 접종군의 기초접종 + 30일
- *  ④ EU 회원국: 증명서 발급일(임상검사일) ≥ 항체 검사 + 90일 (규정 2026/131, 2026-12-27 확인)
- *     영국·노르웨이·스위스: 입국 ≥ 항체 검사 + 3개월 (캘린더 기준, 90일 아님)
+ *  ④ EU 회원국·노르웨이·스위스: 증명서 발급일(임상검사일) ≥ 항체 검사 + 90일
+ *     (규정 2026/131, 2026-12-27 확인)
+ *     영국: 입국 ≥ 항체 검사 + 3개월 (캘린더 기준, 90일 아님)
  *  ⑤ 출국 시 광견병 면역 유효
  *  ⑥ 내원·증명서 ≤ 출국 전 10일 이내
  *  ⑦ (촌충국가 한정) 촌충구충 24-120시간 (1-5일) 전
@@ -219,9 +220,9 @@ export const EU_CHECKS: ProcedureCheck[] = [
     id: 'eu.entry-min-3months-after-titer',
     country: EU_RABIES_REGIME,
     category: '광견병',
-    title: '항체 검사 후 대기 — EU 는 증명서 발급일까지 90일, 영국·노르웨이·스위스는 입국일까지 3개월',
+    title: '항체 검사 후 대기 — EU·노르웨이·스위스는 증명서 발급일까지 90일, 영국은 입국일까지 3개월',
     description:
-      '① EU 회원국(2026-12-27 확인): RNATT 채혈일로부터 **동물건강증명서 발급일**까지 최소 90일. EU 집행위 안내(규정 2026/131·2026/705) — "not less than 90 days before the date of issue of the animal health certificate accompanying the animal movement". 발급일 = 출국 전 임상검사일(vet_visit_date)로 본다. 임상검사일 미입력이면 입국일(없으면 출국일)이 채혈 + 90일 이후인지만 본다 — 증명서는 입국보다 늦게 발급될 수 없으므로 그보다 빠르면 확정 위반. ② 영국·노르웨이·스위스: 종전대로 채혈일로부터 입국일까지 최소 3개월(캘린더 — 달에 따라 89~92일). 영국은 gov.uk "You must wait 3 months from the date the blood sample was taken before you travel", 노르웨이·스위스는 새 기준 문구 미확인이라 유지. 입국일(entry_date) 입력 시 그 값, 미입력이면 출국일(departure_date)로 대체. id 의 "3months" 는 종전 이름을 그대로 둔 것(연결된 카드·기록이 id 를 참조).',
+      '① EU 회원국(2026-12-27 확인): RNATT 채혈일로부터 **동물건강증명서 발급일**까지 최소 90일. EU 집행위 안내(규정 2026/131·2026/705) — "not less than 90 days before the date of issue of the animal health certificate accompanying the animal movement". 발급일 = 출국 전 임상검사일(vet_visit_date)로 본다. 임상검사일 미입력이면 입국일(없으면 출국일)이 채혈 + 90일 이후인지만 본다 — 증명서는 입국보다 늦게 발급될 수 없으므로 그보다 빠르면 확정 위반. 노르웨이(2026-12-17부터 같은 EEA 규정 적용, Mattilsynet 공지)·스위스(BLV 가 올린 2026/705 서식 증명서에 같은 문구)도 ①과 같다. ② 영국: 종전대로 채혈일로부터 입국일까지 최소 3개월(캘린더 — 달에 따라 89~92일). gov.uk "You must wait 3 months from the date the blood sample was taken before you travel". 입국일(entry_date) 입력 시 그 값, 미입력이면 출국일(departure_date)로 대체. id 의 "3months" 는 종전 이름을 그대로 둔 것(연결된 카드·기록이 id 를 참조).',
     severity: 'warning',
     addedAt: '2026-05-05',
     run: ({ caseRow, destination }) => {
@@ -236,7 +237,7 @@ export const EU_CHECKS: ProcedureCheck[] = [
       const anchorLabel = usingEntry ? '입국일' : '출국일'
       const titers = readTiterEntries(caseRow)
 
-      // ── EU 회원국: 채혈 + 90일 ≤ 증명서 발급일(임상검사일) ──
+      // ── EU 회원국·노르웨이·스위스: 채혈 + 90일 ≤ 증명서 발급일(임상검사일) ──
       if (isEuCertIssueBasis(ctx.destination)) {
         const waitDays = EU_TITER_TO_CERT_ISSUE_DAYS
         const visit = readVetVisitDate(caseRow, destination) || ''
@@ -273,7 +274,7 @@ export const EU_CHECKS: ProcedureCheck[] = [
         return { ok: false, message, offendingPaths }
       }
 
-      // ── 영국·노르웨이·스위스: 채혈 + 3개월(캘린더) ≤ 입국일 ──
+      // ── 영국: 채혈 + 3개월(캘린더) ≤ 입국일 ──
       if (!anchor || titers.length === 0) return SKIP
 
       // 가장 오래된 titer 부터 검사 — 채혈+3개월 ≤ 기준일 이면 통과
