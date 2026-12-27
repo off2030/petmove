@@ -1,0 +1,124 @@
+'use client'
+
+// 가이드 글의 '준비 순서' — 앱의 내 여정과 같은 단계를 글 안에 그린다(시안, 데모판 전용).
+// 단계·설명·기한은 서버(빌드)에서 lib/guide-steps.ts 가 앱의 단계 카탈로그로 만들어 넘긴다.
+// 글자는 전부 처음부터 HTML 에 들어 있고(검색·스크립트 없는 환경), 여기선 고르기·날짜 계산만 한다.
+import { useState } from 'react'
+import type { GuideStep, GuideStepsData } from '@/lib/guide-steps'
+import { planParams } from '@/lib/demo-plan'
+import { MY_BASE } from '@/lib/lab-links'
+
+const DAY = 86400000
+const utc = (ymd: string) => Date.parse(ymd + 'T00:00:00Z')
+const fmt = (ms: number) => {
+  const d = new Date(ms)
+  return `${d.getUTCFullYear()}.${d.getUTCMonth() + 1}.${d.getUTCDate()}`
+}
+
+/** 단계 옆 칩 — 출국일을 넣었으면 날짜로, 아니면 규정 문구로. late = 이미 지난 날짜. */
+function chip(step: GuideStep, depart: number | null, today: number | null) {
+  if (depart !== null) {
+    const late = (days: number) => today !== null && depart + days * DAY < today
+    if (step.due) {
+      const { from, to } = step.due
+      const end = fmt(depart + to * DAY)
+      if (from === undefined) return { text: `${end}까지`, late: late(to) }
+      return { text: from === to ? end : `${fmt(depart + from * DAY)} ~ ${end}`, late: false }
+    }
+    if (step.latest !== null) return { text: `늦어도 ${fmt(depart + step.latest * DAY)}`, late: late(step.latest) }
+  }
+  return step.when ? { text: step.when, late: false } : null
+}
+
+export function GuideSteps({ data }: { data: GuideStepsData }) {
+  const [species, setSpecies] = useState<'dog' | 'cat'>('dog')
+  const [trip, setTrip] = useState<'round' | 'one_way'>('round')
+  const [depart, setDepart] = useState('')
+  // 오늘 날짜는 출국일을 넣은 뒤에만 쓴다 — 서버가 그린 HTML 에는 없으니, 날짜를 고를 때 함께 잡는다.
+  const [today, setToday] = useState<number | null>(null)
+  const pickDepart = (value: string) => {
+    const now = new Date()
+    setToday(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()))
+    setDepart(value)
+  }
+
+  const steps = data.steps[species].filter((s) => trip === 'round' || !s.roundOnly)
+  const departMs = /^\d{4}-\d{2}-\d{2}$/.test(depart) && Number.isFinite(utc(depart)) ? utc(depart) : null
+  const start = departMs !== null ? departMs - data.minDays * DAY : null
+  const months = Math.round(data.minDays / 30)
+  const startHref = MY_BASE + '/start/?' + planParams({ slug: data.plan, species, depart: departMs !== null ? depart : '', trip })
+
+  return (
+    <section className="gsteps" aria-labelledby="gsteps-title">
+      <h2 id="gsteps-title" data-toc>{data.country} 입국 준비 순서</h2>
+      <p className="gsteps-sub">
+        펫무브 앱의 내 여정과 같은 순서예요. 처음부터 준비하면 최소 <b>{data.minDays}일(약 {months}개월)</b>이 걸려요.
+        출국일을 넣으면 단계마다 날짜를 계산해 드려요.
+      </p>
+
+      <div className="gsteps-form">
+        <div className="gsteps-seg" role="group" aria-label="반려동물">
+          <button type="button" aria-pressed={species === 'dog'} onClick={() => setSpecies('dog')}>강아지</button>
+          <button type="button" aria-pressed={species === 'cat'} onClick={() => setSpecies('cat')}>고양이</button>
+        </div>
+        <div className="gsteps-seg" role="group" aria-label="여행 유형">
+          <button type="button" aria-pressed={trip === 'round'} onClick={() => setTrip('round')}>왕복</button>
+          <button type="button" aria-pressed={trip === 'one_way'} onClick={() => setTrip('one_way')}>편도</button>
+        </div>
+        <label className="gsteps-date">
+          <span>출국일</span>
+          <input type="date" value={depart} onChange={(e) => pickDepart(e.target.value)} />
+        </label>
+      </div>
+
+      {start !== null && today !== null && (
+        <p className={'gsteps-result' + (start < today ? ' late' : '')} role="status">
+          {start >= today ? <>
+            <b>{fmt(departMs!)}</b> 출국이면, 처음부터 준비할 때 늦어도 <b>{fmt(start)}</b>에는 시작해야 해요.
+          </> : <>
+            처음부터 준비한다면 <b>{fmt(departMs!)}</b> 출국은 맞추기 어려워요. 오늘 시작하면 가장 빠른 입국일은{' '}
+            <b>{fmt(today + data.minDays * DAY)}</b>이에요. 이미 마친 접종·검사가 있으면 더 일찍 갈 수 있어요.
+          </>}
+        </p>
+      )}
+
+      <ol className="gsteps-list">
+        {steps.map((step, i) => {
+          const c = chip(step, departMs, today)
+          const hasMore = step.more.length > 0 || step.links.length > 0 || !!step.anchor
+          return (
+            <li key={step.id} className="gstep">
+              <span className="gstep-n" aria-hidden>{i + 1}</span>
+              <div className="gstep-b">
+                <div className="gstep-h">
+                  <h3>{step.title}</h3>
+                  {c && <span className={'gstep-when' + (c.late ? ' late' : '')}>{c.text}{c.late ? ' · 지남' : ''}</span>}
+                </div>
+                <p className="gstep-lead">{step.lead}</p>
+                {hasMore && (
+                  <details>
+                    <summary>자세히</summary>
+                    {step.more.length > 0 && <ul>{step.more.map((line) => <li key={line}>{line}</li>)}</ul>}
+                    <div className="gstep-links">
+                      {step.links.map((l) => (
+                        <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer">{l.label} ↗</a>
+                      ))}
+                      {step.anchor && <a href={'#' + step.anchor}>본문에서 더 보기 ↓</a>}
+                    </div>
+                  </details>
+                )}
+              </div>
+            </li>
+          )
+        })}
+      </ol>
+
+      <a className="gsteps-start" href={startHref}>
+        {departMs !== null ? '이 일정으로 내 여정 만들기' : '내 여정으로 준비 시작하기'} →
+      </a>
+      <p className="gsteps-note">
+        날짜는 아무 준비도 안 된 상태를 기준으로 한 계산이에요. 내 여정에 실제 접종·검사 날짜를 넣으면 그에 맞춰 다시 계산해요.
+      </p>
+    </section>
+  )
+}

@@ -153,3 +153,67 @@
 }
 .pg-article .demo-guide-start{display:inline-flex;padding:12px 18px;margin:0 0 20px;color:#fff;
   background:#006da9;border-radius:12px;font-weight:700;font-size:15px}
+
+/* ── 가이드 글의 '준비 순서'(시안) — components/demo/guide-steps.tsx ──
+   앱의 내 여정처럼 세로 선으로 이어진 단계 목록. 글 본문(.prose) 밖에 놓여 본문 규칙을 받지 않는다. */
+.pg-article .gsteps{margin:30px 0 8px;padding:22px 18px 20px;background:var(--surface);
+  border:.5px solid var(--border);border-radius:16px}
+.pg-article .gsteps>h2{font-size:19px;font-weight:700;letter-spacing:-.01em;margin:0;scroll-margin-top:72px}
+.pg-article .gsteps-sub{margin:8px 0 0;font-size:14.5px;line-height:1.7;color:var(--ink2);word-break:keep-all}
+.pg-article .gsteps-sub b{color:var(--ink);font-weight:600}
+.pg-article .gsteps-form{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.pg-article .gsteps-seg{display:inline-flex;padding:3px;background:var(--bg);border-radius:10px}
+.pg-article .gsteps-seg button{border:0;background:transparent;font:inherit;font-size:13.5px;font-weight:600;
+  color:var(--ink2);padding:7px 13px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.pg-article .gsteps-seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);
+  box-shadow:0 0 0 .5px var(--border),0 1px 2px rgba(0,0,0,.06)}
+.pg-article .gsteps-date{display:inline-flex;align-items:center;gap:8px;padding:0 12px;min-height:40px;
+  background:var(--bg);border-radius:10px;font-size:13.5px;font-weight:600;color:var(--ink2)}
+.pg-article .gsteps-date input{border:0;background:transparent;font:inherit;font-weight:600;color:var(--ink);
+  min-height:38px;outline-offset:2px}
+.pg-article .gsteps-result{margin:14px 0 0;padding:12px 14px;background:#E4F4FF;border-radius:12px;
+  font-size:14.5px;line-height:1.65;word-break:keep-all}
+.pg-article .gsteps-result.late{background:var(--yellow-tint)}
+.pg-article .gsteps-result b{font-weight:700}
+.pg-article .gsteps-list{list-style:none;margin:20px 0 0;padding:0}
+.pg-article .gstep{position:relative;display:flex;gap:12px;padding-bottom:18px}
+.pg-article .gstep:last-child{padding-bottom:0}
+/* 단계를 잇는 세로 선 — 번호 동그라미 아래에서 다음 동그라미까지. */
+.pg-article .gstep:not(:last-child)::before{content:"";position:absolute;left:12.5px;top:30px;bottom:2px;
+  width:1px;background:var(--border)}
+.pg-article .gstep-n{flex:0 0 26px;height:26px;border-radius:50%;background:#E4F4FF;color:var(--accent-ink);
+  font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:center;
+  font-variant-numeric:tabular-nums}
+.pg-article .gstep-b{flex:1;min-width:0}
+.pg-article .gstep-h{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-height:26px}
+.pg-article .gstep-h h3{font-size:15.5px;font-weight:700;margin:0;letter-spacing:-.01em}
+.pg-article .gstep-when{font-size:12.5px;font-weight:600;color:var(--accent-ink);background:#E4F4FF;
+  border-radius:999px;padding:2px 9px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pg-article .gstep-when.late{color:#9A6700;background:var(--yellow-tint)}
+.pg-article .gstep-lead{margin:4px 0 0;font-size:14.5px;line-height:1.65;color:var(--ink2);word-break:keep-all}
+.pg-article .gstep details{margin-top:4px}
+.pg-article .gstep summary{display:inline-block;list-style:none;cursor:pointer;font-size:13px;font-weight:600;
+  color:var(--ink3);padding:4px 0}
+.pg-article .gstep summary::-webkit-details-marker{display:none}
+.pg-article .gstep summary::after{content:" ▾"}
+.pg-article .gstep details[open] summary::after{content:" ▴"}
+.pg-article .gstep summary:hover{color:var(--ink2)}
+.pg-article .gstep details ul{list-style:disc;margin:6px 0 0;padding-left:18px;font-size:14px;line-height:1.7;color:var(--ink2)}
+.pg-article .gstep details li{margin:3px 0;word-break:keep-all}
+.pg-article .gstep-links{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:13.5px;font-weight:600}
+.pg-article .gstep-links a{color:var(--accent-ink)}
+.pg-article .gstep-links a:hover{text-decoration:underline;text-underline-offset:2px}
+.pg-article .gsteps-start{display:flex;align-items:center;justify-content:center;margin-top:22px;padding:14px 18px;
+  background:#006da9;color:#fff;border-radius:12px;font-weight:700;font-size:15px}
+.pg-article .gsteps-note{margin:10px 0 0;font-size:12.5px;line-height:1.6;color:var(--ink3);text-align:center;
+  word-break:keep-all}
+/* 구역 바로 뒤 본문 — 첫 소제목 위 여백(본문 규칙은 첫 h2 의 윗선·여백을 없앤다). */
+.pg-article .gsteps+.prose>h2:first-child{margin-top:38px}
+@media(min-width:960px){
+  .pg-article .gsteps{padding:26px 26px 24px}
+  .pg-article .gsteps>h2{font-size:23px}
+  .pg-article .gsteps-sub,.pg-article .gsteps-result{font-size:16px}
+  .pg-article .gstep-h h3{font-size:17.5px}
+  .pg-article .gstep-lead{font-size:16px}
+  .pg-article .gstep details ul{font-size:15px}
+}

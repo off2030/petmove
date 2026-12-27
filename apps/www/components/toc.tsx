@@ -8,8 +8,10 @@ export function Toc() {
   useEffect(() => {
     const p = document.querySelector('.prose')
     if (!p || p.querySelector('.toc')) return
-    let hs = p.querySelectorAll('h2')
-    if (hs.length < 3) hs = p.querySelectorAll('h3')
+    // 본문이 둘로 갈려 있을 수 있다(사이에 준비 순서 구역, article-shell.tsx) — 글 전체에서 모은다.
+    const root = p.parentElement ?? p
+    let hs = root.querySelectorAll('.prose h2, h2[data-toc]')
+    if (hs.length < 3) hs = root.querySelectorAll('.prose h3')
     if (hs.length < 3) return
     const t = document.createElement('nav')
     t.className = 'toc'

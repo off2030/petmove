@@ -4,6 +4,8 @@ import { ArticleShell } from '@/components/article-shell'
 import { LabFooter } from '@/components/lab/lab-chrome'
 import { DEMO_MY_URL, DEMO_URL } from '@/lib/lab-links'
 import { getArticle, listSlugs } from '@/lib/content'
+import { guideSteps } from '@/lib/guide-steps'
+import { GuideSteps } from '@/components/demo/guide-steps'
 
 export const dynamicParams = false
 export function generateStaticParams() {
@@ -35,7 +37,11 @@ export default async function Page({params}: {params: Promise<{kind:string;slug:
   const html = article.html.replace(/href="\/(docs|blog)\/(?!pet-transport-quote\/)/g, 'href="/lab/demo/$1/')
   return <>
     <ArticleJsonLd article={article} />
-    <ArticleShell demo article={{...article, html}} />
+    {(() => {
+      // 준비 순서(시안) — 앱의 내 여정과 같은 단계를 글에 싣는다. 지금은 일본 글만(lib/guide-steps.ts).
+      const steps = guideSteps(slug, html)
+      return <ArticleShell demo article={{...article, html}} steps={steps ? <GuideSteps data={steps} /> : undefined} />
+    })()}
     <div className="pg"><LabFooter home={DEMO_URL} my={DEMO_MY_URL}/></div>
   </>
 }
