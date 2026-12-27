@@ -2,6 +2,7 @@
 // 빌드 때 읽어 글에 싣는다. 규정 숫자(간격·기한)를 여기서 다시 적지 않는다 — 카탈로그가 출처다.
 // 서버(빌드)에서만 부른다: 카탈로그 전체를 브라우저에 싣지 않는다.
 import {
+  APP_SUPPORTED_DESTINATION_KEYS,
   DESTINATION_OVERRIDES,
   JOURNEY_STEP_CATALOG,
   findDestinationKey,
@@ -160,11 +161,15 @@ function anchorFor(stepId: string, heads: readonly (readonly [string, string])[]
   return (pair && heads.find(([title]) => pair[1].test(title))?.[1]) ?? null
 }
 
-/** 이 글에 실을 준비 순서. 나라별 총정리 글(<나라>-pet-travel-guide)이고 앱에 그 나라 단계가 있을 때만. */
+/**
+ * 이 글에 실을 준비 순서. 나라별 총정리 글(<나라>-pet-travel-guide)이고 **앱에서 고를 수 있는 나라**일 때만.
+ * 앱에 아직 구성이 끝나지 않은 나라(인도)는 카탈로그가 기본 틀을 돌려준다 — 다른 나라용 문구가 섞여
+ * 본문과 전혀 다른 절차가 실리므로 싣지 않는다(2026-12-27 본문 대조에서 발견).
+ */
 export function guideSteps(slug: string, html: string): GuideStepsData | null {
   const country = COUNTRIES.find((c) => countryGuideSlug(c) === slug)
   const key = country && findDestinationKey(country.ko)
-  if (!country || !key) return null
+  if (!country || !key || !APP_SUPPORTED_DESTINATION_KEYS.includes(key)) return null
   const heads = headings(html)
   const full = FULL_CHAIN.has(country.slug)
   let minDays = 0
