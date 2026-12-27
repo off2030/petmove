@@ -600,7 +600,16 @@ function DeskPane({
         background: surface ? 'var(--pm-surface)' : undefined,
       }}
     >
-      <div style={{ height: '100%', overflowY: 'auto', overscrollBehaviorY: 'contain' }}>
+      {/* 스크롤 막대 자리는 늘 비워 둔다 — 내용이 짧은 화면(서류 상세)만 막대가 없어 16px 넓게 그려지면
+          탭을 오갈 때 카드 오른쪽 끝이 들쭉날쭉하다. */}
+      <div
+        style={{
+          height: '100%',
+          overflowY: 'auto',
+          overscrollBehaviorY: 'contain',
+          scrollbarGutter: 'stable',
+        }}
+      >
         {children}
       </div>
     </div>
@@ -669,6 +678,25 @@ function Split({
       )}
       {/* 오른쪽 칸에선 '뒤로 가기'가 필요 없다 — 목록이 바로 옆에 있다. */}
       <style>{`.pm-desk-detail .pm-back-link { display: none !important; }`}</style>
+      {/* 탭마다 오른쪽 칸의 첫 줄 위치가 달랐다(준비 132 · 서류 144 · 내 정보 150px, 좌우도 20/24px).
+          화면 부품마다 '뒤로 가기' 아래 여백이 다른데, 뒤로 가기를 숨기면 그 차이만 남기 때문이다.
+          나란히 볼 때만 왼쪽 목록의 제목 줄(위 32px · 높이 28px · 좌우 24px)에 맞춘다 — 부품은 그대로 둔다. */}
+      <style>{`
+        @media (min-width: 960px) {
+          .pm-desk-detail > div > div > .pm-fade-up { padding-top: 32px !important; }
+          .pm-desk-detail > div > div > .pm-fade-up > div:has(> .pm-back-link) {
+            padding-left: 24px !important;
+            padding-right: 24px !important;
+          }
+          .pm-desk-detail .pm-back-link + * {
+            margin-top: 0 !important;
+            min-height: 28px;
+            display: flex;
+            align-items: center;
+          }
+          .pm-desk-detail .pm-back-link + * + * { margin-top: 20px !important; }
+        }
+      `}</style>
       <DeskPane className="pm-desk-list">{left}</DeskPane>
       <div className="pm-detail-pane" style={{ minWidth: 0, height: '100%', borderLeft: '.5px solid var(--pm-line)' }}>
         <DropZone enabled={dropUpload}>
