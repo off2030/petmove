@@ -4,12 +4,76 @@
 
 - 대상: 나라별 총정리 글 61개(유럽 통합 글 제외). 준비 순서는 왕복·강아지 기준에 고양이용 설명을 덧붙여 대조.
 - 방법: 나라마다 준비 순서와 본문 전문을 한 파일에 나란히 놓고 끝까지 읽어 대조. 아래 인용문은 모두 원문에 글자 그대로 있는지 기계로 확인함.
-- **어느 쪽이 맞는지는 판정하지 않았다.** 실제 규정을 다시 찾아본 것이 아니라 "두 글이 서로 다르다"는 사실만 적었다.
+- 1·2장은 "두 글이 서로 다르다"는 사실만 적은 것이고 어느 쪽이 맞는지는 적지 않았다. **정면으로 다른 25건만 공식 자료로 확인해 바로 아래 "판정" 장에 따로 적었다.** 나머지 245건은 판정하지 않은 상태 그대로다.
 - 낱말만 다른 것(이식/삽입 등), 한쪽이 더 자세할 뿐인 것, 준비 순서의 귀국 단계가 본문에 없는 것은 넣지 않았다.
 - 인도는 앱에 구성이 끝나지 않은 나라라 준비 순서가 기본 틀(다른 나라용 문구)로 나오고 있었다 — 대조 직후 인도 글에서는 준비 순서를 뺐다. 아래 인도 항목은 그 근거로 남긴다.
 - 필리핀의 준비 순서는 2027년 1월 시행 규정 기준이고, 본문은 그 이전 기준으로 쓰여 있다.
 
 찾은 것 270건 — 내용이 다름 107 · 순서가 다름 8 · 본문에만 있음 122 · 준비 순서에만 있음 33
+
+## 판정 — 정면으로 다른 항목을 공식 자료로 확인 (2026-12-27)
+
+두 글이 서로 반대되는 말을 하는 항목만 골라 그 나라 정부(또는 그 규정을 그대로 옮긴 다른 나라 정부) 자료의 원문과 맞춰 봤다. 25건 중 **준비 순서(앱)가 맞음 15 · 본문이 맞음 9 · 확정 못 함 1**.
+
+- "원문"은 2026-12-27에 직접 열어 읽은 문장이다. 직접 열지 못하고 검색 결과에 실린 문장으로만 본 것은 "(검색 결과로만 확인)"이라고 적었다.
+- 고친 것은 없다. 이 장은 어느 쪽을 고쳐야 하는지만 적는다.
+
+### 가. 준비 순서(앱)가 맞다 — 본문을 고쳐야 함 (15건)
+
+| 나라 | 쟁점 | 준비 순서 | 본문 | 공식 자료 원문 |
+| --- | --- | --- | --- | --- |
+| 필리핀 | 광견병 항체검사 | 신청 전 필수 | 입국에는 필수 아님 | BAI 안내: "All dogs or cats entering the Philippines must receive a result that must be equal to or greater than 0.5 IU/ml." · "Effective January 1, 2027, all Sanitary and Phytosanitary Import Clearance applications approved for dogs and cats must follow the guidelines prescribed in this Circular." |
+| 필리핀 | 신청 최소 나이 | 18주 | 120일 | BAI 회람 60호: "The animal/s must be a minimum of 18 weeks of age at the time of SPSIC application." |
+| 필리핀 | 채혈은 접종 30일 뒤 | 필수 | 권장 | BAI 안내: "The blood sample must be drawn at least 30 days after the initial rabies vaccination of the dog or cat" |
+| 필리핀 | 외부 기생충 치료·시기 | 필수, 신청일~도착일 유효 | 외부는 권장, 신청 91~7일 전 | BAI 회람 60호: "Internal and external parasite treatment should be administered to the animal/s and shall remain valid until the date of arrival into the Philippines." · 안내: "No specific treatment or waiting period is required" |
+| 필리핀 | 본문에만 있는 옛 요건 3가지 | (없음) | 종합백신 의무 · 최대 3마리 · 접종 후 14일(신청)·21일(입국) 대기 | BAI 안내: "the Philippines only requires the dog or cat to have a valid rabies vaccination" · "There is no restriction in the quantity of animals" · 14일·21일 대기 조항은 새 안내에 없음 |
+| 싱가포르 | 고양이 라이선스 | 필요 | 불필요 | AVS: "To import a dog or cat, you must obtain a dog or cat licence before applying for an import licence." |
+| 싱가포르 | 한국 수출 검역 기한 | 출국 7일 이내 | 10일 이내 | AVS: "Between 2 and 7 days of export, send your dog or cat for parasite treatments and complete the veterinary health certificate." (같은 증명서의 4항을 수출국 정부 수의사가 확인) |
+| 호주 | 한국 수출 검역 기한 | 출국 5일 이내 | 10일 이내 | DAFF 8.3(정부 수의사 확인): "Within 5 days before your dog’s export date. For example, if the date of export is 30 January, the earliest date the health certificate can be endorsed is 25 January." |
+| 호주 | 180일을 세는 첫날 | 검체가 검사기관에 도착한 날 | 채혈일 | DAFF: "Your dog cannot be exported to Australia for at least 180 days after the RNATT sample arrives at the laboratory." |
+| 튀르키예 | 출국 전 임상검사 | 2일 이내 | 10일 이내 | 영국 정부의 튀르키예행 수출 안내(3818, 2023-10-26 개정): "The inspection must be carried out not more than 24 hours prior to the proposed date of export." · 튀르키예 농림부 안내는 "여행 2일 이내 증명서 발급"(이 부분만 검색 결과로 확인 — 농림부 사이트는 응답 없음). 10일의 근거는 찾지 못함 |
+| 하와이 | 광견병 1·2차 간격 | 31일 이상 | 30일 이상 | 하와이 체크리스트 1: "The rabies vaccines must have been administered more than 30 days apart." (30일 "초과" = 31일째부터) |
+| 하와이 | 기생충 치료 14일 | 도착일 기준, 외부(진드기)만 | 출국일 기준, 내부·외부 | 하와이 체크리스트 1: "A veterinarian must treat the pet for ticks with a product containing a long-acting product labeled to kill ticks ... within 14 days of arrival" (내부 기생충 요건은 없음) |
+| 영국 | 항체검사 기관 | EU 승인 기관 | 영국 승인 기관 | gov.uk: "Your vet must send the blood sample to an EU-approved blood testing laboratory from either inside the EU or outside the EU." |
+| 남아공 | 바베시아 검사 조합 | (IFAT 또는 ELISA) + (도말 또는 PCR) | (IFAT 또는 ELISA) + PCR 필수 | 남아공 증명서를 풀이한 미국 농무부 안내: "TWO tests: a. EITHER Immunoflouresence antibody test OR ELISA using the BgTRAP antigen; AND b. EITHER Giemsa blood smear OR Real-time PCR" |
+| 남아공 | 외부 기생충 처치 | 출국 30일 이내 | 검사일부터 출국일까지 유지 | 같은 안내: "the animals must be treated with an effective acaricide, and with insect repellent, registered in South Africa within 30 days before departure." |
+
+- 필리핀: 2026-12-31까지 승인된 허가는 옛 기준으로 60일 유효기간 안에 입국할 수 있다("If your SPSIC was approved on or before December 31, 2026, you may still ship out ... without the required RNATT"). 그 뒤로는 본문이 통째로 옛 기준이 된다.
+- 남아공: 남아공 정부 사이트(dalrrd)는 응답이 없어, 남아공 증명서 서식을 그대로 풀이한 미국 농무부 문서로 확인했다. 개별 수입 허가서에 적힌 조건이 우선이다.
+
+### 나. 본문이 맞다 — 준비 순서(앱)를 고쳐야 함 (9건)
+
+| 나라 | 쟁점 | 준비 순서 | 본문 | 공식 자료 원문 |
+| --- | --- | --- | --- | --- |
+| EU 전체(이탈리아 글에서 발견) | 항체검사 후 대기 | 채혈 3개월 뒤 **입국** | 채혈부터 **증명서 발급일**까지 90일 | EU 집행위: "not less than 90 days before the date of issue of the animal health certificate accompanying the animal movement." |
+| EU 전체(이탈리아 글) | 증명서 10일 | 출국 전 10일 이내 검진 | 발급일부터 10일 이내 입국 검사 | EU 집행위: "valid for 10 days from the date of issue by the official veterinarian until the date of the documentary and identity checks at the travellers' points of entry" |
+| EU 20개국 | 비상업 이동 선언문 | (없음) | 증명서에 첨부 | EU 집행위: "a written declaration completed by the owner or an authorised person ... regarding the non-commercial nature of the movement." |
+| EU(아일랜드 글) | 귀국 때 EU 반려동물 여권 | 대체 서류로 인정 | 2026-04-22부터 EU 거주자에게만 발급 → 한국 거주자는 해당 없음 | 영국 정부 공지·EU 규정 2026/131: EU 여권은 주 거주지가 EU 안인 보호자에게만 발급 (검색 결과로만 확인) |
+| 영국 | 입국 서류 | 별지 제25호만 적음 | GB 반려동물 건강증명서 | gov.uk: "Your pet must enter Great Britain within 10 days of the pet health certificate being issued." (별지 제25호는 한국 병원 서류이고, 영국에 내는 것은 이 증명서) |
+| 뉴질랜드 | 개 인플루엔자(CIV) | 백신 접종 | 백신 또는 검사 | MPI 수입위생기준 2.9(2): "a) The dog must be fully vaccinated ... between 12 months and 14 days before the date of shipment ... or b) The dog must be subjected to a test ... with a negative result on a sample collected in the 10 days before the date of shipment." |
+| 하와이 | 항체검사 기관 | USDA 승인 기관 | 하와이 지정 기관 | 하와이 체크리스트 1: "Have the test done at an approved lab (Auburn University (AU), Kansas State University (KSU), University of Missouri (MU) or the DOD Food Analysis and Diagnostic Laboratory in Texas(DOD)" — USDA 승인이라는 말은 없음. 단 본문 목록에도 미주리 대학이 빠져 있어 본문도 보충 필요 |
+| 하와이 | 입국 신청 기한 | 도착 10일 전 | 이웃 섬 공항은 30일 전 | 하와이 검역소: 호놀룰루 "NO LESS THAN 10 DAYS BEFORE PET ARRIVES" · 이웃 섬 "30 days or more ahead of the planned arrival" (준비 순서는 호놀룰루만 적음) |
+| 괌 | 수입 허가 신청 기한 | 출국 30일 전 | 도착 30일 전 | 괌 농무부: "all required import documents must be submitted at least 30 days prior to the intended arrival date." |
+
+- **EU 항체검사 대기가 가장 무겁다.** 앱의 점검 규칙(`packages/domain/src/procedure-checks/eu.ts`)이 "채혈 → 입국 3개월"로 세고 있어 EU 모든 나라에 해당한다. 증명서는 입국 전 10일 안에 발급되므로, 채혈 3개월 뒤 입국으로 일정을 잡으면 증명서 발급일에는 90일이 안 될 수 있다(예: 6/1 채혈, 9/2 입국, 8/25 발급 → 85일). 영국은 EU 규정과 달리 지금도 "You must wait 3 months from the date the blood sample was taken before you travel."(gov.uk)이라 영국은 그대로 둔다.
+- 싱가포르의 "채혈 90일" 기준일도 원문은 입국이 아니라 수출일이다("at least 90 days and within 12 months prior to the date of export", AVS). 준비 순서의 "입국할 수 있어요"는 본문("출국일까지") 쪽으로 맞추는 것이 원문에 가깝다. 당일 도착이라 실제 날짜 차이는 거의 없어 건수에는 넣지 않았다.
+
+### 다. 확정하지 못함 (1건)
+
+- **괌 → 한국 귀국 서류의 배서 기관.** 준비 순서는 "USDA APHIS 승인(VEHCS)", 본문은 "괌 농무부 준주 수의관 배서". 미국 농무부의 한국행 안내는 "issued by a USDA Accredited Veterinarian and endorsed by USDA-APHIS within 30 days of export"라고 하고, 괌 농무부 페이지에는 "Outgoing Health Certificates require a minimum of 24-hour turnaround time M-F"라고만 있다. 괌에서는 괌 농무부 창구가 이 배서를 처리하는 것으로 보이지만, 누구 이름으로 배서하는지 적힌 문서는 찾지 못했다. 괌 농무부(quarantine@doag.guam.gov)에 물어야 확정된다.
+
+### 출처
+
+- 필리핀 BAI 안내: https://www.bai.gov.ph/Stakeholders/NewPetImport · 회람 60호(2026-10-26): https://www.bai.gov.ph/Issuances/DownloadFile?Id=LI000898
+- 싱가포르 AVS(2026-12-01 갱신): https://avs.nparks.gov.sg/pets/importing-exporting-a-pet/import/dogs-and-cats/
+- 호주 DAFF 3그룹 개 안내: https://www.agriculture.gov.au/biosecurity-trade/cats-dogs/how-to-import/step-by-step-guides/category-3-step-by-step-guide-for-dogs
+- 튀르키예: 영국 정부 수출증명서 3818 안내 https://assets.publishing.service.gov.uk/media/5bc74e09ed915d0af5068e38/3818NFG.pdf · 농림부 https://vskn.tarimorman.gov.tr/ataturk/Link/16/Kedi-Kopek-Seyahati
+- 하와이 검역소: https://dab.hawaii.gov/ai/?p=1962 · 체크리스트 1 https://dab.hawaii.gov/ai/files/2023/06/Checklist-1-06.13.2023.pdf
+- 영국: https://www.gov.uk/bring-pet-to-great-britain/rabies-blood-tests · https://www.gov.uk/bring-pet-to-great-britain/great-britain-pet-health-certificate
+- 남아공(미국 농무부 풀이): https://www.aphis.usda.gov/sites/default/files/south-africa-dog-guidance.pdf
+- EU 집행위: https://food.ec.europa.eu/animals/live-animal-movements/dogs-cats-and-ferrets/bringing-pet-eu-non-eu-country_en
+- 뉴질랜드 MPI 수입위생기준(2026): https://www.mpi.govt.nz/dmsdocument/71909-Cats-and-Dogs-2026-Import-Health-Standard
+- 괌 농무부: https://doag.guam.gov/animal-health-animal-control/ · 미국 농무부 한국행: https://www.aphis.usda.gov/pet-travel/us-to-another-country-export/pet-travel-us-korea
 
 ## 1. 여러 나라에 똑같이 반복되는 것
 
