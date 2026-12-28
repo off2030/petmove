@@ -5,8 +5,8 @@
 .pm-app-root,.my-loading,.my-login{--pm-host-top:56px}
 @media(min-width:760px){.pm-app-root,.my-loading,.my-login{--pm-host-top:60px}}
 
-/* 고객 화면 겉틀의 폭 — 데모 윗줄·홈(demo.css 의 1200px)과 같은 값. */
-.pm-app-root{--pm-host-max:1200px}
+/* 고객 화면 겉틀의 폭 — 데모 윗줄·홈(demo.css 의 1280px)과 같은 값. */
+.pm-app-root{--pm-host-max:1280px}
 
 /* 내 여정에선 바깥 페이지가 스크롤할 것이 없다(안쪽 칸이 각자 스크롤한다). 스크롤 막대 자리는
    홈과 같게 남겨 윗줄이 좌우로 움찔하지 않게 한다. */

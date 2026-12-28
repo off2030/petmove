@@ -218,7 +218,16 @@
   .pg-article .gstep details ul{font-size:15px}
 }
 
-/* 데모 전체 틀 폭 — 1080 → 1200 (2026-12-28). 윗줄·홈·가이드 목록·푸터가 함께 넓어진다.
+/* 데모 전체 틀 폭 — 1080 → 1280 (2026-12-28). 윗줄·홈·가이드 목록·푸터가 함께 넓어진다.
    글 본문(.article 720/780)은 읽기 폭이라 그대로 둔다. 내 여정은 my.css 의 --pm-host-max.
    demo.css 는 데모를 벗어나도 남아 있을 수 있어, 데모 윗줄(.demo-top)이 있는 화면으로 한정한다. */
-body:has(.demo-top) .container,body:has(.demo-top) .lbh-in{max-width:1200px}
+body:has(.demo-top) .container,body:has(.demo-top) .lbh-in{max-width:1280px}
+/* 넓어진 폭에서 헐렁해지는 줄만 칸 수를 늘린다(틀이 1200px 를 넘는 화면부터).
+   가이드 목록: 인기 가이드 2칸 → 3칸, 나라 버튼 6칸 → 8칸. 홈: 주제별 가이드 세 묶음을 나란히. */
+@media(min-width:1240px){
+  body:has(.demo-top) .pg-hub .feat{grid-template-columns:repeat(3,minmax(0,1fr))}
+  body:has(.demo-top) .pg-hub .cgrid{grid-template-columns:repeat(8,1fr)}
+  body:has(.demo-top) .pg-demo .two{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+  body:has(.demo-top) .pg-demo .topics{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+  body:has(.demo-top) .pg-demo .topics a{word-break:keep-all}
+}
