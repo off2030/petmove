@@ -233,7 +233,72 @@ body:has(.demo-top) .container,body:has(.demo-top) .lbh-in{max-width:1280px}
 @media(min-width:1240px){
   body:has(.demo-top) .pg-hub .feat{grid-template-columns:repeat(3,minmax(0,1fr))}
   body:has(.demo-top) .pg-hub .cgrid{grid-template-columns:repeat(8,1fr)}
-  body:has(.demo-top) .pg-demo .two{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+  body:has(.demo-top) .pg-demo .two{grid-template-columns:minmax(0,4fr) minmax(0,8fr)}
   body:has(.demo-top) .pg-demo .topics{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
   body:has(.demo-top) .pg-demo .topics a{word-break:keep-all}
+}
+
+/* 홈 화면 PC 글자·간격 (2026-12-28) — 폰용 치수(12.5~14px)가 1280px 틀에서 작게 떠 보여
+   PC 폭(960px~)에서만 한 단계씩 키운다. 폰·태블릿은 그대로. `.pg.pg-demo` = 데모 홈 본문만
+   (윗줄은 .pg 가 없고, 가이드·문의는 .pg-hub 라 닿지 않는다).
+   소제목은 28px 하나로 맞춘다(전엔 구역마다 24 · 22px 로 달랐다). 구역 위아래 여백 46 → 68px. */
+@media(min-width:960px){
+  .pg.pg-demo .lhero{padding:76px 0 64px}
+  .pg.pg-demo .lhero .eyebrow{font-size:13.5px;padding:6px 14px}
+  .pg.pg-demo .lhero h1{font-size:48px}
+  .pg.pg-demo .lhero .lead{font-size:18.5px}
+  .pg.pg-demo .qsearch input{font-size:17px}
+  .pg.pg-demo .seg button{font-size:15px}
+  .pg.pg-demo .qdate span{font-size:14px}
+  .pg.pg-demo .popular button{font-size:15px;padding:8px 16px}
+
+  .pg.pg-demo .ltrust .container > div{padding:24px 6px}
+  .pg.pg-demo .ltrust b{font-size:26px}
+  .pg.pg-demo .ltrust span{font-size:14.5px}
+
+  .pg.pg-demo .lsec{padding:68px 0}
+  .pg.pg-demo .dhead h2,.pg.pg-demo .clinic h2,.pg.pg-demo .sec-head h2{font-size:28px}
+  .pg.pg-demo .dhead p{font-size:17px}
+  .pg.pg-demo .sec-head{margin-bottom:20px}
+  .pg.pg-demo .sec-head a{font-size:15px}
+
+  .pg.pg-demo .ways{gap:18px}
+  .pg.pg-demo .way{padding:26px}
+  .pg.pg-demo .way-tag{font-size:13.5px}
+  .pg.pg-demo .way-rec{font-size:13px}
+  .pg.pg-demo .way h3{font-size:21px;margin-top:16px}
+  .pg.pg-demo .way-d{font-size:15.5px}
+  .pg.pg-demo .way li{font-size:15px}
+  .pg.pg-demo .way-far{font-size:14.5px;padding:13px 15px}
+  .pg.pg-demo .way-far b{font-size:15px}
+  .pg.pg-demo .way .btn-main,.pg.pg-demo .way .btn-line{font-size:15.5px;padding:15px 18px;margin-top:20px}
+  .pg.pg-demo .ways-sub{font-size:14.5px;margin-top:22px}
+
+  .pg.pg-demo .dkick{font-size:13.5px}
+  .pg.pg-demo .clinic-p{font-size:16.5px}
+  .pg.pg-demo .clinic-dl dt,.pg.pg-demo .clinic-dl dd,.pg.pg-demo .clinic-dl a{font-size:15.5px}
+  .pg.pg-demo .clinic-map{font-size:15.5px}
+  .pg.pg-demo .clinic-options h3{font-size:21px}
+  .pg.pg-demo .clinic-step b{font-size:17px}
+  .pg.pg-demo .clinic-options .clinic-step p{font-size:15.5px}
+  .pg.pg-demo .clinic-options > p,.pg.pg-demo .clinic-options > a{font-size:16px}
+
+  .pg.pg-demo .tiers{gap:18px}
+  .pg.pg-demo .tier{padding:22px}
+  .pg.pg-demo .tier-t{font-size:19px}
+  .pg.pg-demo .tier-s{font-size:14px}
+  .pg.pg-demo .tier .chips a{font-size:15px;padding:7px 15px}
+
+  .pg.pg-demo .dreviews{gap:18px}
+  .pg.pg-demo .drev{padding:24px}
+  .pg.pg-demo .drev-n{font-size:15.5px}
+  .pg.pg-demo .drev-m{font-size:13.5px}
+  .pg.pg-demo .drev > p{font-size:15.5px}
+
+  .pg.pg-demo .news a{font-size:15.5px;padding:16px 18px}
+  .pg.pg-demo .news .when{font-size:14px}
+  .pg.pg-demo .topic-t{font-size:13.5px}
+  .pg.pg-demo .topics a{font-size:15px}
+
+  .pg.pg-demo .final p{font-size:17px}
 }
