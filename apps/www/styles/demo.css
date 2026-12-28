@@ -33,11 +33,13 @@
   /* ── 준비하는 세 가지 방법 ── */
   .ways{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
   .way{background:#fff;border:0.5px solid var(--border);border-radius:18px;padding:20px;display:flex;flex-direction:column}
-  .way-offline{border:1.5px solid var(--ink)}
+  /* 강약 — 추천(오프라인 올케어)이 가장 세고, 온라인 안심케어가 그다음, 무료 직접 준비가 가장 약하다.
+     색이 채워진 버튼은 추천 카드 하나뿐이다(이전엔 무료 카드에만 있었다). */
+  .way-offline{border:2px solid var(--accent);box-shadow:0 14px 34px rgba(0,109,169,.16)}
   .way-h{display:flex;align-items:center;gap:9px}
   .way-i{width:38px;height:38px;border-radius:11px;background:var(--yellow-tint);color:var(--ink);display:flex;align-items:center;justify-content:center;font-size:19px}
   .way-tag{font-size:12.5px;font-weight:600;color:var(--ink2)}
-  .way-rec{margin-left:auto;font-size:11.5px;font-weight:700;color:#fff;background:var(--ink);border-radius:999px;padding:3px 10px}
+  .way-rec{margin-left:auto;font-size:12.5px;font-weight:700;color:#fff;background:var(--accent);border-radius:999px;padding:4px 12px}
   .way h3{font-size:18px;margin:14px 0 5px;font-weight:700;letter-spacing:-.01em}
   .way-d{font-size:14px;color:var(--ink2);margin:0;line-height:1.55}
   .way ul{list-style:none;margin:14px 0 0;padding:14px 0 0;border-top:0.5px solid var(--border);display:flex;flex-direction:column;gap:7px}
@@ -47,6 +49,8 @@
   .way-far b{display:block;font-size:13.5px;color:var(--ink);margin-bottom:2px}
   .way-far.plain{background:var(--bg);color:var(--ink2)}
   .way .btn-main,.way .btn-line{margin-top:16px}
+  .way-online .btn-line{border:1px solid var(--accent);color:var(--accent);font-weight:600}
+  .way-self .btn-line{color:var(--ink2)}
   .way > :nth-last-child(2){margin-bottom:auto}
   .ways-sub{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;margin-top:16px;font-size:13px;color:var(--ink2)}
   .ways-sub a{display:inline-flex;align-items:center;gap:5px;color:var(--ink2)}
@@ -142,6 +146,8 @@
     .paths .path:first-child{height:auto}
   }
   @media(max-width:759px){
+    /* 폰에선 카드가 세로로 쌓인다 — 추천 카드를 맨 위로. */
+    .way-offline{order:-1}
     .mobile-start{display:flex;margin-top:14px}
     .paths .path:first-child{display:none}
     .qopts .seg{flex:1}

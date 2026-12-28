@@ -315,12 +315,13 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
                     {CLINIC.address}
                   </p>
                 )}
+                {/* 버튼 강약 — 색을 채운 버튼은 추천 카드(오프라인 올케어)에만 준다. */}
                 {w.key === 'self' ? (
-                  <Link className="btn-main" href={start}>
+                  <Link className="btn-line" href={start}>
                     웹에서 시작하기 <i className="ti ti-arrow-right" />
                   </Link>
                 ) : (
-                  <a className="btn-line" href={CONTACT.kakao} target="_blank" rel="noopener">
+                  <a className={w.key === 'offline' ? 'btn-main' : 'btn-line'} href={CONTACT.kakao} target="_blank" rel="noopener">
                     <i className="ti ti-message-circle" /> {w.key === 'online' ? '온라인 서류 상담' : '방문 준비 상담'}
                   </a>
                 )}
