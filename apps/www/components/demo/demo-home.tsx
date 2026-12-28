@@ -345,7 +345,7 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
 
       <section className="lsec alt" id="clinic">
         <div className="container clinic">
-          <div>
+          <div className="clinic-copy">
             <div className="dkick">운영 병원</div>
             <h2>동물병원이 직접 운영해요</h2>
             <p className="clinic-p">
@@ -371,8 +371,19 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
               병원 위치 보기 <i className="ti ti-chevron-right" />
             </a>
           </div>
+          {/* 병원 사진 — 접수대(크게) · 건물 외관 · 벽 간판. 원본은 병원 인테리어 촬영본(2025-11),
+              public/img/clinic 의 파일은 잘라서 위치 정보 없이 다시 저장한 것. PC 에선 왼쪽 칸. */}
+          <div className="clinic-photos">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="big" src="/img/clinic/reception.webp" alt={`${CLINIC.name} 접수대`} width={1600} height={900} loading="lazy" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/img/clinic/exterior.webp" alt={`${CLINIC.name} 건물 외관`} width={960} height={700} loading="lazy" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/img/clinic/sign.webp" alt={`병원 안 벽의 ${CLINIC.name} 글자`} width={960} height={720} loading="lazy" />
+          </div>
           <div className="clinic-options">
             <h3>수의사가 어떻게 도와주나요?</h3>
+            <div className="clinic-steps">
             <div className="clinic-step">
               <i className="ti ti-calendar-plus" aria-hidden="true" />
               <div><b>출국 전 일정을 함께 짜요</b>
@@ -382,6 +393,7 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
               <i className="ti ti-heart-plus" aria-hidden="true" />
               <div><b>병원 방문부터 서류 준비까지</b>
                 <p>진료와 검사 후에는 목적지에 맞춰 증명서와 신청 서류를 준비해요.</p></div>
+            </div>
             </div>
             <p>방문이 어렵다면 가까운 병원에서 검사하고 온라인으로 서류 검토만 의뢰할 수 있어요.</p>
             <Link href="/lab/demo/contact/">상담 방법 확인하기 →</Link>

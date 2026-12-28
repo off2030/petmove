@@ -310,3 +310,16 @@ body:has(.demo-top) .container,body:has(.demo-top) .lbh-in{max-width:1280px}
 
   .pg.pg-demo .final p{font-size:17px}
 }
+
+/* 운영 병원 — 사진(접수대 크게 + 외관·간판 작게). 폰: 글 → 사진 → 도움 상자 순으로 쌓인다.
+   PC: 사진이 왼쪽 칸, 글이 오른쪽 칸, '수의사가 어떻게 도와주나요' 상자는 아래 한 줄 전체. */
+.pg-demo .clinic-photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pg-demo .clinic-photos img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:16px;background:var(--bg)}
+.pg-demo .clinic-photos img.big{grid-column:1/-1;aspect-ratio:16/9}
+@media(min-width:960px){
+  .pg.pg-demo .clinic{row-gap:36px}
+  .pg.pg-demo .clinic-photos{order:-1;gap:12px}
+  .pg.pg-demo .clinic-photos img{border-radius:18px}
+  .pg.pg-demo .clinic-options{grid-column:1/-1;padding:30px 34px}
+  .pg.pg-demo .clinic-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px}
+}
