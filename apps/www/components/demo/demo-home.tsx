@@ -468,17 +468,18 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
 
       <div className="final" id="start">
         <div className="container">
-          <h2>내 여정을 시작해 보세요</h2>
-          <p>설치 없이 웹에서 무료로 시작하고, 어려우면 맡기세요</p>
+          {/* 상담 우선 — 채운 버튼은 상담, 직접 시작은 테두리 버튼(이전엔 반대였다). */}
+          <h2>검역 준비, 펫무브에 먼저 물어보세요</h2>
+          <p>카카오톡으로 편하게 상담하세요. 혼자 준비하고 싶다면 웹에서 무료로 시작할 수 있어요</p>
           <div className="store-row">
-            <Link className="store start" href={start}>
-              웹에서 시작하기
-              <i className="ti ti-arrow-right" style={{ fontSize: 17 }} />
-            </Link>
-            <a className="store ghost dfinal-care" href={CONTACT.kakao} target="_blank" rel="noopener">
-              <i className="ti ti-message-circle" style={{ fontSize: 16 }} />
-              상담하기
+            <a className="store start" href={CONTACT.kakao} target="_blank" rel="noopener">
+              <i className="ti ti-message-circle" style={{ fontSize: 17 }} />
+              카카오톡 상담하기
             </a>
+            <Link className="store ghost dfinal-care" href={start}>
+              웹에서 직접 시작하기
+              <i className="ti ti-arrow-right" style={{ fontSize: 16 }} />
+            </Link>
           </div>
           <AppLink className="dfinal-app" fallbackHref="/download/">
             <i className="ti ti-download" />
