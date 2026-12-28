@@ -456,7 +456,7 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
               <h2>규정 변경 소식</h2>
             </div>
             <div className="news">
-              {RULE_NEWS.slice(0,3).map((n) => (
+              {RULE_NEWS.slice(0,4).map((n) => (
                 <a key={n.href} href={demoPath(n.href)}>
                   <span className="when">{n.when}</span>
                   <span className="what"><b>{n.country}</b> {n.title}</span>
