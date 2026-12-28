@@ -323,3 +323,5 @@ body:has(.demo-top) .container,body:has(.demo-top) .lbh-in{max-width:1280px}
   .pg.pg-demo .clinic-options{grid-column:1/-1;padding:30px 34px}
   .pg.pg-demo .clinic-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px}
 }
+/* 소식 제목이 두 줄이 될 때 낱말 중간에서 끊기지 않게. */
+.pg-demo .news .what{word-break:keep-all}
