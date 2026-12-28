@@ -181,7 +181,7 @@ export const POPULAR = ['japan', 'usa', 'eu', 'thailand', 'hawaii', 'australia']
  *    (2026-12-01)이다. AVS 는 고양이 라이선스 요건이 언제부터인지 적지 않는다. 그래서
  *    제목도 '시행'이 아니라 '안내'로 쓴다. */
 export const RULE_NEWS: Array<{ when: string; country: string; title: string; href: string }> = [
-  { when: '2027.01', country: '필리핀', title: '수입허가에 광견병 항체검사 의무화', href: '/docs/philippines-pet-travel-guide/' },
+  { when: '2027.01', country: '필리핀', title: '광견병 항체검사 의무화', href: '/docs/philippines-pet-travel-guide/' },
   { when: '2026.12', country: '노르웨이', title: 'EU와 같은 새 입국 규정 적용', href: '/docs/norway-pet-travel-guide/' },
   { when: '2026.12', country: '싱가포르', title: '고양이 라이선스 필요 안내', href: '/docs/singapore-pet-travel-guide/' },
   { when: '2026.07', country: '뉴질랜드', title: '수입위생조건 개정 시행', href: '/docs/newzealand-pet-travel-guide/' },
