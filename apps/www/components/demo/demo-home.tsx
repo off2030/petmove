@@ -271,12 +271,13 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
         </div>
       </section>
 
-      <div className="ltrust">
+      {/* 숫자 줄 — 실제 숫자 세 개만. 숫자가 아닌 칸('수의사 · 직접 준비·감수')은 뺐다(같은 말은
+          아래 '운영 병원' 구역에 있다). 라벨에는 그 숫자가 무엇인지 근거를 붙인다. */}
+      <div className="ltrust three">
         <div className="container">
           <div><b>5,300+</b><span>누적 출국</span></div>
-          <div><b>{YEARS}년+</b><span>검역 경험</span></div>
-          <div><b>{COUNTRIES.length}개국</b><span>나라별 가이드</span></div>
-          <div><b>수의사</b><span>직접 준비 · 감수</span></div>
+          <div><b>{YEARS}년+</b><span>검역 경험 · 2006년 개원</span></div>
+          <div><b>{COUNTRIES.length}개국</b><span>나라별 준비 가이드</span></div>
         </div>
       </div>
 
@@ -412,20 +413,24 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
 
       <section className="lsec alt">
         <div className="container">
-          <div className="sec-head">
+          {/* 출처 — 실제 카카오톡 후기를 익명화·각색한 것(packages/screens services-view 의 주석과 같은 글).
+              어디서 온 글인지, 무엇을 손봤는지를 제목 아래에 밝힌다. */}
+          <div className="dhead">
             <h2>펫무브와 함께한 이야기</h2>
+            <p>출국한 보호자들이 카카오톡으로 보내 주신 인사예요. 이름은 가리고 글은 조금 다듬었어요</p>
           </div>
           <div className="dreviews">
             {REVIEWS.map((r) => (
               <div className="drev" key={r.initial}>
+                <p>{r.text}</p>
                 <div className="drev-h">
                   <span className="drev-a">{r.initial}</span>
                   <div>
                     <div className="drev-n">{r.name}</div>
                     <div className="drev-m">{r.meta}</div>
                   </div>
+                  <span className="drev-src"><i className="ti ti-message-circle" /> 카카오톡</span>
                 </div>
-                <p>{r.text}</p>
               </div>
             ))}
           </div>
