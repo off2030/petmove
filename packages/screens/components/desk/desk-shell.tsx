@@ -406,7 +406,11 @@ export function DeskShell({
         // 모바일 부품의 저장 바가 하단 탭 자리(53px)를 비워 두는 값 — PC 엔 하단 탭이 없다.
         ['--pm-nav-clear' as string]: '0px',
         ...(outerChrome
-          ? { ['--pm-desk-max' as string]: '1080px', ['--pm-desk-pad' as string]: '24px' }
+          ? {
+              // 폭은 얹은 쪽 페이지가 --pm-host-max 로 정한다(없으면 1080).
+              ['--pm-desk-max' as string]: 'var(--pm-host-max, 1080px)',
+              ['--pm-desk-pad' as string]: '24px',
+            }
           : null),
       }}
     >
