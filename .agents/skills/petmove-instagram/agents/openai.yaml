@@ -1,4 +1,4 @@
 interface:
   display_name: "펫무브 인스타그램 출국 준비 앨범"
-  short_description: "블로그와 같은 출국 사례의 사진으로 인스타그램 게시물을 임시저장하고 확인합니다"
-  default_prompt: "$petmove-instagram으로 전날 출국일인 동물과 밀린 사례를 블로그와 같은 날짜에 하루 한 마리씩 배정하고 모두 미리 만들어 Meta에 임시저장해줘."
+  short_description: "4B 사진 표지와 A2 여행 엽서를 만들어 Instagram 임시저장본을 확인합니다"
+  default_prompt: "$petmove-instagram으로 전날 출국일인 동물과 밀린 사례를 블로그와 같은 날짜에 하루 한 마리씩 배정하고 4B 표지와 A2 여행 엽서를 모두 미리 만들어 Meta에 임시저장해줘."
