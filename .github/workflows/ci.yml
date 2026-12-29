@@ -99,6 +99,9 @@ jobs:
       - name: Check Kakao chat web and native links
         run: node scripts/check-kakao-chat.mjs
 
+      - name: Check public registration persistence and duplicate chip errors
+        run: node scripts/check-apply-submission.mjs
+
       - name: Check Japan designated titer labs and waiting period
         run: pnpm --filter @petmove/portal exec tsx ../../scripts/check-japan-titer.ts
 

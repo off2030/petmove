@@ -17,9 +17,8 @@ import { formatMicrochip } from '@petmove/domain'
 // 신청 대상 org: 조직별 링크(/apply/<slug>)면 그 org, 표시 없으면 직영(펫무브).
 const DIRECT_ORG_ID = '00000000-0000-0000-0000-000000000002' // 펫무브 직영(platform)
 
-// honeypot/Turnstile 차단 시 봇에게 돌려줄 가짜 성공 case id (DB 쓰기 없음).
-// 오류 대신 성공으로 위장해야 봇이 retry/적응하지 못한다.
-const FAKE_OK_CASE_ID = '00000000-0000-0000-0000-000000000000'
+// 저장되지 않은 요청은 완료로 표시하지 않는다. 보안 검증은 그대로 유지한다.
+const APPLY_NOT_SAVED = '신청이 접수되지 않았습니다. 입력 내용은 유지되니 잠시 후 다시 등록해 주세요.'
 
 // 입력 길이 상한 — 정상 사용자는 한참 못 미치는 값. 초과 = 비정상(봇/오버사이즈 페이로드) → 거부.
 const MAX_LEN = { short: 120, medium: 300, email: 254 }
@@ -30,7 +29,7 @@ function over(v: string | undefined | null, max: number): boolean {
 /**
  * Cloudflare Turnstile token 검증.
  *   - secret 미설정(dev/키 미입력): true 반환(검증 스킵 — graceful degrade).
- *   - token 누락 또는 검증 실패: false (호출 측이 silent reject).
+ *   - token 누락 또는 검증 실패: false (호출 측이 미접수 안내).
  *   - 네트워크 에러는 fail-closed(false) — 봇 친화적 fail-open 회피.
  */
 async function verifyTurnstile(
@@ -99,7 +98,7 @@ interface ApplyInput {
   // 3. 동물정보 — 1마리 이상.
   pets: PetInput[]
   // ── anti-abuse (공개 신청폼 전용) ──
-  // honeypot — 사람에겐 숨김 필드. 봇이 채우면 silent success 로 차단.
+  // honeypot — 사람에겐 숨김 필드. 봇이 채우면 저장하지 않고 미접수 안내.
   website?: string
   // Cloudflare Turnstile token — 공개(미로그인) 제출만 검증. 1회용이라 제출당 1회만 검증.
   cf_turnstile_token?: string
@@ -109,9 +108,9 @@ export async function applyCase(input: ApplyInput): Promise<
   { ok: true; caseIds: string[] } | { ok: false; error: string }
 > {
   // ── 봇·악용 차단 (공개 신청폼 /apply/<slug> 대상) ──────────────────────────
-  // honeypot — 사람에겐 숨김 필드. 봇이 채워 들어오면 DB 쓰기 없이 성공으로 위장.
+  // honeypot — DB 쓰기 없이 거부하되, 접수 완료로 위장하지 않는다.
   if (input.website && input.website.trim().length > 0) {
-    return { ok: true, caseIds: [FAKE_OK_CASE_ID] }
+    return { ok: false, error: APPLY_NOT_SAVED }
   }
 
   // 직영(로그인) 이면 user, 조직별 공개폼이면 null — 둘 다 허용.
@@ -119,7 +118,7 @@ export async function applyCase(input: ApplyInput): Promise<
 
   // Cloudflare Turnstile — 미로그인(공개) 제출만 검증. 로그인 직영 흐름은 위젯도 없고
   // 검증도 스킵. secret 미설정 시엔 검증 스킵(graceful degrade) — honeypot 만 동작.
-  // 검증 실패는 honeypot 과 동일하게 silent success 로 봇 retry 를 막는다.
+  // 검증 실패는 저장하지 않고 미접수 안내 — 정상 고객에게 완료로 오인시키지 않는다.
   if (!user) {
     const hdrs = await headers()
     const remoteIp =
@@ -128,7 +127,8 @@ export async function applyCase(input: ApplyInput): Promise<
       null
     const turnstileOk = await verifyTurnstile(input.cf_turnstile_token, remoteIp)
     if (!turnstileOk) {
-      return { ok: true, caseIds: [FAKE_OK_CASE_ID] }
+      console.warn('[applyCase] public form verification rejected; no case saved')
+      return { ok: false, error: APPLY_NOT_SAVED }
     }
   } else {
     // 로그인 사용자 반복 제한(2026-08-01 보안 리뷰) — 봇 검증이 미로그인만 대상이라
@@ -368,7 +368,12 @@ export async function applyCase(input: ApplyInput): Promise<
       .select('id')
       .single()
 
-    if (error) return { ok: false, error: error.message }
+    if (error) {
+      if (error.code === '23505' && error.message.includes('cases_microchip_global_unique')) {
+        return { ok: false, error: '이 마이크로칩 번호로 이미 등록된 동물이 있습니다. 병원에 기존 기록 확인을 요청해 주세요.' }
+      }
+      return { ok: false, error: error.message }
+    }
     caseIds.push(row.id as string)
 
     // 케이스 ↔ 보호자 링크 — 로그인(직영) 이면 작성 본인 user_id 에 즉시 묶는다.

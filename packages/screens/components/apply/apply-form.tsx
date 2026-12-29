@@ -583,10 +583,11 @@ export function ApplyForm({
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [missing, setMissing] = useState<Set<string>>(() => new Set())
-  // honeypot — 사람에겐 숨김. 봇이 채우면 서버가 silent reject.
+  // honeypot — 사람에겐 숨김. 봇이 채우면 서버가 미접수로 응답.
   const [website, setWebsite] = useState('')
   // Cloudflare Turnstile token (공개 폼 + site key 설정 시만; 위젯 콜백에서 갱신).
   const [turnstileToken, setTurnstileToken] = useState('')
+  const [verificationAttempt, setVerificationAttempt] = useState(0)
   const turnstileRef = useRef<HTMLDivElement>(null)
   // 보호자 정보가 prefill 되면 소유주(step 2) 를 건너뛴 흐름.
   // 펫무브앱(직영·로그인)은 추가 정보(마이크로칩·광견병 등 선택 입력)를 등록 시 받지 않는다 —
@@ -741,7 +742,7 @@ export function ApplyForm({
       }
       setTurnstileToken('')
     }
-  }, [isPublic, isLastStep])
+  }, [isPublic, isLastStep, verificationAttempt])
 
   function handleAddrSearch() {
     if (!scriptLoaded || !window.daum?.Postcode) return
@@ -1091,8 +1092,11 @@ export function ApplyForm({
       website,
       cf_turnstile_token: turnstileToken || undefined,
     })
-    const allOk = result.ok
+    // 실제 케이스 ID가 없는 과거 가짜 성공 응답도 완료 화면으로 보내지 않는다.
+    const allOk = result.ok && result.caseIds.length > 0
+      && result.caseIds.every(id => !!id && id !== '00000000-0000-0000-0000-000000000000')
     if (!result.ok) setError(result.error)
+    else if (!allOk) setError('신청이 접수되지 않았습니다. 입력 내용을 확인하고 다시 등록해 주세요.')
 
     if (allOk) {
       // 제출 성공 = 임시 저장의 역할 끝. 개인정보를 남겨둘 이유가 없다.
@@ -1119,6 +1123,11 @@ export function ApplyForm({
       }
     } else {
       setSubmitting(false)
+      // 서버 검증에 쓴 토큰은 1회용이다. 실패 후에는 새 토큰으로 다시 제출한다.
+      if (isPublic) {
+        setTurnstileToken('')
+        setVerificationAttempt(attempt => attempt + 1)
+      }
     }
   }
 
@@ -1460,7 +1469,7 @@ export function ApplyForm({
             )}
           </div>
 
-          {/* honeypot — 사람에겐 보이지 않는 필드. 봇이 자동 채우면 서버가 silent reject.
+          {/* honeypot — 사람에겐 보이지 않는 필드. 봇이 자동 채우면 서버가 미접수 응답.
               화면 밖으로 보내고 tabIndex/autoComplete 로 사람·브라우저는 건드리지 않게 함. */}
           <div aria-hidden="true" className="absolute -left-[9999px] top-0 h-0 w-0 overflow-hidden" tabIndex={-1}>
             <label>
