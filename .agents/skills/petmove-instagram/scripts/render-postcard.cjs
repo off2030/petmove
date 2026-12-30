@@ -90,10 +90,14 @@ async function main(input, output) {
   check(input && output && output.endsWith('.png'), '비공개 입력 JSON과 새 PNG 파일명을 지정하세요.');
   const config = privatePath(input);
   const target = privatePath(output, true);
-  const { country, lines, scene } = JSON.parse(fs.readFileSync(config, 'utf8').replace(/^\uFEFF/, ''));
+  const { country, petName, lines, scene } = JSON.parse(fs.readFileSync(config, 'utf8').replace(/^\uFEFF/, ''));
   check(typeof country === 'string' && /^[A-Za-z][A-Za-z .'-]*$/.test(country), '영문 국가명을 확인하세요.');
   check(Array.isArray(lines) && lines.length === 2 && lines.every(s =>
     typeof s === 'string' && s.trim() && !/[\r\n]/.test(s)), '확인된 준비 내용 한 문장을 두 줄로 나누세요.');
+  check(typeof petName === 'string' && petName.trim() && lines[0].includes(petName.trim()),
+    'petName에 표지 이름을 넣고 엽서 첫 줄에 목적지와 이름을 함께 적으세요.');
+  check(!/(?:접종|백신|검사)(?:도|을|를|까지)?\s*챙[기겼겨길긴]/u.test(lines.join(' ')),
+    '진료 항목을 챙겼다는 표현을 빼고 실제로 도운 내용을 자연스럽게 적으세요.');
   const style = new Map([
     ['cebu', { country: 'Philippines', size: 123, color: '#243e50', seed: 3114071178 }],
     ['poland', { country: 'Poland', size: 133, color: '#214a46', seed: 1695236845 }],
