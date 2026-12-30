@@ -15,6 +15,7 @@ description: 펫무브워크의 출국 서류를 준비·검토·출력하고 �
 | 내원 안내, 기발송·예약 회신 확인 | [내원 예약과 카카오 안내](../petmove-daily-review/references/visit-booking.md)에서 대상·기존 채팅·승인 문구를 대조한다. |
 | 오늘 준비할 대상과 특이사항 보고 | [정기 점검 스킬](../petmove-daily-review/SKILL.md)의 `--scope documents`와 [서류 담당 검증 절차](../petmove-daily-review/references/daily-three-tabs.md#서류-및-기타-담당)를 적용한다. |
 | 태국 수입허가 이메일 신청 | [태국 수입허가 절차](references/thailand-import.md)에서 서류 묶음, 기관 발송, Work 반영 순서를 확인한다. |
+| 미국 CDC Dog Import Form 신고 | [CDC 신고 절차](references/us-cdc-dog-import-form.md)의 기본값과 예외를 적용해 작성하고 접수증을 확인한다. |
 | 다른 국가의 서류·기관 요청 | 여행지·담당 기관·요청 작업을 구분하고 최신 공식 근거를 확인한다. 전용 절차가 없으면 준비한 부분과 남은 자료·판단을 기록한다. |
 
 ## 작업 순서
