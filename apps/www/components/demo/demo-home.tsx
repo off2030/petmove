@@ -413,7 +413,7 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
       <section className="lsec" id="service" aria-labelledby="service-title">
         <div className="container care">
           <div className="care-intro">
-            <h2 id="service-title">출국 준비, <br />펫무브와 함께</h2>
+            <h2 id="service-title">맡기는 방법은 <br />두 가지예요</h2>
             <p>목적지와 출국일을 알려주시면 <br />필요한 절차와 비용을 안내해 드려요.</p>
           </div>
 
