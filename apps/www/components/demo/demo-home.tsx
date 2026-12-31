@@ -155,7 +155,7 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
   useEffect(() => {
     if (!expanded || !list.current) return
     if (active < 0) list.current.scrollTop = 0
-    else list.current.children[active]?.scrollIntoView({ block: 'nearest' })
+    else list.current.children[active]?.scrollIntoView({ block: 'nearest', behavior: 'instant' })
   }, [active, expanded, query])
   // 편도 전용 여행지에서만 선택을 제한하고, 다른 나라로 옮기면 사용자가 고른 값을 유지한다.
   const selectedTrip: typeof trip = fact?.oneWayOnly ? 'one_way' : trip
@@ -200,15 +200,14 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
   }
   function revealResult() {
     requestAnimationFrame(() => {
-      // PC에서는 결과가 화면에 거의 안 보일 때만 내려간다. 검색창은 위쪽에 남아 이어서 바꿀 수 있다.
+      // 재검색을 시작했다면 이전 선택의 화면 이동을 취소한다.
+      if (!resultCard.current || input.current === document.activeElement) return
+      // PC에서는 결과가 화면에 거의 안 보일 때만 내려간다.
       if (!window.matchMedia('(max-width: 760px)').matches) {
-        const card = resultCard.current?.getBoundingClientRect()
-        if (!card || window.innerHeight - card.top >= Math.min(card.height, 240)) return
+        const card = resultCard.current.getBoundingClientRect()
+        if (window.innerHeight - card.top >= Math.min(card.height, 240)) return
       }
-      searchBox.current?.scrollIntoView({
-        block: 'start',
-        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
-      })
+      searchBox.current?.scrollIntoView({ block: 'start', behavior: 'instant' })
     })
   }
   function search(value: string) {

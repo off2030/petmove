@@ -1,6 +1,8 @@
 /* /lab/demo/* 개편 데모 전용 — .pg-demo 스코프. lab.css(.pg-lab · .pg-labx) 위에 얹는다.
    토큰은 site.css(--accent · --ink · --border …)를 그대로 쓴다. 파랑 = 액션, 노랑 = 장식. */
 
+/* 자동완성 항목을 고르는 동안 페이지의 부드러운 스크롤로 클릭 위치가 밀리지 않게 한다. */
+html:has(.pg-demo .destination-picker:focus-within){scroll-behavior:auto}
 .pg-demo{
   #clinic,#pets{scroll-margin-top:72px}
 
