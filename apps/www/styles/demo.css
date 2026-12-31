@@ -2,7 +2,7 @@
    토큰은 site.css(--accent · --ink · --border …)를 그대로 쓴다. 파랑 = 액션, 노랑 = 장식. */
 
 .pg-demo{
-  #clinic{scroll-margin-top:72px}
+  #clinic,#pets{scroll-margin-top:72px}
 
   /* ── 검색 결과 — 맡기기 카드는 폰에서 준비 단계 아래, PC에서 오른쪽 ── */
   .danswer{max-width:none}
@@ -72,7 +72,7 @@
   .ways-sub .nlogo{font-weight:800;font-size:12px;color:#03C75A}
   .ways-sub .sep{color:var(--ink3)}
 
-  /* ── 운영 병원과 출국 이야기 ── */
+  /* ── 운영 병원과 함께한 아이들 ── */
   #clinic{background:linear-gradient(115deg,#eaf6fe,#f5faff);color:#142f45}
   .clinic{display:grid;gap:24px;word-break:keep-all}
   .dkick{display:flex;align-items:center;gap:9px;color:var(--accent-ink);font-size:14px;font-weight:650;margin-bottom:12px}
@@ -86,22 +86,15 @@
   .clinic-links{display:flex;flex-wrap:wrap;gap:0 20px}
   .clinic-links :is(a,button){display:inline-flex;align-items:center;gap:3px;background:none;padding:0;border:0;cursor:pointer;
     min-height:36px;font-size:14px;font-weight:650;color:var(--accent-ink)}
-  .clinic-links :is(a,button):hover,.story-grid a:hover h3{text-decoration:underline;text-underline-offset:3px}
+  .clinic-links :is(a,button):hover{text-decoration:underline;text-underline-offset:3px}
   .clinic-lobby{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:47% center;border-radius:16px}
-  .departure-stories{background:#fff;color:#142f45}
-  .story-grid{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
-  .story-grid img{display:block;width:100%;aspect-ratio:5/4;object-fit:cover;border-radius:15px;background:var(--bg)}
-  .story-grid span{display:block;margin-top:12px;color:var(--accent-ink);font-size:14px;font-weight:650}
-  .story-grid h3{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:18px;line-height:1.4;
-    color:#162f42;letter-spacing:-.02em;margin:5px 0 0;word-break:keep-all}
-  .story-grid i{flex:none;color:var(--accent-ink);font-size:16px}
-  @media(max-width:759px){
-    .departure-stories .container{display:flex;flex-direction:column;gap:20px}
-    .departure-stories .sec-head{display:contents}
-    .departure-stories .sec-head a{order:1;align-self:center;min-height:40px;font-size:15px}
-  }
+  .pet-gallery{background:#fff;color:#142f45}
+  .pet-grid{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+  .pet-grid figure{margin:0}
+  .pet-grid img{display:block;width:100%;aspect-ratio:5/4;object-fit:cover;border-radius:15px;background:var(--bg)}
+  .pet-grid figcaption{margin-top:12px;font-size:16px;font-weight:600;text-align:center}
   @media(min-width:760px){
-    .story-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .pet-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
     .clinic-bio span{display:inline;font-size:15px}
     .clinic-bio p,.clinic-links :is(a,button){font-size:15px}
   }
@@ -361,9 +354,8 @@ body:has(.demo-top) .container,body:has(.demo-top) .lbh-in{max-width:1280px}
   .pg.pg-demo #clinic{padding:54px 0}
   .pg.pg-demo .clinic h2{font-size:32px}
   .pg.pg-demo .clinic-p{font-size:17px}
-  .pg.pg-demo .departure-stories{padding:48px 0}
-  .pg.pg-demo .story-grid h3{font-size:19px}
-  .pg.pg-demo .story-grid span{margin-top:16px}
+  .pg.pg-demo .pet-gallery{padding:48px 0}
+  .pg.pg-demo .pet-grid figcaption{font-size:17px;margin-top:14px}
 
   .pg.pg-demo .tiers{gap:18px}
   .pg.pg-demo .tier{padding:22px}

@@ -13,7 +13,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { LogoMark } from '@/components/logo-mark'
 import { AppLink } from '@/components/app-link'
-import { APP_URL } from '@/lib/lab-links'
+import { APP_URL, DEMO_URL } from '@/lib/lab-links'
 
 export type LabVariant = 'a' | 'b'
 
@@ -119,6 +119,16 @@ export function LabFooter({ home, my }: { home: string; my?: string }) {
           <a href="https://blog.naver.com/petmove" target="_blank" rel="noopener" className="sf-blog">
             <span className="nlogo">N</span>네이버 블로그
           </a>
+          {home === DEMO_URL && (
+            <a href="https://www.instagram.com/petmove_official/" target="_blank" rel="noopener noreferrer" className="sf-blog">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="5" />
+                <circle cx="12" cy="12" r="4" />
+                <circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none" />
+              </svg>
+              인스타그램
+            </a>
+          )}
         </div>
         <div className="sf-row sf-legal">
           <a href="https://app.petmove.co.kr/terms">이용약관</a>

@@ -38,21 +38,18 @@ const demoPath = (path: string) => path === '/docs/pet-transport-quote/' ? path 
 const YEARS = new Date().getFullYear() - 2006
 const TIERS: PrepTier[] = ['long', 'mid', 'short']
 
-const STORIES = [
+const PETS = [
   {
-    photo: 'ringo', destination: '미국 서부', title: '링고의 미국 서부 여행',
+    photo: 'ringo', caption: '링고 · 미국',
     alt: '푸른 바다와 해안 절벽 앞에서 웃는 링고', position: 'center',
-    href: 'https://www.instagram.com/p/CxaKAo7tee5/',
   },
   {
-    photo: 'bomi', destination: '유럽', title: '봄이의 유럽 여행',
+    photo: 'bomi', caption: '봄이 · 유럽',
     alt: '잔디밭에서 눈을 감고 웃는 봄이', position: 'center 21%',
-    href: 'https://www.instagram.com/p/DEyWp41tmjD/',
   },
   {
-    photo: 'gunyu', destination: '중국', title: '구뉴의 중국 출국 전 검역 준비',
+    photo: 'gunyu', caption: '구뉴 · 중국',
     alt: '병원 창가에 앉아 있는 구뉴', position: 'center top',
-    href: 'https://blog.naver.com/petmove/224536713125',
   },
 ]
 
@@ -438,23 +435,19 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
         </div>
       </section>
 
-      <section className="lsec departure-stories" aria-labelledby="stories-title">
+      <section className="lsec pet-gallery" id="pets" aria-labelledby="pets-title">
         <div className="container">
           <div className="sec-head">
-            <h2 id="stories-title">펫무브와 함께 준비한 출국 이야기</h2>
-            <a href="https://www.instagram.com/petmove_official/" target="_blank" rel="noopener noreferrer">
-              출국 이야기 더 보기 <i className="ti ti-chevron-right" aria-hidden="true" />
-            </a>
+            <h2 id="pets-title">펫무브와 함께한 아이들</h2>
           </div>
-          <div className="story-grid">
-            {STORIES.map(story => (
-              <a key={story.photo} href={story.href} target="_blank" rel="noopener noreferrer">
+          <div className="pet-grid">
+            {PETS.map(pet => (
+              <figure key={pet.photo}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/lab/demo/photos/${story.photo}/`} alt={story.alt} loading="lazy"
-                  style={{ objectPosition: story.position }} />
-                <span>{story.destination}</span>
-                <h3>{story.title} <i className="ti ti-chevron-right" aria-hidden="true" /></h3>
-              </a>
+                <img src={`/lab/demo/photos/${pet.photo}/`} alt={pet.alt} loading="lazy"
+                  style={{ objectPosition: pet.position }} />
+                <figcaption>{pet.caption}</figcaption>
+              </figure>
             ))}
           </div>
         </div>
