@@ -517,7 +517,7 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
         <div className="container">
           <div className="sec-head">
             <h2 id="news-title">최신 검역 소식</h2>
-            <Link href="/lab/demo/guide/">전체 가이드 보기 <i className="ti ti-chevron-right" aria-hidden="true" /></Link>
+            <Link href="/lab/demo/guide/#top">전체 가이드 보기 <i className="ti ti-chevron-right" aria-hidden="true" /></Link>
           </div>
           <div className="news">
             {RULE_NEWS.slice(0, 4).map(n => (

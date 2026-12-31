@@ -68,7 +68,7 @@ export function DemoShell({ children }: { children: React.ReactNode }) {
               <span>펫무브</span>
             </Link>
             <nav className="lbh-nav" aria-label="주 메뉴">
-              <Link href="/lab/demo/guide/">가이드</Link>
+              <Link href="/lab/demo/guide/#top">가이드</Link>
               {servicesLink}
               <Link href="/lab/demo/#clinic">병원 소개</Link>
             </nav>
@@ -93,7 +93,7 @@ export function DemoShell({ children }: { children: React.ReactNode }) {
           </button>
           <nav className="lbh-dnav">
             <Link href={DEMO_URL}>홈</Link>
-            <Link href="/lab/demo/guide/">가이드</Link>
+            <Link href="/lab/demo/guide/#top">가이드</Link>
             {servicesLink}
             <Link href="/lab/demo/#clinic">병원 소개</Link>
             <Link href={DEMO_MY_URL}>내 여정</Link>
