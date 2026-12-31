@@ -38,7 +38,7 @@ export interface QuickFact {
 export const TIER_LABEL: Record<PrepTier, { title: string; sub: string }> = {
   long: { title: '6개월 이상', sub: '항체검사 후 오래 기다려요' },
   mid: { title: '3~4개월', sub: '항체검사 후 3개월 안팎' },
-  short: { title: '1개월 안팎', sub: '접종·서류 위주로 준비해요' },
+  short: { title: '1~2개월', sub: '접종·서류 위주로 준비해요' },
 }
 
 export const QUICK_FACTS: QuickFact[] = [
@@ -137,12 +137,14 @@ export const QUICK_FACTS: QuickFact[] = [
     ],
   },
   {
-    slug: 'philippines', ko: '필리핀', aliases: COUNTRY_ALIASES.philippines, tier: 'short', prepDays: 30, prepLabel: '약 1개월',
+    // 2027-01-01 시행 규정(BAI 회람 60·61호) — 항체검사가 입국 요건이 되어 준비 기간이 늘었다:
+    // 접종 → 30일 뒤 채혈 → 결과 2~3주 → Form 1 정부 확인 → SPSIC 처리 최대 11일 ≈ 2개월.
+    slug: 'philippines', ko: '필리핀', aliases: COUNTRY_ALIASES.philippines, tier: 'short', prepDays: 60, prepLabel: '약 2개월',
     rows: [
       { label: '사전 절차', value: '수입 허가증 (SPSIC)' },
-      { label: '광견병 접종', value: '1회 (1년 백신만 인정)' },
-      { label: '마릿수', value: '1인 최대 3마리' },
-      { label: '항체검사', value: '한국 귀국용 (왕복)' },
+      { label: '광견병 접종', value: '1회 (도착일까지 유효)' },
+      { label: '항체검사', value: '입국에 필수 (첫 접종 30일 뒤 채혈)' },
+      { label: '신청 서류', value: 'Form 1 (정부 수의사 확인)' },
     ],
   },
   {
