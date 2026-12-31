@@ -24,48 +24,43 @@ const YEARS = new Date().getFullYear() - 2006
 const guideHref = (slug: string) => `/lab/demo/docs/${slug}-pet-travel-guide/`
 const estimatedPeriod = (period: string) => '약 ' + period.replace(/^(최소|약)\s*/, '')
 
-// 사진 속 동물의 개별 소요 기간과 구분해서 목적지별 예상 기간을 표시한다.
-function guideLabel(country: string, slug: string) {
-  const period = demoPeriod(slug, 'one_way')
-  return period ? `${country} 준비 기간 ${estimatedPeriod(period)}` : `${country} 입국 준비`
-}
-
 const PETS = [
   {
-    photo: '/lab/demo/photos/ringo/', caption: '링고의 미국 서부 여행',
-    guide: '미국 입국 서류 확인하기', href: guideHref('usa'),
-    alt: '푸른 바다와 해안 절벽 앞에서 웃는 링고', position: 'center',
+    photo: '/lab/demo/photos/ringo/', name: '링고', destination: '미국 서부 여행',
+    alt: '푸른 바다와 해안 절벽 앞에서 웃는 링고', position: 'center 49%',
   },
   {
-    // 고양이 사진은 가이드 표지다. 내원 사례로 소개하지 않는다.
-    photo: '/content/images/thumbnail/yerlin-matu-GtwiBmtJvaU-unsplash.jpg', caption: '고양이와 미국에 가려면?',
-    guide: '고양이 출국 가이드', href: '/lab/demo/blog/cat-travel-to-usa/',
-    alt: '턱을 쓰다듬는 손에 기댄 고양이', position: 'center',
-  },
-  {
-    photo: '/lab/demo/photos/bomi/', caption: '봄이의 유럽 여행',
-    guide: guideLabel('EU', 'eu'), href: guideHref('eu'),
+    photo: '/lab/demo/photos/bomi/', name: '봄이', destination: '유럽 여행',
     alt: '잔디밭에서 눈을 감고 웃는 봄이', position: 'center 21%',
   },
   {
-    photo: '/lab/demo/photos/gunyu/', caption: '구뉴의 중국 출국 전 검역 준비',
-    guide: guideLabel('중국', 'china'), href: guideHref('china'),
+    photo: '/lab/demo/photos/gunyu/', name: '구뉴', destination: '중국 출국 준비',
     alt: '병원 창가에 앉아 있는 구뉴', position: 'center top',
   },
 ]
+
+// 공개 홈과 공유하는 후기 원문에서 데모에 보여 줄 문장만 고른다.
+const permitExcerpt = '수입허가서 발급이랑 접종 스케줄 짜는 건 저 혼자선 도저히 엄두가 안 났었는데, 덕분에 마음이 든든했습니다.'
+const demoReviews = REVIEWS.map(review => {
+  const text = review.text.replace('안났었는데', '안 났었는데')
+  return text.includes(permitExcerpt) ? { ...review, text, excerpt: permitExcerpt } : review
+})
 
 function PetGallery() {
   const strip = useRef<HTMLDivElement>(null)
   const [index, setIndex] = useState(0)
   function move(to: number) {
-    strip.current?.children[to]?.scrollIntoView({ block: 'nearest', inline: 'start' })
+    const el = strip.current
+    if (el) el.scrollTo({ left: to * el.getBoundingClientRect().width })
   }
   return (
-    <div className="pet-gallery" id="pets">
+    <div className="pet-gallery" id="pets" role="region" aria-labelledby="pets-title" aria-roledescription="슬라이드 쇼">
       <div className="sec-head">
-        <h2>아이들의 여행</h2>
-        <Link href="/lab/demo/guide/#top">전체 가이드 <i className="ti ti-chevron-right" aria-hidden="true" /></Link>
+        <h2 id="pets-title">펫무브와 함께한 아이들</h2>
         <div className="pet-controls">
+          <span className="pet-count" aria-live="polite" aria-atomic="true">
+            <b>{index + 1}</b> / {PETS.length}
+          </span>
           <button type="button" aria-label="이전 사진" disabled={index === 0} onClick={() => move(index - 1)}>
             <i className="ti ti-chevron-right" aria-hidden="true" />
           </button>
@@ -74,20 +69,23 @@ function PetGallery() {
           </button>
         </div>
       </div>
-      <div ref={strip} className="pet-grid" onScroll={event => {
-        const el = event.currentTarget
-        const stride = el.children[1].getBoundingClientRect().left - el.children[0].getBoundingClientRect().left
-        if (stride > 0) setIndex(Math.round(el.scrollLeft / stride))
-      }}>
-        {PETS.map(pet => (
-          <figure key={pet.photo}>
+      <div ref={strip} className="pet-grid" tabIndex={0} aria-label="여행 사진" role="group"
+        onKeyDown={event => {
+          if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+          event.preventDefault()
+          move(index + (event.key === 'ArrowLeft' ? -1 : 1))
+        }}
+        onScroll={event => {
+          const el = event.currentTarget
+          const width = el.getBoundingClientRect().width
+          if (width) setIndex(Math.max(0, Math.min(PETS.length - 1, Math.round(el.scrollLeft / width))))
+        }}
+      >
+        {PETS.map((pet, i) => (
+          <figure key={pet.photo} aria-hidden={i !== index}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={pet.photo} alt={pet.alt} loading="lazy"
-              style={{ objectPosition: pet.position }} />
-            <figcaption>
-              {pet.caption}
-              <Link href={pet.href}>{pet.guide} <i className="ti ti-chevron-right" aria-hidden="true" /></Link>
-            </figcaption>
+            <img src={pet.photo} alt={pet.alt} loading="lazy" style={{ objectPosition: pet.position }} />
+            <figcaption><strong>{pet.name}</strong><span>{pet.destination}</span></figcaption>
           </figure>
         ))}
       </div>
@@ -488,8 +486,8 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
         <div className="container">
           <PetGallery />
           <div className="dreviews">
-            <div className="sec-head"><h2>보호자들이 보내온 후기</h2></div>
-            {REVIEWS.map(r => (
+            <div className="sec-head"><h2>보호자 후기</h2></div>
+            {demoReviews.map(r => (
               <details className="drev" key={r.meta}>
                 <summary>
                   <span className="drev-m">{r.meta}</span>
@@ -500,7 +498,7 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
                 <div className="drev-by">{r.name} · 카카오톡</div>
               </details>
             ))}
-            <p className="review-note">카카오톡 후기는 이름을 가리고 문장을 조금 다듬었어요.</p>
+            <p className="review-note">카카오톡으로 받은 후기에서 이름을 가리고 문장을 일부 다듬었습니다.</p>
           </div>
         </div>
       </section>
