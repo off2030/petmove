@@ -169,7 +169,7 @@ export const COUNTRY_POSTS: Record<string, PostRef[]> = {
   ],
   usa: [
     { title: '미국 입국 준비 총정리', kind: 'docs', slug: 'usa-pet-travel-guide' },
-    { title: '2026 강아지 미국여행 완벽 가이드', kind: 'blog', slug: 'dog-travel-to-usa-august-2024-update' },
+    { title: '2027 강아지 미국여행 완벽 가이드', kind: 'blog', slug: 'dog-travel-to-usa-august-2024-update' },
     { title: '2024년 8월부터 적용되는 새로운 강아지 미국 입국 요건', kind: 'blog', slug: 'dog-travel-to-usa' },
     { title: '고양이 미국 입국 준비 절차, 기간 비용', kind: 'blog', slug: 'cat-travel-to-usa' },
     { title: '강아지 미국 입국 준비절차, 기간, 비용 (2024년 7월까지)', kind: 'blog', slug: 'dog-travel-to-usa-2024-rule' },

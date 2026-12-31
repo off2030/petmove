@@ -98,9 +98,9 @@ for (const spec of SPECS) {
   // 1) 헤더(커버+리드 콜아웃)
   // 제목 앞머리에 `·` 를 두지 않는다 — 구글이 그 구분자로 쪼개 앞 조각을 버리면서
   // "고양이 독일 입국 준비…" 처럼 앞이 잘린 제목이 검색결과에 노출됐다.
-  const title = `강아지 고양이 ${n} 입국 준비 총정리 | 2026 검역 절차·서류`
+  const title = `강아지 고양이 ${n} 입국 준비 총정리 | 2027 검역 절차·서류`
   const cover_ = `/content/images/2026/08/${spec.slug}-pet-travel-cover.webp`
-  const lead = `<img class="art-cover" src="${cover_}" alt="${title}"><div class="callout-note">수의사가 직접 정리한 2026년 최신 가이드입니다. 100% 믿을 수 있는 강아지·고양이 ${n} 입국 준비 방법을 알려드립니다.<br/><br/>${spec.lead1}<br/><br/>${spec.lead2}<br/><br/>펫무브 앱을 설치하시면 단계별 가이드에 따라 준비를 하실 수 있습니다. <a href="/#download">[무료 앱 받기]</a></div>`
+  const lead = `<img class="art-cover" src="${cover_}" alt="${title}"><div class="callout-note">수의사가 직접 정리한 2027년 최신 가이드입니다. 100% 믿을 수 있는 강아지·고양이 ${n} 입국 준비 방법을 알려드립니다.<br/><br/>${spec.lead1}<br/><br/>${spec.lead2}<br/><br/>펫무브 앱을 설치하시면 단계별 가이드에 따라 준비를 하실 수 있습니다. <a href="/#download">[무료 앱 받기]</a></div>`
   {
     const i = s.indexOf(M.summary)
     s = lead + s.slice(i)
