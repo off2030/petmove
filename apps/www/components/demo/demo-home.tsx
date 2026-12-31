@@ -1,27 +1,20 @@
 'use client'
 
-// 개편 데모 홈(/lab/demo/) — 비공개. 방향: "정보로 들어와서, 직접 해보다가, 맡기게 되는 한 사이트".
+// 개편 데모 홈(/lab/demo/) — 비공개.
 //
-// 홈 시안 (나) 검색형을 뼈대로 하되 세 가지를 바꿨다.
-//   1. 검색 결과에 준비 단계와 맡기기 비용·상담을 함께 보여 준다.
-//   2. 검색 바로 아래에 준비하는 세 가지 방법(직접 · 온라인 안심케어 · 오프라인 올케어).
-//      멀어서 못 오는 사람에게 온라인 안심케어가 답이라는 걸 첫 화면 근처에서 말한다.
-//   3. 운영 병원을 드러낸다. '업체 찾기·협찬 자리'와 '준비 중' 도구는 뺐다.
+// 검색 결과에서 준비 단계와 비용을 확인하고, 맡기기 영역에서 병원 방문과 온라인 지원을 비교한다.
 // 상단 줄은 데모 공통 틀(demo-shell.tsx)이 그린다 — 홈과 내 여정이 같은 한 줄을 쓴다.
 // 푸터는 다른 시안과 같은 lab-chrome.
-// '내 여정'·'웹에서 시작하기'는 웹앱 주소로 내보내지 않고 데모 안의 내 여정(/lab/demo/my/)으로
-// 간다 — 펫무브 페이지와 웹앱이 한 사이트로 이어진 모습을 보기 위해서다.
 // 화면에 '데모' 표시는 두지 않는다 — 공개 헤더의 운영자 전용 '데모' 메뉴로 들어오고,
 // 여기서 보이는 그대로가 앞으로 쓸 홈이어야 한다.
 import { useState, useEffect, useMemo, useRef } from 'react'
 import Link from 'next/link'
 import { LabFooter } from '@/components/lab/lab-chrome'
-import { AppLink } from '@/components/app-link'
-import { countryKo, destinationSearch, planParams, savedSearch } from '@/lib/demo-plan'
+import { countryKo, destinationSearch, savedSearch } from '@/lib/demo-plan'
 import { demoSchedule, formatDay } from '@/lib/demo-schedule'
 import type { demoFacts } from '@/lib/demo-facts'
 import { carePeriod, REVIEW_PERIOD } from '@petmove/screens/lib/service-pricing'
-import { DEMO_MY_URL, MY_BASE } from '@/lib/lab-links'
+import { DEMO_MY_URL } from '@/lib/lab-links'
 import { useToday } from '@/lib/lab-quick-answer'
 import { COUNTRIES, OTHER_GROUPS, REVIEWS, CONTACT, postPath } from '@/lib/site-data'
 import {
@@ -31,7 +24,7 @@ import {
   type Species,
   type PrepTier,
 } from '@/lib/lab-home-data'
-import { carePrice, WAYS, CLINIC } from '@/lib/demo-data'
+import { carePrice, CLINIC } from '@/lib/demo-data'
 
 const HOME = '/lab/demo/'
 const demoPath = (path: string) => path === '/docs/pet-transport-quote/' ? path : '/lab/demo' + path
@@ -151,7 +144,6 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
   const changeDate = schedule.status === 'past' || schedule.status === 'invalid'
   const short = schedule.status === 'short'
   const choice = fact && {slug: fact.slug, species, depart: changeDate ? '' : depart, trip: selectedTrip}
-  const start = choice ? MY_BASE + '/start/?' + planParams(choice) : DEMO_MY_URL
   const price = fact?.showPrice ? carePrice(fact.pricingKey, selectedTrip) : undefined
 
   useEffect(() => {
@@ -299,13 +291,13 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
                 {price && <dl className="price">
                   <div>
                     <dt>
-                      병원에서 전부<small>오프라인 올케어</small>
+                      접종·검사부터 서류까지<small>오프라인 올케어</small>
                     </dt>
                     <dd>{price?.offline ? `약 ${price.offline}만원` : '상담 후 안내'}</dd>
                   </div>
                   <div>
                     <dt>
-                      멀리서 어려운 부분만<small>온라인 안심케어</small>
+                      신고·신청과 서류 점검<small>온라인 안심케어</small>
                     </dt>
                     <dd>{price?.online ?? '상담 후 안내'}</dd>
                   </div>
@@ -338,64 +330,39 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
         </div>
       </div>
 
-      <section className="lsec" id="service">
-        <div className="container">
-          <div className="dhead">
-            <h2>준비하는 세 가지 방법</h2>
-            <p>직접 하다가 어려워지면 언제든 맡길 수 있어요</p>
+      <section className="lsec" id="service" aria-labelledby="service-title">
+        <div className="container care">
+          <div className="care-intro">
+            <h2 id="service-title">출국 준비, <br />펫무브와 함께</h2>
+            <p>목적지와 출국일을 알려주시면 <br />필요한 절차와 비용을 안내해 드려요.</p>
           </div>
-          <div className="ways">
-            {WAYS.map((w) => (
-              <div className={`way way-${w.key}`} key={w.key}>
-                <div className="way-h">
-                  <span className="way-i">
-                    <i className={`ti ${w.icon}`} />
-                  </span>
-                  <span className="way-tag">{w.tag}</span>
-                  {w.recommended && <span className="way-rec">추천</span>}
-                </div>
-                <h3>{w.title}</h3>
-                <p className="way-d">{w.desc}</p>
-                <ul>
-                  {w.forWhom.map((f) => (
-                    <li key={f}>{f}</li>
-                  ))}
-                </ul>
-                {w.key === 'online' && (
-                  <p className="way-far">
-                    <b>멀어도 괜찮아요</b>
-                    접종·검사는 가까운 병원에서 받고, 어려운 신청과 서류 점검은 펫무브에 맡겨요
-                  </p>
-                )}
-                {w.key === 'offline' && (
-                  <p className="way-far plain">
-                    <b>{CLINIC.name}</b>
-                    {CLINIC.address}
-                  </p>
-                )}
-                {/* 버튼 강약 — 색을 채운 버튼은 추천 카드(오프라인 올케어)에만 준다. */}
-                {w.key === 'self' ? (
-                  <Link className="btn-line" href={start}>
-                    웹에서 시작하기 <i className="ti ti-arrow-right" />
-                  </Link>
-                ) : (
-                  <a className={w.key === 'offline' ? 'btn-main' : 'btn-line'} href={CONTACT.kakao} target="_blank" rel="noopener">
-                    <i className="ti ti-message-circle" /> {w.key === 'online' ? '온라인 서류 상담' : '방문 준비 상담'}
-                  </a>
-                )}
-              </div>
-            ))}
+
+          <div className="care-options">
+            <div className="care-option">
+              <span className="care-icon" aria-hidden="true"><i className="ti ti-heart-plus" /></span>
+              <h3>오프라인 올케어</h3>
+              <a href={CONTACT.naverBooking} target="_blank" rel="noopener noreferrer">
+                네이버 예약 <i className="ti ti-chevron-right" aria-hidden="true" />
+              </a>
+              <p>서울 관악구 {CLINIC.name}에 방문해 주세요.<br />
+                수의사가 접종과 검사부터 검역 서류 준비까지 맡아요.</p>
+            </div>
+            <div className="care-option">
+              <span className="care-icon" aria-hidden="true"><i className="ti ti-device-mobile" /></span>
+              <h3>온라인 안심케어</h3>
+              <p>접종과 검사는 가까운 동물병원에서 받으세요.<br />
+                펫무브가 서류를 점검하고 목적지에 따라 신고와 신청을 도와드려요.</p>
+            </div>
           </div>
-          <div className="ways-sub">
-            <a href={CONTACT.naverBooking} target="_blank" rel="noopener">
-              <span className="nlogo">N</span> 네이버예약
+
+          <div className="care-contact">
+            <a className="btn-main" href={CONTACT.kakao} target="_blank" rel="noopener noreferrer">
+              <i className="ti ti-message-circle" aria-hidden="true" /> 카카오톡 상담하기
             </a>
-            <span className="sep">·</span>
-            <a href={`tel:${CONTACT.tel}`}>
-              <i className="ti ti-phone" /> {CONTACT.tel}
-            </a>
-            <span className="sep">·</span>
-            <span>{CONTACT.hours}</span>
+            <div>
+              <a href={`tel:${CONTACT.tel}`}><i className="ti ti-phone" aria-hidden="true" /> {CONTACT.tel}</a>
+              <span>{CONTACT.hours}</span>
+            </div>
           </div>
         </div>
       </section>
@@ -537,23 +504,14 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
 
       <div className="final" id="start">
         <div className="container">
-          {/* 상담 우선 — 채운 버튼은 상담, 직접 시작은 테두리 버튼(이전엔 반대였다). */}
-          <h2>검역 준비, 펫무브에 먼저 물어보세요</h2>
-          <p>카카오톡으로 편하게 상담하세요. 혼자 준비하고 싶다면 웹에서 무료로 시작할 수 있어요</p>
+          <h2>검역 준비, 펫무브에 물어보세요</h2>
+          <p>목적지와 출국 예정일, 지금까지 준비한 내용을 알려주세요.</p>
           <div className="store-row">
             <a className="store start" href={CONTACT.kakao} target="_blank" rel="noopener">
               <i className="ti ti-message-circle" style={{ fontSize: 17 }} />
               카카오톡 상담하기
             </a>
-            <Link className="store ghost dfinal-care" href={start}>
-              웹에서 직접 시작하기
-              <i className="ti ti-arrow-right" style={{ fontSize: 16 }} />
-            </Link>
           </div>
-          <AppLink className="dfinal-app" fallbackHref="/download/">
-            <i className="ti ti-download" />
-            일정 알림은 앱으로 · 앱 받기
-          </AppLink>
         </div>
         <svg className="clouds" viewBox="-6 92 208 68" aria-hidden>
           <g transform="translate(0,26)">

@@ -44,33 +44,49 @@
   .dhead h2{font-size:22px;margin:0;font-weight:700;letter-spacing:-.01em}
   .dhead p{font-size:14px;color:var(--ink2);margin:6px 0 0}
 
-  /* ── 준비하는 세 가지 방법 ── */
-  .ways{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
-  .way{background:#fff;border:0.5px solid var(--border);border-radius:16px;padding:20px;display:flex;flex-direction:column}
-  /* 강약 — 추천(오프라인 올케어)이 가장 세고, 온라인 안심케어가 그다음, 무료 직접 준비가 가장 약하다.
-     색이 채워진 버튼은 추천 카드 하나뿐이다(이전엔 무료 카드에만 있었다). */
-  .way-offline{border:2px solid var(--accent);box-shadow:0 14px 34px rgba(0,109,169,.16)}
-  .way-h{display:flex;align-items:center;gap:9px}
-  .way-i{width:38px;height:38px;border-radius:12px;background:var(--yellow-tint);color:var(--ink);display:flex;align-items:center;justify-content:center;font-size:19px}
-  .way-tag{font-size:12.5px;font-weight:600;color:var(--ink2)}
-  .way-rec{margin-left:auto;font-size:12.5px;font-weight:700;color:#fff;background:var(--accent);border-radius:8px;padding:4px 12px}
-  .way h3{font-size:18px;margin:14px 0 5px;font-weight:700;letter-spacing:-.01em}
-  .way-d{font-size:14px;color:var(--ink2);margin:0;line-height:1.55}
-  .way ul{list-style:none;margin:14px 0 0;padding:14px 0 0;border-top:0.5px solid var(--border);display:flex;flex-direction:column;gap:7px}
-  .way li{font-size:13.5px;color:var(--ink);padding-left:14px;position:relative;line-height:1.5}
-  .way li::before{content:"";position:absolute;left:0;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--ink3)}
-  .way-far{font-size:13px;color:#6B4700;background:var(--yellow-tint);border-radius:12px;padding:11px 13px;margin:14px 0 0;line-height:1.55}
-  .way-far b{display:block;font-size:13.5px;color:var(--ink);margin-bottom:2px}
-  .way-far.plain{background:var(--bg);color:var(--ink2)}
-  .way .btn-main,.way .btn-line{margin-top:16px}
-  .way-online .btn-line{border:1px solid var(--accent);color:var(--accent);font-weight:600}
-  .way-self .btn-line{color:var(--ink2)}
-  .way > :nth-last-child(2){margin-bottom:auto}
-  .ways-sub{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;margin-top:16px;font-size:13px;color:var(--ink2)}
-  .ways-sub a{display:inline-flex;align-items:center;gap:5px;color:var(--ink2)}
-  .ways-sub a:hover{color:var(--ink)}
-  .ways-sub .nlogo{font-weight:800;font-size:12px;color:#03C75A}
-  .ways-sub .sep{color:var(--ink3)}
+  /* 맡기기 — 큰 화면은 상담 안내를 왼쪽에, 작은 화면은 두 서비스 다음에 둔다. */
+  #service{background:#fff;color:#142f45;word-break:keep-all}
+  .care{display:grid;gap:24px}
+  .care-intro h2{margin:0;font-size:24px;line-height:1.3;letter-spacing:-.035em}
+  .care-intro h2 br{display:none}
+  .care p{font-size:15px;line-height:1.65;color:#3d586b;margin:8px 0 0;text-wrap:pretty}
+  .care-options{border-block:1px solid #d7e4ed}
+  .care-option{display:grid;grid-template-columns:auto 1fr auto;align-items:center;column-gap:10px;padding:20px 0}
+  .care-option + .care-option{border-top:1px solid #d7e4ed}
+  .care-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;font-size:21px;
+    color:var(--accent-ink);background:#eaf6ff}
+  .care-option h3{font-size:18px;margin:0;line-height:1.4;letter-spacing:-.025em}
+  .care-option p{grid-column:1/-1}
+  .care-option a,.care-contact a[href^="tel"]{display:inline-flex;align-items:center;gap:4px;
+    font-size:14px;font-weight:600;color:var(--accent-ink);min-height:36px}
+  .care-option a:hover,.care-contact a[href^="tel"]:hover{text-decoration:underline;text-underline-offset:3px}
+  .care-contact{text-align:center}
+  .care-contact .btn-main{width:100%;min-height:50px;font-size:16px;padding:13px 24px}
+  .care-contact .btn-main:hover{background:#005986}
+  .care-contact > div{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;column-gap:12px;
+    font-size:13px;line-height:1.45;color:var(--ink3);margin-top:8px}
+  @media(max-width:359px){
+    .care-intro h2 br{display:revert}
+    .care-option{column-gap:6px}
+    .care-option h3{font-size:16px}
+    .care-option a{font-size:13px;gap:1px}
+  }
+  @media(min-width:760px){
+    .care{grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:22px 5%;align-items:center}
+    .care-intro{align-self:end}
+    .care-intro h2 br{display:revert}
+    .care-intro h2{font-size:clamp(28px,2.65vw,36px)}
+    .care p{font-size:clamp(15px,1.34vw,17px);margin-top:12px}
+    .care-options{grid-column:2;grid-row:1/3;border:0}
+    .care-option{column-gap:18px;padding:28px 0;grid-template-rows:auto auto}
+    .care-icon{grid-row:1/3;align-self:start;width:52px;height:52px;font-size:27px}
+    .care-option h3{font-size:22px}
+    .care-option a{font-size:15px}
+    .care-option p{grid-column:2/-1;margin-top:6px}
+    .care-contact{text-align:left;align-self:start}
+    .care-contact .btn-main{width:auto}
+    .care-contact > div{justify-content:flex-start}
+  }
 
   /* ── 운영 병원과 함께한 아이들 ── */
   #clinic{background:linear-gradient(115deg,#eaf6fe,#f5faff);color:#142f45}
@@ -99,6 +115,19 @@
     .clinic-bio p,.clinic-links :is(a,button){font-size:15px}
   }
 
+  /* 기간별 안내는 하나의 목록으로 묶고 목적지 링크만 강조한다. */
+  .tiers{grid-template-columns:minmax(0,1fr);gap:0}
+  .tiers .tier{border:none;background:none;border-radius:0;padding:18px 0;border-top:1px solid var(--border)}
+  .tiers .tier:last-child{padding-bottom:0}
+  .tiers .chips a{display:inline-flex;align-items:center;min-height:36px;padding-inline:13px;background:white}
+  .tiers .chips a:hover{background:#e4f4ff;color:var(--accent-ink)}
+  @media(min-width:760px){
+    .tiers .tier{display:grid;grid-template-columns: minmax(230px,26%) 1fr;align-items:center;column-gap:20px}
+    .tiers .chips{grid-column:2;grid-row:1/3;margin:0;gap:10px}
+  }
+
+  #start :is(h2,p){word-break:keep-all;text-wrap:balance}
+
   /* ── 후기 ── */
   .dreviews{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
   .drev{background:var(--bg);border-radius:16px;padding:18px}
@@ -116,13 +145,7 @@
   .drev-m{font-size:12px;color:var(--ink3)}
   .drev p{font-size:13.5px;color:var(--ink2);line-height:1.72;margin:0}
 
-  /* ── 맨 아래 — 주 버튼 둘(시작 · 상담)을 같은 크기로, 앱은 한 줄 링크로만 ── */
-  .final .store.ghost.dfinal-care{padding:15px 24px;font-size:15.5px;font-weight:700;border-radius:12px}
-  .dfinal-app{display:inline-flex;align-items:center;gap:6px;margin-top:22px;font-size:13.5px;color:#EAF6FF;
-    text-decoration:underline;text-underline-offset:3px}
-
   @media(min-width:760px){
-    .ways{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
     .dreviews{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
     .dhead h2,.clinic h2{font-size:24px}
     .dhead p{font-size:15px}
@@ -234,10 +257,6 @@
     .popular{gap:5px}
     .popular button{border-color:#cee0ec;background:white}
   }
-  @media(max-width:759px){
-    /* 폰에선 카드가 세로로 쌓인다 — 추천 카드를 맨 위로. */
-    .way-offline{order:-1}
-  }
 }
 .pg-article .demo-guide-start{display:inline-flex;padding:12px 18px;margin:0 0 20px;color:#fff;
   background:#006da9;border-radius:12px;font-weight:700;font-size:15px}
@@ -339,26 +358,13 @@ body:has(.demo-top) .container,body:has(.demo-top) .lbh-in{max-width:1280px}
   .pg.pg-demo .sec-head{margin-bottom:20px}
   .pg.pg-demo .sec-head a{font-size:15px}
 
-  .pg.pg-demo .ways{gap:18px}
-  .pg.pg-demo .way{padding:26px}
-  .pg.pg-demo .way-tag{font-size:13.5px}
-  .pg.pg-demo .way-rec{font-size:13px}
-  .pg.pg-demo .way h3{font-size:21px;margin-top:16px}
-  .pg.pg-demo .way-d{font-size:15.5px}
-  .pg.pg-demo .way li{font-size:15px}
-  .pg.pg-demo .way-far{font-size:14.5px;padding:13px 15px}
-  .pg.pg-demo .way-far b{font-size:15px}
-  .pg.pg-demo .way .btn-main,.pg.pg-demo .way .btn-line{font-size:15.5px;padding:15px 18px;margin-top:20px}
-  .pg.pg-demo .ways-sub{font-size:14.5px;margin-top:22px}
-
+  .pg.pg-demo #service{padding:54px 0}
   .pg.pg-demo #clinic{padding:54px 0}
   .pg.pg-demo .clinic h2{font-size:32px}
   .pg.pg-demo .clinic-p{font-size:17px}
   .pg.pg-demo .pet-gallery{padding:48px 0}
   .pg.pg-demo .pet-grid figcaption{font-size:17px;margin-top:14px}
 
-  .pg.pg-demo .tiers{gap:18px}
-  .pg.pg-demo .tier{padding:22px}
   .pg.pg-demo .tier-t{font-size:19px}
   .pg.pg-demo .tier-s{font-size:14px}
   .pg.pg-demo .tier .chips a{font-size:15px;padding:7px 15px}
