@@ -1,14 +1,28 @@
 import { demoFacts } from '../apps/www/lib/demo-facts'
+import { demoArticleHtml } from '../apps/www/lib/demo-article'
+import { readdirSync, readFileSync } from 'node:fs'
 import { carePeriod, REVIEW_PERIOD } from '../packages/screens/lib/service-pricing'
 import assert from 'node:assert/strict'
-import { COUNTRIES } from '../apps/www/lib/site-data'
+import { COUNTRIES, REVIEWS } from '../apps/www/lib/site-data'
 import { APP_DESTINATIONS_KO } from '../packages/screens/lib/app-destinations'
 import { destinationSearch, planParams, readPlan, type Plan } from '../apps/www/lib/demo-plan'
 import { carePrice } from '../apps/www/lib/demo-data'
-import { demoSchedule, formatDay } from '../apps/www/lib/demo-schedule'
+import { belowEstimate, demoSchedule, formatDay } from '../apps/www/lib/demo-schedule'
 import { guideSteps } from '../apps/www/lib/guide-steps'
 
 const facts = demoFacts()
+for (const kind of ['docs', 'blog']) {
+  const folder = new URL('../apps/www/content/' + kind + '/', import.meta.url)
+  for (const file of readdirSync(folder).filter(name => name.endsWith('.json'))) {
+    const { html } = JSON.parse(readFileSync(new URL(file, folder), 'utf8'))
+    const demo = demoArticleHtml(html)
+    assert.doesNotMatch(demo, /#download|무료 앱 받기|앱을 설치하시면/, file)
+    if (/^japan-pet-entry-(scheduler|self-check)\.json$/.test(file)) {
+      assert.ok(demo.includes('/lab/demo/docs/japan-pet-travel-guide/#gsteps-title'), file)
+    }
+  }
+}
+for (const review of REVIEWS) assert.ok(review.text.includes(review.excerpt))
 const search = destinationSearch(facts)
 const findCountry = (q: string) => search.lookup(q).fact
 const destinationSuggestions = (q: string) => search.lookup(q).suggestions.map(c => c.slug)
@@ -61,6 +75,7 @@ for (const { slug } of COUNTRIES) {
   }
   assert.ok(fact?.steps, slug)
   assert.equal(fact.minDays, guide.minDays, slug)
+  assert.equal(fact.pricingKey, guide.pricingKey, slug)
   assert.equal(fact.oneWayOnly, guide.oneWayOnly, slug)
   for (const species of ['dog', 'cat'] as const) {
     for (const trip of ['round', 'one_way'] as const) {
@@ -90,6 +105,17 @@ assert.equal(carePeriod('newzealand', 'round'), '최소 7~8개월')
 const minDays = facts.find(f => f.slug === 'japan')!.minDays
 assert.equal(minDays, 210)
 const japan = (depart: string) => demoSchedule('2026-12-31', depart, minDays)
+const estimate = (date: string, period?: string) => belowEstimate(demoSchedule('2026-12-31', date, null), period)
+assert.ok(estimate('2027-03-05', carePeriod('australia', 'one_way')))
+assert.ok(estimate('2027-02-27', '2~3개월'))
+assert.ok(!estimate('2027-02-28', '2~3개월'))
+assert.ok(estimate('2027-01-13', '최소 2~6주'))
+assert.ok(!estimate('2027-01-14', '최소 2~6주'))
+assert.ok(estimate('2027-02-01', '최소 1.5~2개월'))
+assert.ok(!estimate('', '1~2개월'))
+assert.ok(!estimate('2026-12-30', '1~2개월'))
+assert.ok(!estimate('2027-01-01', undefined))
+assert.ok(!belowEstimate(japan('2027-03-05'), '최소 6~7개월'))
 assert.equal(japan('').status, 'undated')
 assert.equal(formatDay(japan('').earliest!), '2027.7.29')
 assert.equal(japan('2026-12-30').status, 'past')

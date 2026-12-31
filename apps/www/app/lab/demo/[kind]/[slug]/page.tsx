@@ -4,6 +4,7 @@ import { ArticleShell } from '@/components/article-shell'
 import { LabFooter } from '@/components/lab/lab-chrome'
 import { DEMO_MY_URL, DEMO_URL } from '@/lib/lab-links'
 import { getArticle, listSlugs } from '@/lib/content'
+import { demoArticleHtml } from '@/lib/demo-article'
 import { guideSteps } from '@/lib/guide-steps'
 import { GuideSteps } from '@/components/demo/guide-steps'
 
@@ -34,7 +35,7 @@ export default async function Page({params}: {params: Promise<{kind:string;slug:
   if (kind !== 'docs' && kind !== 'blog') notFound()
   const article = getArticle(kind, slug)
   if (!article) notFound()
-  const html = article.html.replace(/href="\/(docs|blog)\/(?!pet-transport-quote\/)/g, 'href="/lab/demo/$1/')
+  const html = demoArticleHtml(article.html)
   return <>
     <ArticleJsonLd article={article} />
     {(() => {

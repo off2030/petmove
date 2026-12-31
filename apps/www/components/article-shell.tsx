@@ -26,8 +26,8 @@ export function ArticleShell({ article, demo = false, steps }: {
 }) {
   const prefix = demo ? '/lab/demo' : ''
   const country = demo && COUNTRIES.find(c => countryGuideSlug(c) === article.slug)
-  const start = country ? '/lab/demo/?country=' + country.slug : '/lab/demo/my/cases/'
-  const text = country && (country.slug === 'eu' ? '유럽 여행 국가 선택하기' : country.ko + ' 준비 시작하기')
+  const start = country ? '/lab/demo/?country=' + country.slug : '/lab/demo/guide/'
+  const text = !country ? '전체 가이드 보기' : country.slug === 'eu' ? '유럽 여행 국가 선택하기' : country.ko + ' 출국 준비 확인하기'
   const related = relatedPosts(article.slug)
   return (
     <div className="pg pg-article">

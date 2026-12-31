@@ -10,26 +10,19 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
 import Link from 'next/link'
 import { LabFooter } from '@/components/lab/lab-chrome'
-import { countryKo, destinationSearch, savedSearch } from '@/lib/demo-plan'
-import { demoSchedule, formatDay } from '@/lib/demo-schedule'
+import { destinationSearch, savedSearch } from '@/lib/demo-plan'
+import { demoSchedule, formatDay, belowEstimate } from '@/lib/demo-schedule'
 import type { demoFacts } from '@/lib/demo-facts'
-import { carePeriod, REVIEW_PERIOD } from '@petmove/screens/lib/service-pricing'
+import { carePeriod } from '@petmove/screens/lib/service-pricing'
 import { DEMO_MY_URL } from '@/lib/lab-links'
 import { useToday } from '@/lib/lab-quick-answer'
-import { COUNTRIES, OTHER_GROUPS, REVIEWS, CONTACT, postPath } from '@/lib/site-data'
-import {
-  TIER_LABEL,
-  TIER_COUNTRIES,
-  RULE_NEWS,
-  type Species,
-  type PrepTier,
-} from '@/lib/lab-home-data'
+import { COUNTRIES, REVIEWS, CONTACT } from '@/lib/site-data'
+import { RULE_NEWS, type Species } from '@/lib/lab-home-data'
 import { carePrice, CLINIC } from '@/lib/demo-data'
 
 const HOME = '/lab/demo/'
 const demoPath = (path: string) => path === '/docs/pet-transport-quote/' ? path : '/lab/demo' + path
 const YEARS = new Date().getFullYear() - 2006
-const TIERS: PrepTier[] = ['long', 'mid', 'short']
 
 const PETS = [
   {
@@ -45,6 +38,45 @@ const PETS = [
     alt: '병원 창가에 앉아 있는 구뉴', position: 'center top',
   },
 ]
+
+function PetGallery() {
+  const strip = useRef<HTMLDivElement>(null)
+  const [index, setIndex] = useState(0)
+  function move(to: number) {
+    strip.current?.children[to]?.scrollIntoView({ block: 'nearest', inline: 'start' })
+  }
+  return (
+    <section className="lsec pet-gallery" id="pets" aria-labelledby="pets-title">
+      <div className="container">
+        <div className="sec-head">
+          <h2 id="pets-title">펫무브와 함께한 아이들</h2>
+          <div className="pet-controls">
+            <button type="button" aria-label="이전 사진" disabled={index === 0} onClick={() => move(index - 1)}>
+              <i className="ti ti-chevron-right" aria-hidden="true" />
+            </button>
+            <button type="button" aria-label="다음 사진" disabled={index === PETS.length - 1} onClick={() => move(index + 1)}>
+              <i className="ti ti-chevron-right" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+        <div ref={strip} className="pet-grid" onScroll={event => {
+          const el = event.currentTarget
+          const stride = el.children[1].getBoundingClientRect().left - el.children[0].getBoundingClientRect().left
+          if (stride > 0) setIndex(Math.round(el.scrollLeft / stride))
+        }}>
+          {PETS.map(pet => (
+            <figure key={pet.photo}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={'/lab/demo/photos/' + pet.photo + '/'} alt={pet.alt} loading="lazy"
+                style={{ objectPosition: pet.position }} />
+              <figcaption>{pet.caption}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
 
 const guideHref = (slug: string) => `/lab/demo/docs/${slug}-pet-travel-guide/`
 
@@ -67,7 +99,7 @@ function ResultHeading({ country, species, oneWayOnly, minDays, period, left }: 
 }) {
   // 안내용 범위와 검증된 최소 일수를 구분한다. 공유 비용표의 문구는 바꾸지 않는다.
   const duration = minDays != null ? `최소 ${minDays}일`
-    : period ? '약 ' + period.replace(/^(최소|약)\s*/, '') : null
+    : period ? '약 ' + period.replace(/^(최소|약)\s*/, '') : '상담 후 안내'
   const countdown = left !== null && left >= 0 ? `출국까지 ${left}일` : null
   return (
     <div className="result-heading">
@@ -142,7 +174,8 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
   const steps = fact?.steps[species].filter(s => !s.roundOnly || selectedTrip === 'round') ?? []
   const schedule = demoSchedule(todayIso, depart, fact?.minDays ?? null)
   const changeDate = schedule.status === 'past' || schedule.status === 'invalid'
-  const short = schedule.status === 'short'
+  const estimateWarning = belowEstimate(schedule, period)
+  const short = schedule.status === 'short' || estimateWarning
   const choice = fact && {slug: fact.slug, species, depart: changeDate ? '' : depart, trip: selectedTrip}
   const price = fact?.showPrice ? carePrice(fact.pricingKey, selectedTrip) : undefined
 
@@ -269,25 +302,20 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
                 <ResultHeading country={fact.ko} species={species} oneWayOnly={fact.oneWayOnly}
                   minDays={fact.minDays} period={period} left={schedule.left} />
                 <ScheduleAnswer schedule={schedule} pickDate={pickDate} />
+                {estimateWarning && (
+                  <div className="verdict schedule warn" role="status">
+                    <div>
+                      <b>예상 준비 기간보다 시간이 부족해요</b>
+                      <span>지금까지 마친 접종과 검사를 바탕으로 일정을 확인해 보세요.</span>
+                    </div>
+                  </div>
+                )}
                 {schedule.start !== null && !changeDate &&
                   <p className="schedule-basis">출국일과 입국일이 같은 날이라고 보고 계산했어요.</p>}
-                <div className="prep">
-                  <h3>출국 준비 <span>{steps.length}단계</span></h3>
-                  <ol className="prep-list">
-                    {steps.map((s, i) => (
-                      <li key={s.title}>
-                        <span className="prep-number" aria-hidden>{i + 1}</span>
-                        <span>{s.title}</span>
-                        {s.when && <small>{s.when}</small>}
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-                <GuideLink slug={fact.slug} ko={fact.ko} />
               </div>
 
               <div className="path-care">
-                <div className="path-t">{short ? '출국일을 바꾸기 어려우신가요?' : '펫무브에 맡기기'}</div>
+                <div className="path-t">{price ? '서비스별 예상 비용' : '출국 준비 상담'}</div>
                 {price && <dl className="price">
                   <div>
                     <dt>
@@ -309,6 +337,22 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
                   <i className="ti ti-message-circle" /> {short ? '출국 일정 상담하기' : '상담하기'}
                 </a>
               </div>
+
+              <div className="dans-steps">
+                <div className="prep">
+                  <h3>출국 준비 <span>{steps.length}단계</span></h3>
+                  <ol className="prep-list">
+                    {steps.map((s, i) => (
+                      <li key={s.title}>
+                        <span className="prep-number" aria-hidden>{i + 1}</span>
+                        <span>{s.title}</span>
+                        {s.when && <small>{s.when}</small>}
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+                <GuideLink slug={fact.slug} ko={fact.ko} />
+              </div>
             </div>
           )}
 
@@ -325,7 +369,7 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
       <div className="ltrust three">
         <div className="container">
           <div><b>5,300+</b><span>누적 출국</span></div>
-          <div><b>{YEARS}년+</b><span>검역 경험 · 2006년 개원</span></div>
+          <div><b>{YEARS}년+</b><span>검역 경험</span></div>
           <div><b>{COUNTRIES.length}개국</b><span>나라별 준비 가이드</span></div>
         </div>
       </div>
@@ -402,127 +446,62 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
         </div>
       </section>
 
-      <section className="lsec pet-gallery" id="pets" aria-labelledby="pets-title">
-        <div className="container">
-          <div className="sec-head">
-            <h2 id="pets-title">펫무브와 함께한 아이들</h2>
-          </div>
-          <div className="pet-grid">
-            {PETS.map(pet => (
-              <figure key={pet.photo}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`/lab/demo/photos/${pet.photo}/`} alt={pet.alt} loading="lazy"
-                  style={{ objectPosition: pet.position }} />
-                <figcaption>{pet.caption}</figcaption>
-              </figure>
-            ))}
-          </div>
-        </div>
-      </section>
+      <PetGallery />
 
-      <section className="lsec">
+      <section className="lsec stories" aria-labelledby="reviews-title">
         <div className="container">
-          <div className="sec-head">
-            <h2>준비 기간으로 보는 나라</h2>
-            <Link href="/lab/demo/guide/">전체 {COUNTRIES.length}개국 <i className="ti ti-chevron-right" /></Link>
-          </div>
-          <div className="tiers">
-            {TIERS.map((t) => (
-              <div className={`tier tier-${t}`} key={t}>
-                <div className="tier-t">{t === 'mid' ? '3~6개월' : t === 'short' ? '1~2개월 안팎' : TIER_LABEL[t].title}</div>
-                <div className="tier-s">{t === 'mid' ? '검사 후 대기 기간을 확인하세요' : TIER_LABEL[t].sub}</div>
-                <div className="chips">
-                  {TIER_COUNTRIES[t].filter(s => !REVIEW_PERIOD.has(s)).map((s) => (
-                    <Link key={s} prefetch={false} href={guideHref(s)}>{countryKo(s)}</Link>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="lsec alt">
-        <div className="container">
-          {/* 출처 — 실제 카카오톡 후기를 익명화·각색한 것(packages/screens services-view 의 주석과 같은 글).
-              어디서 온 글인지, 무엇을 손봤는지를 제목 아래에 밝힌다. */}
           <div className="dhead">
-            <h2>보호자들이 보내온 후기</h2>
-            <p>출국한 보호자들이 카카오톡으로 보내 주신 인사예요. 이름은 가리고 글은 조금 다듬었어요</p>
+            <h2 id="reviews-title">보호자들이 보내온 후기</h2>
+            <p>카카오톡으로 받은 후기에서 이름을 가리고 문장을 조금 다듬었어요.</p>
           </div>
           <div className="dreviews">
-            {REVIEWS.map((r) => (
-              <div className="drev" key={r.initial}>
+            {REVIEWS.map(r => (
+              <details className="drev" key={r.meta}>
+                <summary>
+                  <span className="drev-m">{r.meta}</span>
+                  <span className="drev-quote">“{r.excerpt}”</span>
+                  <span className="drev-action">
+                    <span className="read">후기 전체 보기</span><span className="fold">접기</span>
+                    <i className="ti ti-chevron-right" aria-hidden="true" />
+                  </span>
+                </summary>
                 <p>{r.text}</p>
-                <div className="drev-h">
-                  <span className="drev-a">{r.initial}</span>
-                  <div>
-                    <div className="drev-n">{r.name}</div>
-                    <div className="drev-m">{r.meta}</div>
-                  </div>
-                  <span className="drev-src"><i className="ti ti-message-circle" /> 카카오톡</span>
-                </div>
-              </div>
+                <div className="drev-by">{r.name} · 카카오톡</div>
+              </details>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="lsec">
-        <div className="container two">
-          <div id="news">
-            <div className="sec-head">
-              <h2>규정 변경 소식</h2>
-            </div>
-            <div className="news">
-              {RULE_NEWS.slice(0,4).map((n) => (
-                <a key={n.href} href={demoPath(n.href)}>
-                  <span className="when">{n.when}</span>
-                  <span className="what"><b>{n.country}</b> {n.title}</span>
-                  <i className="ti ti-chevron-right" />
-                </a>
-              ))}
-            </div>
+      <section className="lsec" id="news" aria-labelledby="news-title">
+        <div className="container">
+          <div className="sec-head">
+            <h2 id="news-title">최신 검역 소식</h2>
+            <Link href="/lab/demo/guide/">전체 가이드 보기 <i className="ti ti-chevron-right" aria-hidden="true" /></Link>
           </div>
-          <div>
-            <div className="sec-head">
-              <h2>주제별 가이드</h2>
-            </div>
-            <div className="topics">
-              {OTHER_GROUPS.map((g) => (
-                <div key={g.label}>
-                  <div className="topic-t">{g.label}</div>
-                  {g.items.map((p) => (
-                    <Link key={p.slug} prefetch={false} href={demoPath(postPath(p))}>{p.title}</Link>
-                  ))}
-                </div>
-              ))}
-            </div>
+          <div className="news">
+            {RULE_NEWS.slice(0, 4).map(n => (
+              <a key={n.href} href={demoPath(n.href)}>
+                <span className="when">{n.when}</span>
+                <span className="what"><b>{n.country}</b> {n.title}</span>
+                <i className="ti ti-chevron-right" aria-hidden="true" />
+              </a>
+            ))}
           </div>
         </div>
       </section>
 
-      <div className="final" id="start">
+      <section className="consult" id="start" aria-labelledby="consult-title">
         <div className="container">
-          <h2>검역 준비, 펫무브에 물어보세요</h2>
-          <p>목적지와 출국 예정일, 지금까지 준비한 내용을 알려주세요.</p>
-          <div className="store-row">
-            <a className="store start" href={CONTACT.kakao} target="_blank" rel="noopener">
-              <i className="ti ti-message-circle" style={{ fontSize: 17 }} />
-              카카오톡 상담하기
-            </a>
+          <div>
+            <h2 id="consult-title">검역 준비, 펫무브에 물어보세요</h2>
+            <p>목적지와 출국 예정일, 지금까지 준비한 내용을 알려주세요.</p>
           </div>
+          <a className="btn-main" href={CONTACT.kakao} target="_blank" rel="noopener noreferrer">
+            <i className="ti ti-message-circle" aria-hidden="true" /> 카카오톡 상담하기
+          </a>
         </div>
-        <svg className="clouds" viewBox="-6 92 208 68" aria-hidden>
-          <g transform="translate(0,26)">
-            <circle cx="46" cy="168" r="52" fill="#fff" />
-            <circle cx="72" cy="120" r="48" fill="#fff" />
-            <circle cx="112" cy="148" r="34" fill="#fff" />
-            <circle cx="146" cy="138" r="38" fill="#fff" />
-            <circle cx="178" cy="154" r="24" fill="#fff" />
-          </g>
-        </svg>
-      </div>
+      </section>
 
       <LabFooter home={HOME} my={DEMO_MY_URL} />
     </div>

@@ -5,10 +5,11 @@
 // 글자는 전부 처음부터 HTML 에 들어 있고(검색·스크립트 없는 환경), 여기선 고르기·날짜 계산만 한다.
 import { useEffect, useState } from 'react'
 import type { GuideStep, GuideStepsData } from '@/lib/guide-steps'
-import { planParams, savedSearch } from '@/lib/demo-plan'
-import { DAY, formatDay as fmt, demoSchedule } from '@/lib/demo-schedule'
+import { savedSearch } from '@/lib/demo-plan'
+import { DAY, formatDay as fmt, demoSchedule, belowEstimate } from '@/lib/demo-schedule'
 import { useToday } from '@/lib/lab-quick-answer'
-import { MY_BASE } from '@/lib/lab-links'
+import { carePeriod } from '@petmove/screens/lib/service-pricing'
+import { CONTACT } from '@/lib/site-data'
 
 /** 단계 옆 칩 — 출국일을 넣었으면 날짜로, 아니면 규정 문구로. late = 이미 지난 날짜. */
 function chip(step: GuideStep, depart: number | null, today: number | null) {
@@ -51,15 +52,12 @@ export function GuideSteps({ data }: { data: GuideStepsData }) {
   const { today, start, earliest, status } = schedule
   const changeDate = status === 'past' || status === 'invalid'
   const departMs = changeDate ? null : schedule.departMs
-  const startHref = MY_BASE + '/start/?' + planParams({
-    slug: data.plan, species, depart: departMs !== null ? depart : '', trip: oneWay ? 'one_way' : 'round',
-  })
+  const period = carePeriod(data.pricingKey, data.oneWayOnly ? 'one_way' : trip)
 
   return (
     <section className="gsteps" aria-labelledby="gsteps-title">
       <h2 id="gsteps-title" data-toc>{data.country} 입국 준비 순서</h2>
       <p className="gsteps-sub">
-        펫무브 앱의 내 여정과 같은 순서예요.{' '}
         {minDays !== null ? <>
           처음부터 준비하면 최소 <b>{minDays}일(약 {Math.round(minDays / 30)}개월)</b>이 걸려요.
           출국일을 넣으면 단계마다 날짜를 계산해 드려요.
@@ -84,6 +82,12 @@ export function GuideSteps({ data }: { data: GuideStepsData }) {
       </div>
 
       {changeDate && <p className="gsteps-result late" role="status">출국 예정일을 오늘 이후로 다시 골라 주세요.</p>}
+      {period && belowEstimate(schedule, period) && (
+        <p className="gsteps-result late" role="status">
+          출국까지 남은 기간이 예상 준비 기간({period.replace(/^(최소|약)\s*/, '')})보다 짧아요.
+          지금까지 마친 접종과 검사를 바탕으로 일정을 확인해 보세요.
+        </p>
+      )}
       {departMs !== null && start !== null && earliest !== null && (
         <p className={'gsteps-result' + (status === 'short' ? ' late' : '')} role="status">
           {status === 'short' ? <>
@@ -126,14 +130,13 @@ export function GuideSteps({ data }: { data: GuideStepsData }) {
         })}
       </ol>
 
-      <a className="gsteps-start" href={startHref}>
-        {departMs !== null ? '이 일정으로 내 여정 만들기' : '내 여정으로 준비 시작하기'} →
+      <a className="gsteps-start" href={CONTACT.kakao} target="_blank" rel="noopener noreferrer">
+        <i className="ti ti-message-circle" aria-hidden="true" /> 출국 일정 상담하기
       </a>
       <p className="gsteps-note">
         {minDays !== null
           ? '날짜는 아무 준비도 안 된 상태를 기준으로, 입국일을 출국일과 같은 날로 보고 계산했어요. '
           : '날짜는 입국일을 출국일과 같은 날로 보고 계산했어요. '}
-        내 여정에 실제 접종·검사 날짜를 넣으면 그에 맞춰 다시 계산해요.
       </p>
     </section>
   )

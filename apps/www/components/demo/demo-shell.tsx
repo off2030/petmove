@@ -11,7 +11,6 @@ import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { LogoMark } from '@/components/logo-mark'
-import { AppLink } from '@/components/app-link'
 import { DEMO_MY_URL, DEMO_URL, MY_BASE } from '@/lib/lab-links'
 
 export function DemoShell({ children }: { children: React.ReactNode }) {
@@ -102,10 +101,6 @@ export function DemoShell({ children }: { children: React.ReactNode }) {
             <Link href="/lab/demo/contact/">문의</Link>
           </nav>
           {myLink('lbh-dme')}
-          <AppLink className="lbh-dapp" fallbackHref="/download/">
-            <i className="ti ti-download" />
-            일정 알림은 앱으로 · 앱 받기
-          </AppLink>
         </aside>
       </div>
 

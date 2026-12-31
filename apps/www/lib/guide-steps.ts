@@ -11,6 +11,7 @@ import {
   type StepDefinition,
 } from '@petmove/domain'
 import { COUNTRIES, countryGuideSlug } from './site-data'
+import { APP_EU_DESTINATIONS_KO } from '@petmove/screens/lib/app-destinations'
 
 export type GuideStep = {
   id: string
@@ -35,6 +36,7 @@ export type GuideStep = {
 export type GuideStepsData = {
   /** 검색 조건의 나라 slug(lib/demo-plan 의 Plan.slug). */
   plan: string
+  pricingKey: string
   country: string
   steps: Record<'dog' | 'cat', GuideStep[]>
   /** 왕복·편도를 고를 수 있는 나라인가(편도만 되는 나라는 고르기를 숨긴다). */
@@ -195,6 +197,7 @@ export function guideSteps(slug: string, html: string): GuideStepsData | null {
   if (steps.dog.length === 0) return null
   return {
     plan: country.slug,
+    pricingKey: APP_EU_DESTINATIONS_KO.includes(country.ko) ? 'eu' : country.slug,
     country: country.ko,
     steps,
     oneWayOnly: !!DESTINATION_OVERRIDES[key]?.oneWayOnly,
