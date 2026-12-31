@@ -1,3 +1,4 @@
+import { APP_EU_DESTINATIONS_KO, isAppDestination } from '@petmove/screens/lib/app-destinations'
 import { QUICK_FACTS } from './lab-home-data'
 import { guideSteps, type GuideStep } from './guide-steps'
 import { COUNTRIES, countryGuideSlug } from './site-data'
@@ -15,19 +16,18 @@ function preparation(steps: GuideStep[]) {
 
 // 앱의 단계 카탈로그는 서버에서만 읽고 검색에 쓰는 항목만 전달한다.
 export function demoFacts() {
-  return COUNTRIES.map(country => {
+  return COUNTRIES.filter(c => isAppDestination(c.ko)).map(country => {
     const { slug, ko } = country
     const guide = guideSteps(countryGuideSlug(country), '')
-    const quick = QUICK_FACTS.find(f => f.slug === slug)
-    if (!guide && !quick) return null
+    if (!guide) return null
+    // 앱이 EU 공통 비용표를 쓰는 국가도 여정과 가이드 주소는 해당 국가로 유지한다.
+    const pricingKey = APP_EU_DESTINATIONS_KO.includes(ko) ? 'eu' : slug
     return {
-      slug, ko,
-      oneWayOnly: guide?.oneWayOnly ?? false,
-      minDays: guide?.minDays ?? null,
-      steps: guide ? { dog: preparation(guide.steps.dog), cat: preparation(guide.steps.cat) } : null,
-      // 유럽 통합 가이드에는 공통 단계가 없다. 기존 요약과 비용 표시 범위를 유지한다.
-      rows: guide ? [] : quick?.rows ?? [],
-      showPrice: !!quick,
+      slug, ko, pricingKey,
+      oneWayOnly: guide.oneWayOnly,
+      minDays: guide.minDays,
+      steps: { dog: preparation(guide.steps.dog), cat: preparation(guide.steps.cat) },
+      showPrice: QUICK_FACTS.some(f => f.slug === pricingKey),
     }
   }).filter(fact => fact !== null)
 }

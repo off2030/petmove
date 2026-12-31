@@ -28,21 +28,30 @@ export function savedSearch() {
 export const planLabel = (p: Plan) =>
   [countryKo(p.slug), p.species === 'dog' ? '강아지' : '고양이', p.depart].filter(Boolean).join(' · ')
 
-const names = COUNTRIES.flatMap(country => {
-  const aliases = COUNTRY_ALIASES[country.slug] ?? []
-  return [country.ko, country.slug, ...aliases, ...(country.slug === 'hawaii' ? ['미국 하와이'] : country.slug === 'taiwan' ? ['타이완'] :
-    country.slug === 'singapore' ? ['싱가폴'] : country.slug === 'turkey' ? ['터키'] : [])]
-    .map(name => ({ name, country }))
-})
-
-export function findCountry(query: string) {
-  const q = query.trim().toLowerCase()
-  if (!q) return
-  return names.find(n => n.name === q)?.country
+const extraAliases: Record<string, string[]> = {
+  hawaii: ['미국 하와이'], taiwan: ['타이완'], singapore: ['싱가폴'], turkey: ['터키'],
 }
 
-export function destinationSuggestions(query: string) {
-  const q = query.trim().toLowerCase()
-  if (!q) return []
-  return [...new Set(names.filter(n => n.name.startsWith(q)).map(n => n.country.slug))]
+// 서버가 앱 목록과 대조한 목적지만 검색과 추천에 사용한다.
+export function destinationSearch<T extends { slug: string; ko: string }>(destinations: T[]) {
+  const names = destinations.map(country => ({
+    country,
+    terms: [country.ko, country.slug, ...(COUNTRY_ALIASES[country.slug] ?? []), ...(extraAliases[country.slug] ?? [])],
+  }))
+  const bySlug = (slug: string) => destinations.find(c => c.slug === slug)
+  const shortcuts = (slugs: string[]) => slugs.map(bySlug).filter(c => c !== undefined)
+  const popular = shortcuts(['japan', 'usa', 'france', 'thailand', 'hawaii', 'australia'])
+  const europe = shortcuts(['france', 'germany', 'spain', 'italy', 'netherlands', 'belgium'])
+  return {
+    bySlug,
+    popular,
+    lookup(value: string) {
+      const q = value.trim().toLowerCase()
+      const isEurope = q === '유럽' || COUNTRY_ALIASES.eu.includes(q)
+      const fact = names.find(n => n.terms.includes(q))?.country
+      const suggestions = !q || fact ? [] : isEurope ? europe
+        : names.filter(n => n.terms.some(term => term.startsWith(q))).map(n => n.country)
+      return { fact, suggestions, isEurope }
+    },
+  }
 }

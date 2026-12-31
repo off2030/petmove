@@ -27,7 +27,7 @@ export function ArticleShell({ article, demo = false, steps }: {
   const prefix = demo ? '/lab/demo' : ''
   const country = demo && COUNTRIES.find(c => countryGuideSlug(c) === article.slug)
   const start = country ? '/lab/demo/?country=' + country.slug : '/lab/demo/my/cases/'
-  const text = country ? country.ko + ' 준비 시작하기' : '내 여정으로 이동'
+  const text = country && (country.slug === 'eu' ? '유럽 여행 국가 선택하기' : country.ko + ' 준비 시작하기')
   const related = relatedPosts(article.slug)
   return (
     <div className="pg pg-article">
@@ -46,7 +46,7 @@ export function ArticleShell({ article, demo = false, steps }: {
           </div>
         </div>
 
-        {country && <a className="demo-guide-start" href={start}>{text} →</a>}
+        {country && (steps || country.slug === 'eu') && <a className="demo-guide-start" href={start}>{text} →</a>}
         {/* 본문 = 변환기 출력 HTML(자체 콘텐츠, 신뢰 소스). 커버·인트로·유용한 자료 포함. */}
         {steps ? (() => {
           const [before, after] = splitAtSummary(article.html)

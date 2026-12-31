@@ -13,11 +13,11 @@
 // 간다 — 펫무브 페이지와 웹앱이 한 사이트로 이어진 모습을 보기 위해서다.
 // 화면에 '데모' 표시는 두지 않는다 — 공개 헤더의 운영자 전용 '데모' 메뉴로 들어오고,
 // 여기서 보이는 그대로가 앞으로 쓸 홈이어야 한다.
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useMemo, useRef } from 'react'
 import Link from 'next/link'
 import { LabFooter } from '@/components/lab/lab-chrome'
 import { AppLink } from '@/components/app-link'
-import { destinationSuggestions, findCountry, planParams, savedSearch } from '@/lib/demo-plan'
+import { countryKo, destinationSearch, planParams, savedSearch } from '@/lib/demo-plan'
 import { demoSchedule, formatDay } from '@/lib/demo-schedule'
 import type { demoFacts } from '@/lib/demo-facts'
 import { carePeriod, REVIEW_PERIOD } from '@petmove/screens/lib/service-pricing'
@@ -27,7 +27,6 @@ import { COUNTRIES, OTHER_GROUPS, REVIEWS, CONTACT, postPath } from '@/lib/site-
 import {
   TIER_LABEL,
   TIER_COUNTRIES,
-  POPULAR,
   RULE_NEWS,
   type Species,
   type PrepTier,
@@ -39,12 +38,11 @@ const demoPath = (path: string) => path === '/docs/pet-transport-quote/' ? path 
 const YEARS = new Date().getFullYear() - 2006
 const TIERS: PrepTier[] = ['long', 'mid', 'short']
 
-const countryKo = (slug: string) => COUNTRIES.find((c) => c.slug === slug)?.ko ?? slug
 const guideHref = (slug: string) => `/lab/demo/docs/${slug}-pet-travel-guide/`
 
-function GuideLink({ slug, ko, hasSteps = false }: { slug: string; ko: string; hasSteps?: boolean }) {
+function GuideLink({ slug, ko }: { slug: string; ko: string }) {
   return (
-    <Link className="prep-more" href={guideHref(slug) + (hasSteps ? '#gsteps-title' : '')}
+    <Link className="prep-more" href={guideHref(slug) + '#gsteps-title'}
       aria-label={ko + ' 입국 준비 자세히 보기'}>
       자세히 보기 <i className="ti ti-chevron-right" aria-hidden="true" />
     </Link>
@@ -127,37 +125,41 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
   }
   const [trip, setTrip] = useState<'one_way' | 'round'>('round')
   const q = query.trim()
-  const country = findCountry(q)
-  const suggestions = country ? [] : destinationSuggestions(q)
-  const fact = country && facts.find(f => f.slug === country.slug)
-  const plainCountry = !fact && country
+  const destinations = useMemo(() => destinationSearch(facts), [facts])
+  const { fact, suggestions, isEurope } = destinations.lookup(q)
   // 편도 전용 여행지에서만 선택을 제한하고, 다른 나라로 옮기면 사용자가 고른 값을 유지한다.
   const selectedTrip: typeof trip = fact?.oneWayOnly ? 'one_way' : trip
-  const period = country && carePeriod(country.slug, selectedTrip)
-  const steps = fact?.steps?.[species].filter(s => !s.roundOnly || selectedTrip === 'round')
+  const period = fact && carePeriod(fact.pricingKey, selectedTrip)
+  const steps = fact?.steps[species].filter(s => !s.roundOnly || selectedTrip === 'round') ?? []
   const schedule = demoSchedule(todayIso, depart, fact?.minDays ?? null)
   const changeDate = schedule.status === 'past' || schedule.status === 'invalid'
   const short = schedule.status === 'short'
   const startLabel = short ? '접종·검사 기록으로 다시 계산하기'
     : schedule.start !== null && !changeDate ? '이 일정으로 내 여정 만들기' : '내 여정으로 준비 시작'
-  const choice = country && {slug: country.slug, species, depart: changeDate ? '' : depart, trip: selectedTrip}
+  const choice = fact && {slug: fact.slug, species, depart: changeDate ? '' : depart, trip: selectedTrip}
   const start = choice ? MY_BASE + '/start/?' + planParams(choice) : DEMO_MY_URL
-  const price = fact?.showPrice ? carePrice(fact.slug, selectedTrip) : undefined
+  const price = fact?.showPrice ? carePrice(fact.pricingKey, selectedTrip) : undefined
 
   useEffect(() => {
     const selected = new URLSearchParams(location.search).get('country')
     const frame = requestAnimationFrame(() => {
       const saved = savedSearch()
+      const slug = selected || saved?.slug
+      if (!slug) return
+      const destination = destinations.bySlug(slug)
+      if (!destination) {
+        if (selected === 'eu') setQuery('유럽')
+        return
+      }
       if (saved && (!selected || selected === saved.slug)) {
         setSpecies(saved.species)
         setDepart(saved.depart)
         setTrip(saved.trip)
       }
-      const slug = selected || saved?.slug
-      if (slug && COUNTRIES.some(c => c.slug === slug)) setQuery(countryKo(slug))
+      setQuery(destination.ko)
     })
     return () => cancelAnimationFrame(frame)
-  }, [])
+  }, [destinations])
   function remember() {
     try {
       if (choice) sessionStorage.setItem('demo-search', JSON.stringify(choice))
@@ -232,14 +234,15 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
                 </div>
               </div>
 
-              <div className={suggestions.length ? 'popular suggestions' : 'popular'}>
-                {(suggestions.length ? suggestions : POPULAR).map((s) => (
+              {isEurope && <p className="nohit" role="status">도착할 나라를 선택하거나 나라 이름을 입력해 주세요.</p>}
+              <div className={isEurope ? 'popular europe' : suggestions.length ? 'popular suggestions' : 'popular'}>
+                {(suggestions.length ? suggestions : destinations.popular).map(({ slug, ko }) => (
                   <button
-                    key={s}
-                    className={fact?.slug === s ? 'on' : undefined}
-                    onClick={() => setQuery(countryKo(s))}
+                    key={slug}
+                    className={fact?.slug === slug ? 'on' : undefined}
+                    onClick={() => setQuery(ko)}
                   >
-                    {countryKo(s)}
+                    {ko}
                   </button>
                 ))}
               </div>
@@ -256,30 +259,19 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
                 {schedule.start !== null && !changeDate &&
                   <p className="schedule-basis">출국일과 입국일이 같은 날이라고 보고 계산했어요.</p>}
                 {!changeDate && <Link className="btn-main mobile-start" href={start}>{startLabel} →</Link>}
-                {steps?.length ? (
-                  <div className="prep">
-                    <h3>출국 준비 <span>{steps.length}단계</span></h3>
-                    <ol className="prep-list">
-                      {steps.map((s, i) => (
-                        <li key={s.title}>
-                          <span className="prep-number" aria-hidden>{i + 1}</span>
-                          <span>{s.title}</span>
-                          {s.when && <small>{s.when}</small>}
-                        </li>
-                      ))}
-                    </ol>
-                  </div>
-                ) : (
-                  <dl className="facts">
-                    {fact.rows.map((r) => (
-                      <div key={r.label}>
-                        <dt>{r.label}</dt>
-                        <dd>{r.value}</dd>
-                      </div>
+                <div className="prep">
+                  <h3>출국 준비 <span>{steps.length}단계</span></h3>
+                  <ol className="prep-list">
+                    {steps.map((s, i) => (
+                      <li key={s.title}>
+                        <span className="prep-number" aria-hidden>{i + 1}</span>
+                        <span>{s.title}</span>
+                        {s.when && <small>{s.when}</small>}
+                      </li>
                     ))}
-                  </dl>
-                )}
-                <GuideLink slug={fact.slug} ko={fact.ko} hasSteps={!!steps?.length} />
+                  </ol>
+                </div>
+                <GuideLink slug={fact.slug} ko={fact.ko} />
               </div>
 
               {/* 두 갈래 — 같은 답을 본 사람이 여기서 '직접'과 '맡기기' 중에 고른다. */}
@@ -322,20 +314,9 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
             </div>
           )}
 
-          {!fact && plainCountry && (
-            <div className="answer plain-pair">
-              <div>
-                <ResultHeading country={plainCountry.ko} species={species} period={period} left={schedule.left} />
-                <GuideLink slug={plainCountry.slug} ko={plainCountry.ko} />
-              </div>
-              <Link className="btn-main" href={start}>이 나라로 준비 시작</Link>
-            </div>
-          )}
-
-          {q && !country && !suggestions.length && (
+          {q && !fact && !suggestions.length && (
             <p className="nohit" role="status">
-              목적지를 찾지 못했어요. 나라나 지역 이름을 입력해 주세요.{' '}
-              <Link prefetch={false} href={'/lab/demo/guide/?q=' + encodeURIComponent(q)}>가이드에서 검색하기 →</Link>
+              목적지 목록에 없어요. 다른 나라나 지역 이름을 입력해 주세요.
             </p>
           )}
         </div>

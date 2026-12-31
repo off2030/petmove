@@ -2,15 +2,29 @@ import { demoFacts } from '../apps/www/lib/demo-facts'
 import { carePeriod, REVIEW_PERIOD } from '../packages/screens/lib/service-pricing'
 import assert from 'node:assert/strict'
 import { COUNTRIES } from '../apps/www/lib/site-data'
-import { destinationSuggestions, findCountry, planParams, readPlan, type Plan } from '../apps/www/lib/demo-plan'
+import { APP_DESTINATIONS_KO } from '../packages/screens/lib/app-destinations'
+import { destinationSearch, planParams, readPlan, type Plan } from '../apps/www/lib/demo-plan'
 import { carePrice } from '../apps/www/lib/demo-data'
 import { demoSchedule, formatDay } from '../apps/www/lib/demo-schedule'
 import { guideSteps } from '../apps/www/lib/guide-steps'
 
+const facts = demoFacts()
+const search = destinationSearch(facts)
+const findCountry = (q: string) => search.lookup(q).fact
+const destinationSuggestions = (q: string) => search.lookup(q).suggestions.map(c => c.slug)
+assert.deepEqual(facts.map(f => f.ko).sort(), [...APP_DESTINATIONS_KO].sort())
+assert.ok(search.popular.every(c => APP_DESTINATIONS_KO.includes(c.ko)))
 for (const country of COUNTRIES) {
+  if (!APP_DESTINATIONS_KO.includes(country.ko)) {
+    assert.equal(search.bySlug(country.slug), undefined)
+    assert.equal(findCountry(country.ko), undefined)
+    assert.equal(findCountry(country.slug), undefined)
+    assert.ok(!destinationSuggestions(country.ko.slice(0, 1)).includes(country.slug))
+    continue
+  }
   assert.equal(findCountry(country.ko)?.slug, country.slug)
   assert.equal(findCountry(country.ko + ' 고양이'), undefined)
-  assert.ok(destinationSuggestions(country.ko.slice(0, 1)).includes(country.slug))
+  if (country.ko.length > 1) assert.ok(destinationSuggestions(country.ko.slice(0, 1)).includes(country.slug), country.ko)
   const plan: Plan = {slug: country.slug, species:'cat', trip:'one_way', depart:'2027-03-01'}
   assert.deepEqual(readPlan(Object.fromEntries(new URLSearchParams(planParams(plan)))), plan)
   assert.equal(readPlan({...plan, depart:'2027-02-29'}), null)
@@ -27,9 +41,17 @@ assert.deepEqual(destinationSuggestions('인도네'), ['indonesia'])
 assert.deepEqual(destinationSuggestions('JAP'), ['japan'])
 assert.equal(carePrice('thailand','one_way').offline,'20~32')
 assert.equal(carePrice('thailand','round').offline,'20~60')
-console.log('Demo country lookup and plan round trips passed:', COUNTRIES.length)
+for (const q of ['유럽', '유럽연합', 'EU', 'Europe']) {
+  assert.equal(findCountry(q), undefined)
+  assert.ok(destinationSuggestions(q).includes('france'))
+  assert.ok(search.lookup(q).suggestions.every(c => APP_DESTINATIONS_KO.includes(c.ko)))
+}
+assert.deepEqual(destinationSuggestions('인도'), ['indonesia'])
+assert.equal(findCountry('프랑스')?.pricingKey, 'eu')
+assert.equal(findCountry('프랑스')?.slug, 'france')
+assert.equal(findCountry('스위스')?.pricingKey, 'switzerland')
+console.log('Demo country lookup and plan round trips passed:', facts.length)
 
-const facts = demoFacts()
 for (const { slug } of COUNTRIES) {
   const guide = guideSteps(slug + '-pet-travel-guide', '')
   const fact = facts.find(f => f.slug === slug)
