@@ -3,7 +3,7 @@
 // 개편 데모 홈(/lab/demo/) — 비공개. 방향: "정보로 들어와서, 직접 해보다가, 맡기게 되는 한 사이트".
 //
 // 홈 시안 (나) 검색형을 뼈대로 하되 세 가지를 바꿨다.
-//   1. 답 카드에 두 갈래 — "직접 준비"와 "맡기기(비용)"를 나란히. (나)안은 맡기기가 맨 아래였다.
+//   1. 검색 결과에 준비 단계와 맡기기 비용·상담을 함께 보여 준다.
 //   2. 검색 바로 아래에 준비하는 세 가지 방법(직접 · 온라인 안심케어 · 오프라인 올케어).
 //      멀어서 못 오는 사람에게 온라인 안심케어가 답이라는 걸 첫 화면 근처에서 말한다.
 //   3. 운영 병원을 드러낸다. '업체 찾기·협찬 자리'와 '준비 중' 도구는 뺐다.
@@ -134,8 +134,6 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
   const schedule = demoSchedule(todayIso, depart, fact?.minDays ?? null)
   const changeDate = schedule.status === 'past' || schedule.status === 'invalid'
   const short = schedule.status === 'short'
-  const startLabel = short ? '접종·검사 기록으로 다시 계산하기'
-    : schedule.start !== null && !changeDate ? '이 일정으로 내 여정 만들기' : '내 여정으로 준비 시작'
   const choice = fact && {slug: fact.slug, species, depart: changeDate ? '' : depart, trip: selectedTrip}
   const start = choice ? MY_BASE + '/start/?' + planParams(choice) : DEMO_MY_URL
   const price = fact?.showPrice ? carePrice(fact.pricingKey, selectedTrip) : undefined
@@ -258,7 +256,6 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
                 <ScheduleAnswer schedule={schedule} pickDate={pickDate} />
                 {schedule.start !== null && !changeDate &&
                   <p className="schedule-basis">출국일과 입국일이 같은 날이라고 보고 계산했어요.</p>}
-                {!changeDate && <Link className="btn-main mobile-start" href={start}>{startLabel} →</Link>}
                 <div className="prep">
                   <h3>출국 준비 <span>{steps.length}단계</span></h3>
                   <ol className="prep-list">
@@ -274,42 +271,28 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
                 <GuideLink slug={fact.slug} ko={fact.ko} />
               </div>
 
-              {/* 두 갈래 — 같은 답을 본 사람이 여기서 '직접'과 '맡기기' 중에 고른다. */}
-              <div className="paths">
-                <div className="path">
-                  <div className="path-t">{short ? '이미 접종이나 검사를 마쳤나요?' : '직접 준비하기'}</div>
-                  <p className="path-s">{short ? '로그인 후 기록을 입력하면 내 일정에 맞춰 다시 계산해요.' : '무료 · 설치 없이 웹에서 바로 시작해요'}</p>
-                  {changeDate ? (
-                    <button type="button" className="btn-main" onClick={pickDate}>출국 예정일 다시 선택하기</button>
-                  ) : (
-                    <Link className="btn-main" href={start}>
-                      {startLabel} <i className="ti ti-arrow-right" />
-                    </Link>
-                  )}
-                </div>
-                <div className="path path-care">
-                  <div className="path-t">{short ? '출국일을 바꾸기 어려우신가요?' : '펫무브에 맡기기'}</div>
-                  {price && <dl className="price">
-                    <div>
-                      <dt>
-                        병원에서 전부<small>오프라인 올케어</small>
-                      </dt>
-                      <dd>{price?.offline ? `약 ${price.offline}만원` : '상담 후 안내'}</dd>
-                    </div>
-                    <div>
-                      <dt>
-                        멀리서 어려운 부분만<small>온라인 안심케어</small>
-                      </dt>
-                      <dd>{price?.online ?? '상담 후 안내'}</dd>
-                    </div>
-                  </dl>}
-                  <p className="path-n">
-                    {price ? '정확한 비용은 상담 후 결정돼요' : '준비 방법과 비용을 상담해 보세요.'}
-                  </p>
-                  <a className="btn-ink" href={CONTACT.kakao} target="_blank" rel="noopener">
-                    <i className="ti ti-message-circle" /> {short ? '출국 일정 상담하기' : '상담하기'}
-                  </a>
-                </div>
+              <div className="path-care">
+                <div className="path-t">{short ? '출국일을 바꾸기 어려우신가요?' : '펫무브에 맡기기'}</div>
+                {price && <dl className="price">
+                  <div>
+                    <dt>
+                      병원에서 전부<small>오프라인 올케어</small>
+                    </dt>
+                    <dd>{price?.offline ? `약 ${price.offline}만원` : '상담 후 안내'}</dd>
+                  </div>
+                  <div>
+                    <dt>
+                      멀리서 어려운 부분만<small>온라인 안심케어</small>
+                    </dt>
+                    <dd>{price?.online ?? '상담 후 안내'}</dd>
+                  </div>
+                </dl>}
+                <p className="path-n">
+                  {price ? '정확한 비용은 상담 후 결정돼요' : '준비 방법과 비용을 상담해 보세요.'}
+                </p>
+                <a className="btn-ink" href={CONTACT.kakao} target="_blank" rel="noopener">
+                  <i className="ti ti-message-circle" /> {short ? '출국 일정 상담하기' : '상담하기'}
+                </a>
               </div>
             </div>
           )}

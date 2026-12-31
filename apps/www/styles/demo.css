@@ -8,7 +8,7 @@
   .dhero-photo{display:none}
   .popular button.on{border-color:var(--accent);color:var(--accent-ink);background:#E4F4FF}
 
-  /* ── 답 카드 — 폰: 요건 아래에 두 갈래 / PC: 요건 왼쪽 · 두 갈래 오른쪽 ── */
+  /* ── 검색 결과 — 맡기기 카드는 폰에서 준비 단계 아래, PC에서 오른쪽 ── */
   .danswer{max-width:none}
   .danswer .verdict{line-height:1.55;word-break:keep-all}
   .result-heading{container-type:inline-size;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
@@ -34,12 +34,8 @@
   .verdict .date-action{display:inline-block;border:0;background:none;color:inherit;font:inherit;font-size:14px;
     padding:7px 0 3px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
   .schedule-basis{font-size:12.5px;color:var(--ink3);margin:8px 0 0;line-height:1.5;word-break:keep-all}
-  .danswer .btn-main{word-break:keep-all;text-align:center;border:0;cursor:pointer}
-  .paths{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:16px}
-  .path{background:var(--bg);border-radius:12px;padding:16px;display:flex;flex-direction:column}
+  .path-care{margin-top:16px;background:var(--bg);border-radius:12px;padding:16px;display:flex;flex-direction:column}
   .path-t{font-size:15.5px;font-weight:700}
-  .path-s{font-size:13px;color:var(--ink2);margin:4px 0 14px;line-height:1.5}
-  .path .btn-main,.path .btn-ink{margin-top:auto}
   .price{margin:10px 0 0;border-top:0.5px solid var(--border)}
   .price > div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:0.5px solid var(--border)}
   .price dt{font-size:13.5px;color:var(--ink)}
@@ -121,7 +117,6 @@
     text-decoration:underline;text-underline-offset:3px}
 
   @media(min-width:760px){
-    .paths{grid-template-columns:repeat(2,minmax(0,1fr))}
     .ways{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
     .dreviews{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
     .dhead h2,.clinic h2{font-size:24px}
@@ -135,7 +130,7 @@
     .dhero .qbox{flex-direction:column;align-items:stretch;max-width:none}
     .dhero .qsearch{flex:none}
     .danswer{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:26px;margin-top:22px;padding:24px}
-    .paths{grid-template-columns:minmax(0,1fr);margin-top:0;align-content:start}
+    .path-care{margin-top:0;align-self:start}
     .clinic{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}
     .ph{min-height:220px}
     .nohit{max-width:none}
@@ -187,7 +182,6 @@
     .prep-list li{grid-template-columns:24px 1fr}
     .prep-list small{grid-column:2;text-align:left}
   }
-  .mobile-start{display:none}
   .clinic-options{padding:26px;background:#f0f7fc;border-radius:16px}
   .clinic-options h3{margin:0 0 18px;font-size:19px;letter-spacing:-.02em}
   .clinic-step{display:flex;align-items:flex-start;gap:12px;padding:4px 0 16px}
@@ -200,14 +194,10 @@
   @media (min-width:760px) and (max-width:959px){
     .dhero .qbox{flex-direction:column;align-items:stretch}
     .dhero .qsearch{flex:none}
-    .paths{align-items:start}
-    .paths .path:first-child{height:auto}
   }
   @media(max-width:759px){
     /* 폰에선 카드가 세로로 쌓인다 — 추천 카드를 맨 위로. */
     .way-offline{order:-1}
-    .mobile-start{display:flex;margin-top:14px}
-    .paths .path:first-child{display:none}
     .popular{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
     .popular.europe{grid-template-columns:repeat(3,minmax(0,1fr))}
     .popular button{min-width:0;padding:8px 0;white-space:nowrap;font-size:13px}
