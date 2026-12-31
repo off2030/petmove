@@ -177,7 +177,7 @@ html:has(.pg-demo .destination-picker){scroll-behavior:auto}
     .path-care{grid-area:1/2/3/3;margin-top:0;align-self:start}
     .dans-steps{grid-column:1}
     .clinic{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}
-    .clinic-lobby{order:-1;aspect-ratio:1.58}
+    .clinic-lobby{aspect-ratio:1.58}
     .nohit{max-width:none}
   }
 }
