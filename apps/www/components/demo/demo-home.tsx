@@ -13,11 +13,12 @@
 // 간다 — 펫무브 페이지와 웹앱이 한 사이트로 이어진 모습을 보기 위해서다.
 // 화면에 '데모' 표시는 두지 않는다 — 공개 헤더의 운영자 전용 '데모' 메뉴로 들어오고,
 // 여기서 보이는 그대로가 앞으로 쓸 홈이어야 한다.
-import { useMemo, useState, useEffect } from 'react'
+import { useMemo, useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { LabFooter } from '@/components/lab/lab-chrome'
 import { AppLink } from '@/components/app-link'
-import { findCountry, planParams, readPlan } from '@/lib/demo-plan'
+import { findCountry, planParams, savedSearch } from '@/lib/demo-plan'
+import { demoSchedule, formatDay } from '@/lib/demo-schedule'
 import type { demoFacts } from '@/lib/demo-facts'
 import { carePeriod, REVIEW_PERIOD } from '@petmove/screens/lib/service-pricing'
 import { DEMO_MY_URL, MY_BASE } from '@/lib/lab-links'
@@ -41,11 +42,71 @@ const TIERS: PrepTier[] = ['long', 'mid', 'short']
 const countryKo = (slug: string) => COUNTRIES.find((c) => c.slug === slug)?.ko ?? slug
 const guideHref = (slug: string) => `/lab/demo/docs/${slug}-pet-travel-guide/`
 
+function ScheduleAnswer({ schedule, slug, pickDate }: {
+  schedule: ReturnType<typeof demoSchedule>
+  slug: string
+  pickDate: () => void
+}) {
+  const { status, left, earliest, start, gap } = schedule
+  if (status === 'past' || status === 'invalid') return (
+    <div className="verdict bad" role="status">
+      <div>
+        <b>{status === 'past' ? '이미 지난 날짜예요' : '출국일을 확인해 주세요'}</b>
+        <button type="button" className="date-action" onClick={pickDate}>출국 예정일 다시 선택하기</button>
+      </div>
+    </div>
+  )
+  if (earliest === null) return (
+    <div className="verdict info" role="status">
+      <i className="ti ti-calendar-plus" aria-hidden />
+      <div>
+        <b>{left === null ? '접종·검사 기록에 따라 준비 기간이 달라져요' : `출국까지 ${left}일`}</b>
+        <span>내 여정에 접종·검사 기록을 입력해 필요한 절차와 일정을 확인하세요.</span>
+      </div>
+    </div>
+  )
+
+  const tone = status === 'undated' ? 'info' : status === 'enough' ? 'ok' : 'warn'
+  return (
+    <div className={`verdict schedule ${tone}`} role="status">
+      <div>
+        {gap !== null && gap < 0 ? <>
+          <b>처음부터 준비하면 {-gap}일이 더 필요해요</b>
+          <span>가장 빠른 예상 입국일은 <strong>{formatDay(earliest)}</strong>입니다.</span>
+          <span>이미 마친 접종이나 검사가 있으면 더 일찍 갈 수 있어요.</span>
+        </> : start !== null ? <>
+          {status === 'today' ? <>
+            <b>처음부터 준비하려면 오늘 시작해야 해요</b>
+            <span>출국까지 남은 날이 최소 준비 기간과 같아요. 첫 단계부터 바로 확인하세요.</span>
+          </> : <>
+            <b>지금 시작하면 최소 준비 기간을 채울 수 있어요</b>
+            <span>늦어도 <strong>{formatDay(start)}</strong>까지 준비를 시작하세요.</span>
+          </>}
+        </> : <>
+          <b>가장 빠른 예상 입국일은 {formatDay(earliest)}입니다</b>
+          <span>오늘 처음 준비하는 경우예요. 출국일을 고르면 언제 시작해야 하는지 알려드려요.</span>
+          <button type="button" className="date-action" onClick={pickDate}>출국 예정일 선택하기</button>
+        </>}
+        {start !== null && <Link className="date-action" href={guideHref(slug) + '#gsteps-title'}>
+          단계별 준비 일정 보기 →
+        </Link>}
+      </div>
+    </div>
+  )
+}
+
 export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
   const [query, setQuery] = useState('')
   const [species, setSpecies] = useState<Species>('dog')
   const [depart, setDepart] = useState('')
-  const { today, iso: todayIso } = useToday()
+  const { iso: todayIso } = useToday()
+  const dateInput = useRef<HTMLInputElement>(null)
+  function pickDate() {
+    const input = dateInput.current
+    if (!input) return
+    input.focus()
+    try { input.showPicker?.() } catch { /* 달력 열기를 지원하지 않아도 직접 입력할 수 있다. */ }
+  }
   const index = useMemo(() => buildSearchIndex().map(entry => ({
     ...entry, search: (entry.t + ' ' + entry.g).toLowerCase(),
   })), [])
@@ -57,7 +118,12 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
   const plainCountry = !fact && country
   const period = country && carePeriod(country.slug, trip)
   const hasTrip = country?.slug === 'thailand' || country?.slug === 'philippines'
-  const choice = country && {slug: country.slug, species, depart, trip: fact?.oneWayOnly ? 'one_way' as const : hasTrip ? trip : 'round' as const}
+  const schedule = demoSchedule(todayIso, depart, fact?.minDays ?? null)
+  const changeDate = schedule.status === 'past' || schedule.status === 'invalid'
+  const short = schedule.status === 'short'
+  const startLabel = short ? '접종·검사 기록으로 다시 계산하기'
+    : schedule.start !== null && !changeDate ? '이 일정으로 내 여정 만들기' : '내 여정으로 준비 시작'
+  const choice = country && {slug: country.slug, species, depart: changeDate ? '' : depart, trip: fact?.oneWayOnly ? 'one_way' as const : hasTrip ? trip : 'round' as const}
   const start = choice ? MY_BASE + '/start/?' + planParams(choice) : DEMO_MY_URL
   const words = q.split(/\s+/)
   const specific = words.filter(word => word !== country?.ko)
@@ -68,22 +134,19 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
     const score = (title: string) => specific.filter(word => title.includes(word)).length
     return score(b.t) - score(a.t)
   }).slice(0,6) : []
-  const days = today && depart ? Math.round((new Date(depart + 'T00:00:00').getTime() - today.getTime()) / 86400000) : null
   const price = fact ? carePrice(fact.slug, trip) : undefined
 
   useEffect(() => {
     const selected = new URLSearchParams(location.search).get('country')
     const frame = requestAnimationFrame(() => {
-      try {
-        const saved = readPlan(JSON.parse(sessionStorage.getItem('demo-search') || '{}') ?? {})
-        if (saved && (!selected || selected === saved.slug)) {
-          setSpecies(saved.species)
-          setDepart(saved.depart)
-          setTrip(saved.trip)
-        }
-        const slug = selected || saved?.slug
-        if (slug && COUNTRIES.some(c => c.slug === slug)) setQuery(countryKo(slug))
-      } catch { /* 저장소 없이도 검색은 가능하다. */ }
+      const saved = savedSearch()
+      if (saved && (!selected || selected === saved.slug)) {
+        setSpecies(saved.species)
+        setDepart(saved.depart)
+        setTrip(saved.trip)
+      }
+      const slug = selected || saved?.slug
+      if (slug && COUNTRIES.some(c => c.slug === slug)) setQuery(countryKo(slug))
     })
     return () => cancelAnimationFrame(frame)
   }, [])
@@ -138,6 +201,7 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
                   <label className="qdate">
                     <span>출국 예정일</span>
                     <input
+                      ref={dateInput}
                       type="date"
                       value={depart}
                       min={todayIso}
@@ -171,26 +235,19 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
                       {fact.ko} · {species === 'dog' ? '강아지' : '고양이'}
                       {fact.oneWayOnly && <span className="tag">편도 이주형</span>}
                     </div>
-                    <div className="ans-s">{period ? '올케어 예상 준비 기간 ' + period : '접종·검사 이력에 따라 준비 기간을 확인해 주세요.'}</div>
+                    {fact.minDays !== null ? <div className="ans-s">
+                      {schedule.left !== null && !changeDate && `출국까지 ${schedule.left}일 · `}
+                      처음부터 최소 {fact.minDays}일
+                    </div> : period && <div className="ans-s">올케어 예상 준비 기간 {period}</div>}
                   </div>
                   <Link className="ans-link" href={guideHref(fact.slug)}>
                     총정리 <i className="ti ti-chevron-right" />
                   </Link>
                 </div>
-                {days !== null && Number.isFinite(days) ? (
-                  <div className={days < 0 ? 'verdict bad' : 'verdict warn'} role="status">
-                    <i className="ti ti-calendar-plus" />
-                    <div>
-                      <b>{days < 0 ? '이미 지난 날짜예요' : '출국까지 ' + days + '일'}</b>
-                      <span>{days < 0 ? '출국 예정일을 다시 골라 주세요.' : '실제 출국 가능일은 내 여정에서 접종·검사 기록을 입력해 확인하세요.'}</span>
-                    </div>
-                  </div>
-                ) : (
-                  <p className="ans-hint">
-                    <i className="ti ti-calendar-plus" /> 출국 예정일을 넣으면 남은 일수를 알려드려요
-                  </p>
-                )}
-                <Link className="btn-main mobile-start" href={start}>이 일정으로 준비 시작 →</Link>
+                <ScheduleAnswer schedule={schedule} slug={fact.slug} pickDate={pickDate} />
+                {schedule.start !== null && !changeDate &&
+                  <p className="schedule-basis">출국일과 입국일이 같은 날이라고 보고 계산했어요.</p>}
+                {!changeDate && <Link className="btn-main mobile-start" href={start}>{startLabel} →</Link>}
                 <dl className="facts">
                   {fact.rows
                     .filter((r) => (!r.species || r.species === species) &&
@@ -208,14 +265,18 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
               {/* 두 갈래 — 같은 답을 본 사람이 여기서 '직접'과 '맡기기' 중에 고른다. */}
               <div className="paths">
                 <div className="path">
-                  <div className="path-t">직접 준비하기</div>
-                  <p className="path-s">무료 · 설치 없이 웹에서 바로 시작해요</p>
-                  <Link className="btn-main" href={start}>
-                    이 일정으로 준비 시작 <i className="ti ti-arrow-right" />
-                  </Link>
+                  <div className="path-t">{short ? '이미 접종이나 검사를 마쳤나요?' : '직접 준비하기'}</div>
+                  <p className="path-s">{short ? '로그인 후 기록을 입력하면 내 일정에 맞춰 다시 계산해요.' : '무료 · 설치 없이 웹에서 바로 시작해요'}</p>
+                  {changeDate ? (
+                    <button type="button" className="btn-main" onClick={pickDate}>출국 예정일 다시 선택하기</button>
+                  ) : (
+                    <Link className="btn-main" href={start}>
+                      {startLabel} <i className="ti ti-arrow-right" />
+                    </Link>
+                  )}
                 </div>
                 <div className="path path-care">
-                  <div className="path-t">펫무브에 맡기기</div>
+                  <div className="path-t">{short ? '출국일을 바꾸기 어려우신가요?' : '펫무브에 맡기기'}</div>
                   {hasTrip && (
                     <div className="seg trip" role="group" aria-label="여행 유형">
                       <button aria-pressed={trip === 'round'} className={trip === 'round' ? 'on' : ''} onClick={() => setTrip('round')}>왕복</button>
@@ -240,7 +301,7 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
                     정확한 비용은 상담 후 결정돼요
                   </p>
                   <a className="btn-ink" href={CONTACT.kakao} target="_blank" rel="noopener">
-                    <i className="ti ti-message-circle" /> 상담하기
+                    <i className="ti ti-message-circle" /> {short ? '출국 일정 상담하기' : '상담하기'}
                   </a>
                 </div>
               </div>

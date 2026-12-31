@@ -3,17 +3,12 @@
 // 가이드 글의 '준비 순서' — 앱의 내 여정과 같은 단계를 글 안에 그린다(시안, 데모판 전용).
 // 단계·설명·기한은 서버(빌드)에서 lib/guide-steps.ts 가 앱의 단계 카탈로그로 만들어 넘긴다.
 // 글자는 전부 처음부터 HTML 에 들어 있고(검색·스크립트 없는 환경), 여기선 고르기·날짜 계산만 한다.
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { GuideStep, GuideStepsData } from '@/lib/guide-steps'
-import { planParams } from '@/lib/demo-plan'
+import { planParams, savedSearch } from '@/lib/demo-plan'
+import { DAY, formatDay as fmt, demoSchedule } from '@/lib/demo-schedule'
+import { useToday } from '@/lib/lab-quick-answer'
 import { MY_BASE } from '@/lib/lab-links'
-
-const DAY = 86400000
-const utc = (ymd: string) => Date.parse(ymd + 'T00:00:00Z')
-const fmt = (ms: number) => {
-  const d = new Date(ms)
-  return `${d.getUTCFullYear()}.${d.getUTCMonth() + 1}.${d.getUTCDate()}`
-}
 
 /** 단계 옆 칩 — 출국일을 넣었으면 날짜로, 아니면 규정 문구로. late = 이미 지난 날짜. */
 function chip(step: GuideStep, depart: number | null, today: number | null) {
@@ -34,22 +29,28 @@ export function GuideSteps({ data }: { data: GuideStepsData }) {
   const [species, setSpecies] = useState<'dog' | 'cat'>('dog')
   const [trip, setTrip] = useState<'round' | 'one_way'>('round')
   const [depart, setDepart] = useState('')
-  // 오늘 날짜는 출국일을 넣은 뒤에만 쓴다 — 서버가 그린 HTML 에는 없으니, 날짜를 고를 때 함께 잡는다.
-  const [today, setToday] = useState<number | null>(null)
-  const pickDepart = (value: string) => {
-    const now = new Date()
-    setToday(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()))
-    setDepart(value)
-  }
+  const { iso } = useToday()
+  useEffect(() => {
+    const saved = savedSearch()
+    if (saved?.slug !== data.plan) return
+    const frame = requestAnimationFrame(() => {
+      setSpecies(saved.species)
+      setTrip(saved.trip)
+      setDepart(saved.depart)
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [data.plan])
 
   // 왕복·편도에 따라 단계가 달라지는 나라만 고르게 한다(편도만 되는 나라·차이가 없는 나라는 숨김).
   const tripChoice = !data.oneWayOnly && data.steps[species].some((s) => s.roundOnly)
   const oneWay = data.oneWayOnly || (tripChoice && trip === 'one_way')
   const steps = data.steps[species].filter((s) => !oneWay || !s.roundOnly)
-  const departMs = /^\d{4}-\d{2}-\d{2}$/.test(depart) && Number.isFinite(utc(depart)) ? utc(depart) : null
   // 최소 준비 기간은 규칙이 전부 확인된 나라만 싣는다(lib/guide-steps.ts 의 FULL_CHAIN).
   const minDays = data.minDays
-  const start = departMs !== null && minDays !== null ? departMs - minDays * DAY : null
+  const schedule = demoSchedule(iso, depart, minDays)
+  const { today, start, earliest, status } = schedule
+  const changeDate = status === 'past' || status === 'invalid'
+  const departMs = changeDate ? null : schedule.departMs
   const startHref = MY_BASE + '/start/?' + planParams({
     slug: data.plan, species, depart: departMs !== null ? depart : '', trip: oneWay ? 'one_way' : 'round',
   })
@@ -78,17 +79,18 @@ export function GuideSteps({ data }: { data: GuideStepsData }) {
         )}
         <label className="gsteps-date">
           <span>출국일</span>
-          <input type="date" value={depart} onChange={(e) => pickDepart(e.target.value)} />
+          <input type="date" min={iso} value={depart} onChange={(e) => setDepart(e.target.value)} />
         </label>
       </div>
 
-      {start !== null && minDays !== null && today !== null && (
-        <p className={'gsteps-result' + (start < today ? ' late' : '')} role="status">
-          {start >= today ? <>
-            <b>{fmt(departMs!)}</b> 출국이면, 처음부터 준비할 때 늦어도 <b>{fmt(start)}</b>에는 시작해야 해요.
+      {changeDate && <p className="gsteps-result late" role="status">출국 예정일을 오늘 이후로 다시 골라 주세요.</p>}
+      {departMs !== null && start !== null && earliest !== null && (
+        <p className={'gsteps-result' + (status === 'short' ? ' late' : '')} role="status">
+          {status === 'short' ? <>
+            처음부터 준비한다면 <b>{fmt(departMs)}</b> 출국은 맞추기 어려워요. 오늘 시작하면 가장 빠른 입국일은{' '}
+            <b>{fmt(earliest)}</b>이에요. 이미 마친 접종·검사가 있으면 더 일찍 갈 수 있어요.
           </> : <>
-            처음부터 준비한다면 <b>{fmt(departMs!)}</b> 출국은 맞추기 어려워요. 오늘 시작하면 가장 빠른 입국일은{' '}
-            <b>{fmt(today + minDays * DAY)}</b>이에요. 이미 마친 접종·검사가 있으면 더 일찍 갈 수 있어요.
+            <b>{fmt(departMs)}</b> 출국이면, 처음부터 준비할 때 늦어도 <b>{fmt(start)}</b>에는 시작해야 해요.
           </>}
         </p>
       )}

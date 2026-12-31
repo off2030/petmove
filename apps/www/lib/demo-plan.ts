@@ -17,6 +17,14 @@ export function readPlan(query: Record<string, unknown>): Plan | null {
 }
 
 export const countryKo = (slug: string) => COUNTRIES.find(c => c.slug === slug)?.ko ?? ''
+export function savedSearch() {
+  try {
+    return readPlan(JSON.parse(sessionStorage.getItem('demo-search') || '{}') ?? {})
+  } catch {
+    return null
+  }
+}
+
 export const planLabel = (p: Plan) =>
   [countryKo(p.slug), p.species === 'dog' ? '강아지' : '고양이', p.depart].filter(Boolean).join(' · ')
 

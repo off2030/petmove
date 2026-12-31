@@ -1,0 +1,30 @@
+// 방문자의 현지 날짜를 UTC 자정으로 변환해 일광절약시간과 관계없이 달력 일수로 계산한다.
+export const DAY = 86_400_000
+
+function midnight(value: string | undefined) {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null
+  const ms = Date.parse(value + 'T00:00:00Z')
+  return Number.isFinite(ms) && new Date(ms).toISOString().slice(0, 10) === value ? ms : null
+}
+
+export function formatDay(ms: number) {
+  const d = new Date(ms)
+  return `${d.getUTCFullYear()}.${d.getUTCMonth() + 1}.${d.getUTCDate()}`
+}
+
+// 입국일과 출국일이 같다고 보고 계산한다. 서비스 예상 기간은 일정 판정에 사용하지 않는다.
+export function demoSchedule(todayIso: string | undefined, depart: string, minDays: number | null) {
+  const today = midnight(todayIso)
+  const departMs = midnight(depart)
+  const left = today !== null && departMs !== null ? (departMs - today) / DAY : null
+  const earliest = today !== null && minDays !== null ? today + minDays * DAY : null
+  const start = departMs !== null && minDays !== null ? departMs - minDays * DAY : null
+  const gap = left !== null && minDays !== null ? left - minDays : null
+  const status = depart && departMs === null ? 'invalid'
+    : left !== null && left < 0 ? 'past'
+    : minDays === null || today === null ? 'unknown'
+    : gap === null ? 'undated'
+    : gap < 0 ? 'short'
+    : gap === 0 ? 'today' : 'enough'
+  return { today, departMs, left, earliest, start, status, gap }
+}

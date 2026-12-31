@@ -1,5 +1,6 @@
 import { DESTINATION_OVERRIDES } from '@petmove/domain'
 import { QUICK_FACTS, type FactRow } from './lab-home-data'
+import { guideMinDays } from './guide-steps'
 import { REVIEW_PERIOD } from '@petmove/screens/lib/service-pricing'
 
 // 빌드 시에만 앱 프로필을 읽는다. 전체 검역 설정은 브라우저에 싣지 않는다.
@@ -31,6 +32,6 @@ export function demoFacts() {
         facts.push(row)
       }
     }
-    return { slug, ko, rows: facts, oneWayOnly: !!profile?.oneWayOnly }
+    return { slug, ko, rows: facts, oneWayOnly: !!profile?.oneWayOnly, minDays: guideMinDays(slug) }
   })
 }

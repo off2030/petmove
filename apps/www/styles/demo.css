@@ -10,6 +10,15 @@
 
   /* ── 답 카드 — 폰: 요건 아래에 두 갈래 / PC: 요건 왼쪽 · 두 갈래 오른쪽 ── */
   .danswer{max-width:none}
+  .danswer .verdict{line-height:1.55;word-break:keep-all}
+  .danswer .verdict.info{background:#eaf6ff;color:#124e74}
+  .danswer .schedule b{font-size:16px;letter-spacing:-.015em}
+  .danswer .schedule span{margin-top:5px;font-size:14px}
+  .schedule strong{white-space:nowrap;font-variant-numeric:tabular-nums}
+  .verdict .date-action{display:inline-block;border:0;background:none;color:inherit;font:inherit;font-size:14px;
+    padding:7px 0 3px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+  .schedule-basis{font-size:12.5px;color:var(--ink3);margin:8px 0 0;line-height:1.5;word-break:keep-all}
+  .danswer .btn-main{word-break:keep-all;text-align:center;border:0;cursor:pointer}
   .paths{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:16px}
   .path{background:var(--bg);border-radius:14px;padding:16px;display:flex;flex-direction:column}
   .path-t{font-size:15.5px;font-weight:700}

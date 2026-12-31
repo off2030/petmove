@@ -54,6 +54,13 @@ export type GuideStepsData = {
  */
 const FULL_CHAIN = new Set(['japan'])
 
+/** 데모 홈에는 검증된 총정리의 최소 일수만 전달한다. 본문은 단계별 링크에만 필요하다. */
+export function guideMinDays(slug: string) {
+  if (!FULL_CHAIN.has(slug)) return null
+  const country = COUNTRIES.find(c => c.slug === slug)
+  return country ? guideSteps(countryGuideSlug(country), '')?.minDays ?? null : null
+}
+
 // 앱 안에서만 뜻이 있는 단계(가입 완료 표시·앱의 서류 보관함 안내)는 글에 싣지 않는다.
 const APP_ONLY = new Set(['intake', 'document-checklist'])
 
