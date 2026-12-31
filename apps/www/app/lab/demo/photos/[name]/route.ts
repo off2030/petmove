@@ -1,8 +1,8 @@
 import { createClient } from '@supabase/supabase-js'
 
 // Keep demo photos behind the same /lab gate as the page (proxy.ts).
-// Only expose the four approved WebP derivatives, never a caller-supplied storage path.
-const photos = new Set(['lobby', 'ringo', 'bomi', 'gunyu'])
+// Only expose the approved WebP derivatives, never a caller-supplied storage path.
+const photos = new Set(['lobby', 'ringo', 'bomi', 'gunyu', 'jiman-lake', 'jiman-city', 'poodle'])
 
 export async function GET(_request: Request, { params }: { params: Promise<{ name: string }> }) {
   const { name } = await params

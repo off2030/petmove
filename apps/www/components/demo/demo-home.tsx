@@ -24,19 +24,14 @@ const YEARS = new Date().getFullYear() - 2006
 const guideHref = (slug: string) => `/lab/demo/docs/${slug}-pet-travel-guide/`
 const estimatedPeriod = (period: string) => '약 ' + period.replace(/^(최소|약)\s*/, '')
 
+// 펫무브 고객 사진만 쓴다. 첫 장이 크게 놓이고, 같은 아이의 사진 두 장은 떨어뜨려 둔다.
 const PETS = [
-  {
-    photo: '/lab/demo/photos/ringo/', name: '링고', destination: '미국 서부 여행',
-    alt: '푸른 바다와 해안 절벽 앞에서 웃는 링고', position: 'center 49%',
-  },
-  {
-    photo: '/lab/demo/photos/bomi/', name: '봄이', destination: '유럽 여행',
-    alt: '잔디밭에서 눈을 감고 웃는 봄이', position: 'center 21%',
-  },
-  {
-    photo: '/lab/demo/photos/gunyu/', name: '구뉴', destination: '중국 출국 준비',
-    alt: '병원 창가에 앉아 있는 구뉴', position: 'center top',
-  },
+  { photo: 'ringo', alt: '푸른 바다와 해안 절벽 앞에서 웃는 강아지', position: '66% center' },
+  { photo: 'gunyu', alt: '병원 창가에 앉아 있는 강아지', position: 'center 12%' },
+  { photo: 'jiman-city', alt: '해외 거리에 앉아 활짝 웃는 강아지', position: 'center 14%' },
+  { photo: 'jiman-lake', alt: '산이 보이는 호수에서 배를 탄 강아지', position: 'center 38%' },
+  { photo: 'bomi', alt: '잔디밭에서 눈을 감고 웃는 강아지', position: 'center 24%' },
+  { photo: 'poodle', alt: '혀를 내밀고 앉아 있는 회색 푸들', position: 'center 45%' },
 ]
 
 // 공개 홈과 공유하는 후기 원문에서 데모에 보여 줄 문장만 고른다.
@@ -46,35 +41,17 @@ const demoReviews = REVIEWS.map(review => {
   return text.includes(permitExcerpt) ? { ...review, text, excerpt: permitExcerpt } : review
 })
 
-function FeaturedPet() {
-  const [pet, setPet] = useState<(typeof PETS)[number] | null>(null)
-
-  useEffect(() => {
-    // 정적 HTML에는 사진 자리를 남기고, 홈에 들어올 때만 한 장을 고른다.
-    const pick = () => setPet(PETS[Math.floor(Math.random() * PETS.length)])
-    const frame = requestAnimationFrame(pick)
-    const onPageShow = (event: PageTransitionEvent) => {
-      if (event.persisted) pick()
-    }
-    window.addEventListener('pageshow', onPageShow)
-    return () => {
-      cancelAnimationFrame(frame)
-      window.removeEventListener('pageshow', onPageShow)
-    }
-  }, [])
-
+function PetCollage() {
   return (
     <div id="pets">
       <div className="sec-head"><h2>펫무브와 함께한 아이들</h2></div>
-      <figure className="featured-pet">
-        {pet && (
-          <>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={pet.photo} alt={pet.alt} loading="lazy" style={{ objectPosition: pet.position }} />
-            <figcaption><strong>{pet.name}</strong><span>{pet.destination}</span></figcaption>
-          </>
-        )}
-      </figure>
+      <div className="pet-collage">
+        {PETS.map(pet => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img key={pet.photo} src={`/lab/demo/photos/${pet.photo}/`} alt={pet.alt} loading="lazy"
+            style={{ objectPosition: pet.position }} />
+        ))}
+      </div>
     </div>
   )
 }
@@ -470,7 +447,7 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
 
       <section className="lsec stories" aria-label="여행 사진과 보호자 후기">
         <div className="container">
-          <FeaturedPet />
+          <PetCollage />
           <div className="dreviews">
             <div className="sec-head"><h2>보호자들이 전해온 이야기</h2></div>
             {demoReviews.map(r => (
@@ -484,7 +461,6 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
                 <div className="drev-by">{r.name} · 카카오톡</div>
               </details>
             ))}
-            <p className="review-note">카카오톡으로 받은 후기에서 이름을 가리고 문장을 일부 다듬었습니다.</p>
           </div>
         </div>
       </section>

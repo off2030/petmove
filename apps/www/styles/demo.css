@@ -112,14 +112,10 @@
   .stories{color:#142f45;background:#fff}
   .stories .container{display:grid;gap:30px}
   #pets,.dreviews{min-width:0}
-  .featured-pet{position:relative;aspect-ratio:5/3;margin:0;overflow:hidden;border-radius:16px;background:var(--bg)}
-  .featured-pet img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-  .featured-pet figcaption{position:absolute;inset:auto 0 0;display:flex;align-items:center;gap:12px;
-    color:#fff;text-shadow:0 1px 3px #08192059;background:linear-gradient(transparent,#051928ad);padding:56px 18px 16px}
-  .featured-pet strong{font-size:19px;letter-spacing:-.03em}
-  .featured-pet figcaption span{font-size:14px;font-weight:500}
-  .featured-pet figcaption span::before{content:"";display:inline-block;width:1px;height:13px;
-    vertical-align:-1px;background:#ffffff90;margin-right:12px}
+  .pet-collage{display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(3,minmax(0,1fr));gap:5px;aspect-ratio:10/9;
+    overflow:hidden;border-radius:16px}
+  .pet-collage img{display:block;width:100%;height:100%;object-fit:cover;background:var(--bg)}
+  .pet-collage img:first-child{grid-area:1/1/3/3}
 
   /* 사진과 후기는 서로 다른 사례이므로 각 목록에 독립된 제목을 둔다. */
   .dreviews .sec-head{margin-bottom:14px}
@@ -136,9 +132,8 @@
   .drev[open] .drev-quote{display:none}
   .drev[open] summary{padding-bottom:0}
   .drev p{font-size:15px;color:var(--ink2);line-height:1.7;margin:6px 0 0;word-break:keep-all}
-  .drev-by,.review-note{font-size:13px;color:var(--ink3);line-height:1.55;word-break:keep-all}
+  .drev-by{font-size:13px;color:var(--ink3);line-height:1.55;word-break:keep-all}
   .drev-by{padding:10px 0 18px}
-  .review-note{margin:14px 0 0}
 
   .consult{background:#e6f4fe;color:#142f45;padding:24px 0;word-break:keep-all}
   .consult .container{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
@@ -148,7 +143,7 @@
   @media(min-width:760px){
     .stories .container{grid-template-columns:1fr 1fr;gap:clamp(30px,5vw,64px);align-items:start}
     .stories .sec-head{min-height:38px;align-items:center}
-    .featured-pet{aspect-ratio:auto;height:350px}
+    .pet-collage{aspect-ratio:4/3;gap:6px}
     .clinic-bio span{display:inline;font-size:15px}
     .clinic-bio p,.clinic-links :is(a,button){font-size:15px}
     .clinic h2{font-size:24px}
@@ -397,9 +392,6 @@ body:has(.demo-top) .container,body:has(.demo-top) .lbh-in{max-width:1280px}
   .pg.pg-demo .clinic-p{font-size:17px}
   .pg.pg-demo .stories{padding:48px 0}
   .pg.pg-demo .stories .sec-head h2{font-size:26px;letter-spacing:-.03em}
-  .pg.pg-demo .featured-pet figcaption{padding:68px 24px 20px}
-  .pg.pg-demo .featured-pet strong{font-size:21px}
-  .pg.pg-demo .featured-pet figcaption span{font-size:15px}
   .pg.pg-demo .drev summary{padding-block:20px;gap:8px 30px}
   .pg.pg-demo .drev[open] summary{padding-bottom:0}
   .pg.pg-demo .drev-quote{font-size:17px;letter-spacing:-.01em;font-weight:530}
