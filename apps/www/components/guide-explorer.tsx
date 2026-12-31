@@ -3,7 +3,7 @@
 // 가이드 허브 본문 — 검색(전체 69글) + 인기 가이드 + 여행지별/주제별 칩→목록 패널.
 // 프로토타입의 vanilla JS(칩 토글·전체 검색)를 React 상태로 이식.
 import { useEffect, useMemo, useState } from 'react'
-import { destinationSearch } from '@/lib/demo-plan'
+import { destinationLabel, destinationSearch } from '@/lib/demo-plan'
 import {
   FEATURED,
   REGIONS,
@@ -20,8 +20,6 @@ function guideUrl(path: string, demo: boolean) {
   return demo && path !== '/docs/pet-transport-quote/' ? '/lab/demo' + path : path
 }
 
-const guideDestinations = destinationSearch(COUNTRIES)
-
 function PostRows({ posts, demo, mainFirst = false }: { demo: boolean; posts: PostRef[]; mainFirst?: boolean }) {
   return (
     <div className="cpanel">
@@ -35,8 +33,14 @@ function PostRows({ posts, demo, mainFirst = false }: { demo: boolean; posts: Po
   )
 }
 
-export function GuideExplorer({ demo = false, children }: { demo?: boolean; children?: React.ReactNode }) {
+export function GuideExplorer({ demo = false, destinations, children }: {
+  demo?: boolean
+  destinations?: { slug: string; ko: string }[]
+  children?: React.ReactNode
+}) {
+  const guideDestinations = useMemo(() => destinationSearch(destinations ?? []), [destinations])
   const [query, setQuery] = useState('')
+  const [selectedSlug, setSelectedSlug] = useState('')
   const [openPanel, setOpenPanel] = useState<string | null>(null)
   const index = useMemo(() => buildSearchIndex(), [])
 
@@ -49,8 +53,10 @@ export function GuideExplorer({ demo = false, children }: { demo?: boolean; chil
   }, [demo])
 
   const q = query.trim().toLowerCase()
-  const country = demo && q ? guideDestinations.lookup(q).fact?.ko : undefined
-  const hits = q ? index.filter((p) => p.g === country || `${p.t} ${p.g} ${p.u}`.toLowerCase().includes(q)) : null
+  const country = guideDestinations.bySlug(selectedSlug)
+  const options = demo && q && !country ? guideDestinations.lookup(q).suggestions : []
+  const hits = q ? index.filter((p) => country ? p.g === country.ko
+    : `${p.t} ${p.g} ${p.u}`.toLowerCase().includes(q)) : null
 
   const toggle = (id: string) => setOpenPanel((cur) => (cur === id ? null : id))
   const chipKeyDown = (id: string) => (e: React.KeyboardEvent) => {
@@ -74,6 +80,7 @@ export function GuideExplorer({ demo = false, children }: { demo?: boolean; chil
               value={query}
               onChange={(e) => {
                 setQuery(e.target.value)
+                setSelectedSlug('')
                 setOpenPanel(null)
               }}
             />
@@ -84,8 +91,17 @@ export function GuideExplorer({ demo = false, children }: { demo?: boolean; chil
       {hits && (
         <section>
           <div className="container">
-            <h2 className="sec-h">검색 결과</h2>
-            {hits.length ? (
+            <h2 className="sec-h">{options.length ? '목적지를 선택해 주세요' : '검색 결과'}</h2>
+            {options.length ? (
+              <div className="cgrid">
+                {options.map(option => (
+                  <button type="button" className="chip" key={option.slug} onClick={() => {
+                    setQuery(destinationLabel(option))
+                    setSelectedSlug(option.slug)
+                  }}>{destinationLabel(option)}</button>
+                ))}
+              </div>
+            ) : hits.length ? (
               <div className="cpanel" style={{ marginTop: 0 }}>
                 {hits.map((p) => (
                   <a className="cprow" href={guideUrl(p.u, demo)} key={p.u}>

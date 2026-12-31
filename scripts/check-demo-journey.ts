@@ -5,7 +5,7 @@ import { carePeriod, REVIEW_PERIOD } from '../packages/screens/lib/service-prici
 import assert from 'node:assert/strict'
 import { COUNTRIES, REVIEWS } from '../apps/www/lib/site-data'
 import { APP_DESTINATIONS_KO } from '../packages/screens/lib/app-destinations'
-import { destinationSearch, planParams, readPlan, type Plan } from '../apps/www/lib/demo-plan'
+import { destinationLabel, destinationSearch, planParams, readPlan, type Plan } from '../apps/www/lib/demo-plan'
 import { carePrice, demoPeriod } from '../apps/www/lib/demo-data'
 import { belowEstimate, demoSchedule, formatDay } from '../apps/www/lib/demo-schedule'
 import { guideSteps } from '../apps/www/lib/guide-steps'
@@ -24,19 +24,23 @@ for (const kind of ['docs', 'blog']) {
 }
 for (const review of REVIEWS) assert.ok(review.text.includes(review.excerpt))
 const search = destinationSearch(facts)
-const findCountry = (q: string) => search.lookup(q).fact
+const findCountry = (q: string) => {
+  const { suggestions, exact } = search.lookup(q)
+  return exact ? suggestions[0] : undefined
+}
 const destinationSuggestions = (q: string) => search.lookup(q).suggestions.map(c => c.slug)
 assert.deepEqual(facts.map(f => f.ko).sort(), [...APP_DESTINATIONS_KO].sort())
 assert.ok(search.popular.every(c => APP_DESTINATIONS_KO.includes(c.ko)))
 for (const country of COUNTRIES) {
   if (!APP_DESTINATIONS_KO.includes(country.ko)) {
     assert.equal(search.bySlug(country.slug), undefined)
-    assert.equal(findCountry(country.ko), undefined)
-    assert.equal(findCountry(country.slug), undefined)
+    assert.ok(!destinationSuggestions(country.ko).includes(country.slug))
+    assert.ok(!destinationSuggestions(country.slug).includes(country.slug))
     assert.ok(!destinationSuggestions(country.ko.slice(0, 1)).includes(country.slug))
     continue
   }
-  assert.equal(findCountry(country.ko)?.slug, country.slug)
+  assert.equal(findCountry(destinationLabel(country))?.slug, country.slug)
+  assert.equal(search.bySlug(country.slug)?.ko, country.ko)
   assert.equal(findCountry(country.ko + ' 고양이'), undefined)
   if (country.ko.length > 1) assert.ok(destinationSuggestions(country.ko.slice(0, 1)).includes(country.slug), country.ko)
   const plan: Plan = {slug: country.slug, species:'cat', trip:'one_way', depart:'2027-03-01'}
@@ -48,12 +52,24 @@ assert.equal(findCountry('타이완')?.slug, 'taiwan')
 assert.equal(findCountry('싱가폴')?.slug, 'singapore')
 assert.equal(findCountry('busan'), undefined)
 assert.equal(findCountry('미국 하와이')?.slug, 'hawaii')
-for (const [query, slug] of Object.entries({
-  도쿄: 'japan', 오사카: 'japan', 방콕: 'thailand', 뉴욕: 'usa', ' New York ': 'usa',
-  호놀룰루: 'hawaii', 마닐라: 'philippines', 세부: 'philippines', Cebu: 'philippines',
-  파리: 'france', 시드니: 'australia',
-})) assert.equal(findCountry(query)?.slug, slug, query)
-assert.deepEqual(destinationSuggestions('오사'), ['japan'])
+assert.equal(findCountry('미국 괌')?.slug, 'guam')
+for (const query of ['미국', 'US', 'u.s.a.', 'United States', 'america', '미합중국']) {
+  assert.deepEqual(destinationSuggestions(query), ['usa','guam','hawaii'])
+  assert.equal(findCountry(query), undefined)
+}
+assert.deepEqual(destinationSearch(facts.filter(f => f.slug !== 'guam')).lookup('미국').suggestions.map(c => c.slug), ['usa','hawaii'])
+for (const query of ['도쿄','오사','오사카','방콕','뉴욕',' New York ','호놀룰루','마닐라','세부','Cebu','파리',
+  '시드니','발리','Bali','hawaii city','인도네시아 발리','Denpasar','미국 뉴욕']) {
+  assert.deepEqual(destinationSuggestions(query), [], query)
+}
+assert.deepEqual(destinationSuggestions('').sort(), facts.map(f => f.slug).sort())
+assert.deepEqual(destinationSuggestions('LA'), ['latvia'])
+assert.equal(search.lookup('LA').exact, false)
+assert.equal(search.lookup('미국').exact, false)
+assert.equal(search.lookup('일본').exact, true)
+assert.equal(findCountry('괌')?.slug, 'guam')
+assert.deepEqual(destinationSuggestions('하와'), ['hawaii'])
+assert.equal(findCountry('하와'), undefined)
 assert.equal(findCountry('도쿄 상담'), undefined)
 assert.equal(findCountry('일본 항체검사'), undefined)
 assert.equal(findCountry('기내반입'), undefined)
@@ -114,11 +130,11 @@ assert.equal(minDays, 210)
 const japan = (depart: string) => demoSchedule('2026-12-31', depart, minDays)
 const estimate = (date: string, period?: string) => belowEstimate(demoSchedule('2026-12-31', date, null), period)
 for (const trip of ['round', 'one_way'] as const) {
-  const period = demoPeriod(findCountry('세부')!.pricingKey, trip)
+  const period = demoPeriod(findCountry('필리핀')!.pricingKey, trip)
   assert.equal(period, '약 2개월')
   assert.ok(estimate('2027-02-27', period))
   assert.ok(!estimate('2027-02-28', period))
-  assert.equal(findCountry('세부')!.minDays, null)
+  assert.equal(findCountry('필리핀')!.minDays, null)
 }
 assert.ok(estimate('2027-03-05', carePeriod('australia', 'one_way')))
 assert.ok(estimate('2027-02-27', '2~3개월'))

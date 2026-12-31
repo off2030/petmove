@@ -1,12 +1,13 @@
 import { GuideExplorer } from '@/components/guide-explorer'
 import { DemoFooter } from '@/components/demo/demo-footer'
 import { RULE_NEWS } from '@/lib/lab-home-data'
+import { demoFacts } from '@/lib/demo-facts'
 
 export const metadata = { title: '가이드 · 펫무브', description: '반려견과 고양이의 여행지별 검역 절차와 출국 서류를 찾아보세요.', alternates: { canonical: '/guide/' } }
 
 export default function Page() {
   return <div className="pg pg-hub">
-    <GuideExplorer demo>
+    <GuideExplorer demo destinations={demoFacts().map(({ slug, ko }) => ({ slug, ko }))}>
       <aside className="guide-news" id="news" aria-labelledby="news-title">
         <h2 className="sec-h" id="news-title">최신 검역 소식</h2>
         <ul>

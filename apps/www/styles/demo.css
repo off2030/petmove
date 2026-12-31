@@ -214,7 +214,7 @@
   .btn-main,.btn-line{border-radius:12px}
   /* 사진의 높이는 검색 영역으로만 정한다. 검색 결과는 아래에 따로 이어진다. */
   .lhero{padding:0;overflow:clip;background:#edf6fc}
-  .lhero:has(.danswer,.container > .nohit){padding-bottom:30px}
+  .lhero:has(.danswer){padding-bottom:30px}
   .dhero{position:relative;isolation:isolate;display:flex;align-items:center;
     min-height:clamp(524px,39vw,678px);padding:58px 0}
   .dhero-copy{width:min(41vw,534px)}
@@ -230,14 +230,23 @@
     flex-direction:column;align-items:stretch;max-width:none;scroll-margin-top:76px}
   .qbox:focus-within{box-shadow:0 0 0 2px #2685bc,0 8px 24px #143c6012}
   .qsearch{flex:none}
+  .destination-picker{position:relative}
+  .destination-menu{position:absolute;inset:calc(100% + 5px) 0 auto;z-index:3;background:#fff;
+    border:1px solid #c6ddec;border-radius:12px;box-shadow:0 6px 18px #153c5726;padding:4px}
+  .destination-menu p{margin:5px 10px;color:#476178;font-size:13px}
+  .destination-menu [role=listbox]{max-height:110px;overflow-y:auto;overscroll-behavior:contain}
+  .destination-menu.us-options [role=listbox]{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:4px}
+  .destination-menu.us-options button{padding:8px 0;text-align:center;background:#eef6fc;font-size:15px}
+  .destination-menu button{display:block;width:100%;text-align:left;font:inherit;font-size:16px;
+    color:#143247;padding:10px 12px;min-height:44px;cursor:pointer;border:0;border-radius:8px;background:white}
+  .destination-menu button:is(:hover,[aria-selected=true]){background:#006ca6;color:#fff}
+  .destination-picker .nohit{margin:8px 5px 2px}
   .qopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   .qopts .seg button{flex:1;white-space:nowrap;padding-inline:4px;min-height:38px}
   .qopts .seg button:disabled{opacity:.45;cursor:not-allowed}
   .qopts .qdate{grid-column:1/-1;min-width:0}
   .popular button{border:1px solid #fff9;background:#fffc;color:#143247;font-weight:520;box-shadow:0 1px 5px #0f436510}
   .popular button:is(:hover,.on){background:var(--accent);color:white;border-color:var(--accent)}
-  .popular.suggestions{display:flex;flex-wrap:wrap}
-  .popular.suggestions button{padding-inline:14px}
   .nohit{word-break:keep-all;line-height:1.65}
   .prep{margin-top:18px;border-top:1px solid var(--border);padding-top:14px}
   .prep h3{font-size:16px;margin:0;font-weight:700}
@@ -270,7 +279,6 @@
   @media(max-width:940px){
     .dhero-photo{background-position:center,63% center}
     .popular{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
-    .popular.europe{grid-template-columns:repeat(3,minmax(0,1fr))}
     .popular button{min-width:0;padding:8px 0;white-space:nowrap;font-size:13px}
   }
   @media(max-width:760px){

@@ -10,7 +10,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
 import Link from 'next/link'
 import { LabFooter } from '@/components/lab/lab-chrome'
-import { destinationSearch, savedSearch } from '@/lib/demo-plan'
+import { destinationLabel, destinationSearch, savedSearch } from '@/lib/demo-plan'
 import { demoSchedule, formatDay, belowEstimate } from '@/lib/demo-schedule'
 import type { demoFacts } from '@/lib/demo-facts'
 import { DEMO_MY_URL } from '@/lib/lab-links'
@@ -143,9 +143,20 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
     try { input.showPicker?.() } catch { /* 달력 열기를 지원하지 않아도 직접 입력할 수 있다. */ }
   }
   const [trip, setTrip] = useState<'one_way' | 'round'>('round')
-  const q = query.trim()
+  const [selectedSlug, setSelectedSlug] = useState('')
+  const [open, setOpen] = useState(false)
+  const [active, setActive] = useState(-1)
+  const input = useRef<HTMLInputElement>(null)
+  const list = useRef<HTMLDivElement>(null)
   const destinations = useMemo(() => destinationSearch(facts), [facts])
-  const { fact, suggestions, isEurope } = destinations.lookup(q)
+  const fact = destinations.bySlug(selectedSlug)
+  const { suggestions, isUS, exact } = destinations.lookup(query)
+  const expanded = open && suggestions.length > 0
+  useEffect(() => {
+    if (!expanded || !list.current) return
+    if (active < 0) list.current.scrollTop = 0
+    else list.current.children[active]?.scrollIntoView({ block: 'nearest' })
+  }, [active, expanded, query])
   // 편도 전용 여행지에서만 선택을 제한하고, 다른 나라로 옮기면 사용자가 고른 값을 유지한다.
   const selectedTrip: typeof trip = fact?.oneWayOnly ? 'one_way' : trip
   const period = fact && demoPeriod(fact.pricingKey, selectedTrip)
@@ -165,7 +176,10 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
       if (!slug) return
       const destination = destinations.bySlug(slug)
       if (!destination) {
-        if (selected === 'eu') setQuery('유럽')
+        if (selected === 'eu') {
+          setQuery('유럽')
+          input.current?.focus()
+        }
         return
       }
       if (saved && (!selected || selected === saved.slug)) {
@@ -173,7 +187,8 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
         setDepart(saved.depart)
         setTrip(saved.trip)
       }
-      setQuery(destination.ko)
+      setSelectedSlug(destination.slug)
+      setQuery(destinationLabel(destination))
     })
     return () => cancelAnimationFrame(frame)
   }, [destinations])
@@ -198,10 +213,18 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
   }
   function search(value: string) {
     setQuery(value)
-    if (destinations.lookup(value).fact) revealResult()
-    if (!value) {
-      try { sessionStorage.removeItem('demo-search') } catch { /* 저장소 차단 */ }
-    }
+    setSelectedSlug('')
+    setActive(-1)
+    setOpen(true)
+    try { sessionStorage.removeItem('demo-search') } catch { /* 저장소 차단 */ }
+  }
+  function selectDestination(destination: (typeof facts)[number]) {
+    setSelectedSlug(destination.slug)
+    setQuery(destinationLabel(destination))
+    setActive(-1)
+    setOpen(false)
+    input.current?.blur()
+    revealResult()
   }
 
   return (
@@ -221,31 +244,86 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
                 수의사가 직접 운영하는 반려동물 해외여행 서비스
               </span>
               <h1>함께, 어디로 떠나시나요?</h1>
-              <p className="lead">목적지를 입력하면 필요한 접종과 검사,<br />준비 절차와 예상 비용을 알려드려요.</p>
+              <p className="lead">목적지를 선택하면 필요한 접종과 검사,<br />준비 절차와 예상 비용을 알려드려요.</p>
               <div className="dhero-photo" role="img" aria-label="공항에서 보호자와 함께 출국을 기다리는 반려견" />
 
               <div className="qbox" ref={searchBox}>
-                <label className="qsearch">
-                  <i className="ti ti-search" />
-                  <input
-                    type="search"
-                    placeholder="나라·도시 입력 (예: 일본, 방콕)"
-                    value={query}
-                    enterKeyHint="search"
-                    onKeyDown={e => {
-                      if (e.key !== 'Enter' || e.nativeEvent.isComposing || !fact) return
-                      e.currentTarget.blur()
-                      revealResult()
-                    }}
-                    onChange={(e) => search(e.target.value)}
-                    aria-label="목적지 검색"
-                  />
-                  {query && (
-                    <button className="qclear" onClick={() => search('')} aria-label="지우기">
-                      <i className="ti ti-x" />
-                    </button>
+                <div className="destination-picker" onBlur={e => {
+                  if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false)
+                }}>
+                  <div className="qsearch">
+                    <i className="ti ti-search" aria-hidden="true" />
+                    <input
+                      ref={input}
+                      type="search"
+                      role="combobox"
+                      autoComplete="off"
+                      aria-label="목적지 검색"
+                      aria-autocomplete="list"
+                      aria-expanded={expanded}
+                      aria-controls={expanded ? 'destination-list' : undefined}
+                      aria-activedescendant={expanded && active >= 0 ? 'dest-' + suggestions[active]?.slug : undefined}
+                      placeholder="나라·지역 검색 (예: 일본, 미국)"
+                      value={query}
+                      enterKeyHint="search"
+                      onFocus={e => {
+                        setOpen(true)
+                        setActive(-1)
+                        if (fact) e.currentTarget.select()
+                      }}
+                      onClick={e => {
+                        setOpen(true)
+                        if (fact) e.currentTarget.select()
+                      }}
+                      onKeyDown={e => {
+                        if (e.nativeEvent.isComposing || e.keyCode === 229) return
+                        if (e.key === 'Escape' && open) {
+                          e.preventDefault()
+                          setOpen(false)
+                          setActive(-1)
+                        } else if (suggestions.length && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+                          e.preventDefault()
+                          setOpen(true)
+                          const last = suggestions.length - 1
+                          setActive(e.key === 'ArrowDown' ? (!open || active >= last ? 0 : active + 1)
+                            : (!open || active <= 0 ? last : active - 1))
+                        } else if (e.key === 'Enter') {
+                          e.preventDefault()
+                          const target = expanded && active >= 0 ? suggestions[active]
+                            : exact ? suggestions[0] : undefined
+                          if (target) selectDestination(target)
+                          else setOpen(true)
+                        }
+                      }}
+                      onChange={e => search(e.target.value)}
+                    />
+                    {query && (
+                      <button type="button" className="qclear" onClick={() => {
+                        search('')
+                        input.current?.focus()
+                      }} aria-label="지우기">
+                        <i className="ti ti-x" />
+                      </button>
+                    )}
+                  </div>
+                  {expanded && (
+                    <div className={isUS ? 'destination-menu us-options' : 'destination-menu'}>
+                      {isUS && <p>미국 내 도착 지역을 선택해 주세요.</p>}
+                      <div role="listbox" id="destination-list" aria-label="등록된 목적지" ref={list}>
+                        {suggestions.map((country, i) => (
+                          <button type="button" role="option" tabIndex={-1} key={country.slug}
+                            id={'dest-' + country.slug} aria-selected={i === active}
+                            onMouseDown={e => e.preventDefault()} onClick={() => selectDestination(country)}>
+                            {destinationLabel(country)}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
                   )}
-                </label>
+                  {query.trim() && !suggestions.length && (
+                    <p className="nohit" role="status">목록에 없는 목적지예요. 나라나 지역 이름으로 검색해 주세요.</p>
+                  )}
+                </div>
                 <div className="qopts">
                   <div className="seg" role="group" aria-label="반려동물 종류">
                     <button aria-pressed={species === 'dog'} className={species === 'dog' ? 'on' : ''} onClick={() => setSpecies('dog')}>강아지</button>
@@ -279,15 +357,18 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
                 </div>
               </div>
 
-              {isEurope && <p className="nohit" role="status">도착할 나라를 선택하거나 나라 이름을 입력해 주세요.</p>}
-              <div className={isEurope ? 'popular europe' : suggestions.length ? 'popular suggestions' : 'popular'}>
-                {(suggestions.length ? suggestions : destinations.popular).map(({ slug, ko }) => (
+              <div className="popular">
+                {destinations.popular.map(country => (
                   <button
-                    key={slug}
-                    className={fact?.slug === slug ? 'on' : undefined}
-                    onClick={() => search(ko)}
+                    key={country.slug}
+                    className={fact?.slug === country.slug ? 'on' : undefined}
+                    onClick={() => {
+                      if (country.slug !== 'usa') return selectDestination(country)
+                      search(country.ko)
+                      input.current?.focus()
+                    }}
                   >
-                    {ko}
+                    {country.ko}
                   </button>
                 ))}
               </div>
@@ -297,7 +378,7 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
           {fact && (
             <div className="answer danswer" ref={resultCard}>
               <div className="dans-info">
-                <ResultHeading country={fact.ko} species={species} oneWayOnly={fact.oneWayOnly}
+                <ResultHeading country={destinationLabel(fact)} species={species} oneWayOnly={fact.oneWayOnly}
                   minDays={fact.minDays} period={period} left={schedule.left} />
                 {fact.slug === 'usa' && !period && (
                   <p className="period-note">미국 내 도착하는 주와 한국 귀국 여부에 따라 필요한 서류와 준비 기간이 달라져요.</p>
@@ -358,12 +439,6 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
                 <GuideLink slug={fact.slug} ko={fact.ko} />
               </div>
             </div>
-          )}
-
-          {q && !fact && !suggestions.length && (
-            <p className="nohit" role="status">
-              목적지 목록에 없어요. 다른 나라나 지역 이름을 입력해 주세요.
-            </p>
           )}
         </div>
       </section>
