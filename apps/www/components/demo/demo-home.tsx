@@ -176,12 +176,20 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
 
       <section className="lhero">
         <div className="container">
-          <link rel="preload" as="image" href="/img/hero-card.jpg" media="(min-width: 960px)" fetchPriority="high" />
+          <link rel="preload" as="image" href="/img/demo-airport.webp" fetchPriority="high" />
           <div className="dhero">
             <div className="dhero-copy">
-              <span className="eyebrow">{CLINIC.name}가 운영하는 검역 준비 서비스</span>
+              <span className="eyebrow">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9"
+                  strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M12 22c-4-2-8-5-8-11V5l8-3 8 3v6c0 6-4 9-8 11Z" />
+                  <path d="m8.5 11.5 2.5 2.5 4.8-5" />
+                </svg>
+                {CLINIC.name}가 운영하는 검역 준비 서비스
+              </span>
               <h1>어디로 떠나시나요?</h1>
-              <p className="lead">나라별 준비 방법을 확인하세요. 주요 여행지는 예상 기간과 비용도 알려드려요.</p>
+              <p className="lead">나라별 준비 방법을 확인하세요.<br />주요 여행지는 예상 기간과 비용도 알려드려요.</p>
+              <div className="dhero-photo" role="img" aria-label="공항에서 보호자와 함께 출국을 기다리는 반려견" />
 
               <div className="qbox">
                 <label className="qsearch">
@@ -245,7 +253,6 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
                 ))}
               </div>
             </div>
-            <div className="dhero-photo" role="img" aria-label="반려견과 함께 떠나는 여행" />
           </div>
 
           {fact && (

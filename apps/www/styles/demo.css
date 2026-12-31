@@ -4,10 +4,6 @@
 .pg-demo{
   #clinic{scroll-margin-top:72px}
 
-  /* ── 첫 화면 — 폰: 검색 한 줄기 / PC: 왼쪽 검색 + 오른쪽 사진 ── */
-  .dhero-photo{display:none}
-  .popular button.on{border-color:var(--accent);color:var(--accent-ink);background:#E4F4FF}
-
   /* ── 검색 결과 — 맡기기 카드는 폰에서 준비 단계 아래, PC에서 오른쪽 ── */
   .danswer{max-width:none}
   .danswer .verdict{line-height:1.55;word-break:keep-all}
@@ -121,12 +117,6 @@
     .dhead p{font-size:15px}
   }
   @media(min-width:960px){
-    .dhero{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:44px;align-items:center}
-    .dhero-photo{display:block;height:400px;border-radius:16px;box-shadow:0 18px 40px rgba(31,27,46,.14);
-      background:url('/img/hero-card.jpg') center 32% / cover no-repeat}
-    /* PC에서도 검색 → 동물·여행 유형 → 출국일 세 줄을 유지한다. */
-    .dhero .qbox{flex-direction:column;align-items:stretch;max-width:none}
-    .dhero .qsearch{flex:none}
     .danswer{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:26px;margin-top:22px;padding:24px}
     .path-care{margin-top:0;align-self:start}
     .clinic{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}
@@ -154,14 +144,33 @@
   .qbox,.answer,.hits{border-radius:16px}
   .verdict{border-radius:12px}
   .seg button{border-radius:8px}
-  .eyebrow,.ans-t .tag{border-radius:8px}
+  .ans-t .tag{border-radius:8px}
   .btn-main,.btn-line{border-radius:12px}
   .final .store,.final .store.start,.final .store.ghost{border-radius:12px}
+  /* 사진의 높이는 검색 영역으로만 정한다. 검색 결과는 아래에 따로 이어진다. */
+  .lhero{padding:0;overflow:clip;background:#edf6fc}
+  .lhero:has(.danswer,.container > .nohit){padding-bottom:30px}
+  .dhero{position:relative;isolation:isolate;display:flex;align-items:center;
+    min-height:clamp(524px,39vw,678px);padding:58px 0}
+  .dhero-copy{width:min(41vw,534px)}
+  .dhero-photo{position:absolute;inset:0 auto 0 50%;width:100vw;transform:translateX(-50%);z-index:-1;
+    background:linear-gradient(90deg,rgba(236,248,255,.81),rgba(233,246,255,.52) 30%,transparent 59%),
+      url('/img/demo-airport.webp') 50% 41%/cover no-repeat}
+  .eyebrow{display:flex;align-items:center;gap:7px;background:none;padding:0;
+    color:#065d91;font-size:14px;letter-spacing:-.018em;font-weight:650;margin-bottom:14px}
+  .eyebrow svg{width:18px;height:18px}
+  .lhero h1{font-weight:780;font-size:clamp(40px,3.85vw,58px);color:#102e47;letter-spacing:-.045em}
+  .lead{margin:12px 0 25px;color:#304c64;word-break:keep-all;line-height:1.54;font-size:clamp(16px,1.28vw,19px)}
+  .qbox{box-shadow:0 8px 26px #1d507820,0 1px 2px #0c50870d;border:1px solid #fff;
+    flex-direction:column;align-items:stretch;max-width:none}
   .qbox:focus-within{box-shadow:0 0 0 2px #2685bc,0 8px 24px #143c6012}
+  .qsearch{flex:none}
   .qopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   .qopts .seg button{flex:1;white-space:nowrap;padding-inline:4px;min-height:38px}
   .qopts .seg button:disabled{opacity:.45;cursor:not-allowed}
   .qopts .qdate{grid-column:1/-1;min-width:0}
+  .popular button{border:1px solid #fff9;background:#fffc;color:#143247;font-weight:520;box-shadow:0 1px 5px #0f436510}
+  .popular button:is(:hover,.on){background:var(--accent);color:white;border-color:var(--accent)}
   .popular.suggestions{display:flex;flex-wrap:wrap}
   .popular.suggestions button{padding-inline:14px}
   .nohit{word-break:keep-all;line-height:1.65}
@@ -189,17 +198,43 @@
   .clinic-options > p{border-top:1px solid #d0dfed;padding-top:14px;margin:0 0 10px}
   .clinic-options p{line-height:1.65;color:#354459;font-size:15px}
   .clinic-options a{font-weight:700;color:var(--accent-ink);font-size:15px}
-  @media (min-width:760px) and (max-width:959px){
-    .dhero .qbox{flex-direction:column;align-items:stretch}
-    .dhero .qsearch{flex:none}
+  @media(min-width:1550px){
+    .dhero-photo{background-position:center,center 36%}
+  }
+  @media(min-width:1200px){
+    .popular button{font-size:15px;padding:8px 16px}
+  }
+  @media(760px < width < 1200px){
+    .dhero-copy{width:42vw}
+    .dhero{min-height:460px;padding:42px 0}
+    .dhero-photo{background-position:center,53% center}
+    .popular{gap:6px}
+    .popular button{font-size:14px;padding:8px 12px}
+  }
+  @media(max-width:940px){
+    .dhero-photo{background-position:center,63% center}
+    .popular{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+    .popular.europe{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .popular button{min-width:0;padding:8px 0;white-space:nowrap;font-size:13px}
+  }
+  @media(max-width:760px){
+    .lhero{background:linear-gradient(#d0e9ff,#e9f6ff 390px,#f3f9fe)}
+    .dhero{min-height:0;padding:26px 0 23px;display:block}
+    .dhero-copy{width:100%}
+    .eyebrow{font-size:12px;gap:5px;margin-bottom:9px}
+    .eyebrow svg{width:16px;height:16px}
+    .lhero h1{font-size:clamp(29px,8.7vw,40px)}
+    .lead{font-size:14px;line-height:1.46;margin:8px 0 0}
+    .dhero-photo{position:static;transform:none;margin:-4px 0 0 calc(50% - 50vw);
+      height:clamp(184px,53vw,278px);background:url('/img/demo-airport.webp') 96% 50%/cover no-repeat;
+      mask-image:linear-gradient(transparent,black 26%,black 84%,transparent)}
+    .qbox{margin-top:-20px;position:relative}
+    .popular{gap:5px}
+    .popular button{border-color:#cee0ec;background:white}
   }
   @media(max-width:759px){
     /* 폰에선 카드가 세로로 쌓인다 — 추천 카드를 맨 위로. */
     .way-offline{order:-1}
-    .popular{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
-    .popular.europe{grid-template-columns:repeat(3,minmax(0,1fr))}
-    .popular button{min-width:0;padding:8px 0;white-space:nowrap;font-size:13px}
-    .lead{word-break:keep-all}
   }
 }
 .pg-article .demo-guide-start{display:inline-flex;padding:12px 18px;margin:0 0 20px;color:#fff;
@@ -288,14 +323,9 @@ body:has(.demo-top) .container,body:has(.demo-top) .lbh-in{max-width:1280px}
    (윗줄은 .pg 가 없고, 가이드·문의는 .pg-hub 라 닿지 않는다).
    소제목은 28px 하나로 맞춘다(전엔 구역마다 24 · 22px 로 달랐다). 구역 위아래 여백 46 → 68px. */
 @media(min-width:960px){
-  .pg.pg-demo .lhero{padding:76px 0 64px}
-  .pg.pg-demo .lhero .eyebrow{font-size:13.5px;padding:6px 14px}
-  .pg.pg-demo .lhero h1{font-size:48px}
-  .pg.pg-demo .lhero .lead{font-size:18.5px}
   .pg.pg-demo .qsearch input{font-size:17px}
   .pg.pg-demo .seg button{font-size:15px}
   .pg.pg-demo .qdate span{font-size:14px}
-  .pg.pg-demo .popular button{font-size:15px;padding:8px 16px}
 
   .pg.pg-demo .ltrust .container > div{padding:24px 6px}
   .pg.pg-demo .ltrust b{font-size:26px}
