@@ -51,21 +51,31 @@ function GuideLink({ slug, ko, hasSteps = false }: { slug: string; ko: string; h
   )
 }
 
-function PeriodSummary({ minDays, period, left }: {
-  minDays: number | null
+function ResultHeading({ country, species, oneWayOnly, minDays, period, left }: {
+  country: string
+  species: Species
+  oneWayOnly?: boolean
+  minDays?: number | null
   period?: string
   left: number | null
 }) {
   // 안내용 범위와 검증된 최소 일수를 구분한다. 공유 비용표의 문구는 바꾸지 않는다.
-  const duration = minDays !== null ? `최소 ${minDays}일`
+  const duration = minDays != null ? `최소 ${minDays}일`
     : period ? '약 ' + period.replace(/^(최소|약)\s*/, '') : null
   const countdown = left !== null && left >= 0 ? `출국까지 ${left}일` : null
-  if (!duration && !countdown) return null
   return (
-    <span className="prep-period" role="status">
-      {duration && <span>준비 기간 <strong>{duration}</strong></span>}
-      {countdown && <span>{countdown}</span>}
-    </span>
+    <div className="result-heading">
+      <div className="ans-t">
+        <span>{country} · {species === 'dog' ? '강아지' : '고양이'}</span>
+        {oneWayOnly && <span className="tag">편도 이주형</span>}
+      </div>
+      {(duration || countdown) && (
+        <span className="prep-period" role="status">
+          {duration && <span>준비 기간 <strong>{duration}</strong></span>}
+          {countdown && <span>{countdown}</span>}
+        </span>
+      )}
+    </div>
   )
 }
 
@@ -240,11 +250,8 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
           {fact && (
             <div className="answer danswer">
               <div className="dans-info">
-                <div className="ans-t">
-                  {fact.ko} · {species === 'dog' ? '강아지' : '고양이'}
-                  {fact.oneWayOnly && <span className="tag">편도 이주형</span>}
-                </div>
-                <PeriodSummary minDays={fact.minDays} period={period} left={schedule.left} />
+                <ResultHeading country={fact.ko} species={species} oneWayOnly={fact.oneWayOnly}
+                  minDays={fact.minDays} period={period} left={schedule.left} />
                 <ScheduleAnswer schedule={schedule} pickDate={pickDate} />
                 {schedule.start !== null && !changeDate &&
                   <p className="schedule-basis">출국일과 입국일이 같은 날이라고 보고 계산했어요.</p>}
@@ -318,8 +325,7 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
           {!fact && plainCountry && (
             <div className="answer plain-pair">
               <div>
-                <div className="ans-t">{plainCountry.ko} · {species === 'dog' ? '강아지' : '고양이'}</div>
-                <PeriodSummary minDays={null} period={period} left={schedule.left} />
+                <ResultHeading country={plainCountry.ko} species={species} period={period} left={schedule.left} />
                 <GuideLink slug={plainCountry.slug} ko={plainCountry.ko} />
               </div>
               <Link className="btn-main" href={start}>이 나라로 준비 시작</Link>

@@ -11,10 +11,23 @@
   /* ── 답 카드 — 폰: 요건 아래에 두 갈래 / PC: 요건 왼쪽 · 두 갈래 오른쪽 ── */
   .danswer{max-width:none}
   .danswer .verdict{line-height:1.55;word-break:keep-all}
-  .prep-period{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 10px;
-    margin-top:6px;font-size:14px;font-weight:500;line-height:1.5;color:var(--ink2)}
+  .result-heading{container-type:inline-size;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  .result-heading .ans-t{word-break:keep-all}
+  .prep-period{display:flex;flex-direction:row-reverse;align-items:baseline;gap:10px;white-space:nowrap;
+    font-size:14px;font-weight:500;line-height:1.5;color:var(--ink2)}
   .prep-period strong{font-size:16px;color:var(--ink);font-weight:700}
-  .prep-period span+span::before{content:"·";margin-right:10px}
+  .prep-period span+span::after{content:"·";margin-left:10px}
+  @container (max-width:480px){
+    .result-heading .ans-t{font-size:16px;gap:4px 6px}
+    .result-heading .tag{padding-inline:6px}
+    .prep-period{gap:6px;font-size:13px}
+    .prep-period strong{font-size:15px}
+    .prep-period span+span::after{margin-left:6px}
+  }
+  @container (max-width:420px){
+    .prep-period{flex-direction:column;align-items:flex-end;gap:0}
+    .prep-period span+span::after{content:none}
+  }
   .danswer .schedule b{font-size:16px;letter-spacing:-.015em}
   .danswer .schedule span{margin-top:5px;font-size:14px}
   .schedule strong{white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -168,6 +181,7 @@
   }
   .mobile-start{display:none}
   .plain-pair{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+  .plain-pair > div{flex:1 1 400px}
   .clinic-options{padding:26px;background:#f0f7fc;border-radius:20px}
   .clinic-options h3{margin:0 0 18px;font-size:19px;letter-spacing:-.02em}
   .clinic-step{display:flex;align-items:flex-start;gap:12px;padding:4px 0 16px}
