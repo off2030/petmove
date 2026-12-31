@@ -42,9 +42,8 @@ const TIERS: PrepTier[] = ['long', 'mid', 'short']
 const countryKo = (slug: string) => COUNTRIES.find((c) => c.slug === slug)?.ko ?? slug
 const guideHref = (slug: string) => `/lab/demo/docs/${slug}-pet-travel-guide/`
 
-function ScheduleAnswer({ schedule, slug, pickDate }: {
+function ScheduleAnswer({ schedule, pickDate }: {
   schedule: ReturnType<typeof demoSchedule>
-  slug: string
   pickDate: () => void
 }) {
   const { status, left, earliest, start, gap } = schedule
@@ -87,9 +86,6 @@ function ScheduleAnswer({ schedule, slug, pickDate }: {
           <span>오늘 처음 준비하는 경우예요. 출국일을 고르면 언제 시작해야 하는지 알려드려요.</span>
           <button type="button" className="date-action" onClick={pickDate}>출국 예정일 선택하기</button>
         </>}
-        {start !== null && <Link className="date-action" href={guideHref(slug) + '#gsteps-title'}>
-          단계별 준비 일정 보기 →
-        </Link>}
       </div>
     </div>
   )
@@ -246,22 +242,15 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
           {fact && (
             <div className="answer danswer">
               <div className="dans-info">
-                <div className="ans-h">
-                  <div>
-                    <div className="ans-t">
-                      {fact.ko} · {species === 'dog' ? '강아지' : '고양이'}
-                      {fact.oneWayOnly && <span className="tag">편도 이주형</span>}
-                    </div>
-                    {fact.minDays !== null ? <div className="ans-s">
-                      {schedule.left !== null && !changeDate && `출국까지 ${schedule.left}일 · `}
-                      처음부터 최소 {fact.minDays}일
-                    </div> : period && <div className="ans-s">올케어 예상 준비 기간 {period}</div>}
-                  </div>
-                  <Link className="ans-link" href={guideHref(fact.slug)}>
-                    총정리 <i className="ti ti-chevron-right" />
-                  </Link>
+                <div className="ans-t">
+                  {fact.ko} · {species === 'dog' ? '강아지' : '고양이'}
+                  {fact.oneWayOnly && <span className="tag">편도 이주형</span>}
                 </div>
-                <ScheduleAnswer schedule={schedule} slug={fact.slug} pickDate={pickDate} />
+                {fact.minDays !== null ? <div className="ans-s">
+                  {schedule.left !== null && !changeDate && `출국까지 ${schedule.left}일 · `}
+                  처음부터 최소 {fact.minDays}일
+                </div> : period && <div className="ans-s">올케어 예상 준비 기간 {period}</div>}
+                <ScheduleAnswer schedule={schedule} pickDate={pickDate} />
                 {schedule.start !== null && !changeDate &&
                   <p className="schedule-basis">출국일과 입국일이 같은 날이라고 보고 계산했어요.</p>}
                 {!changeDate && <Link className="btn-main mobile-start" href={start}>{startLabel} →</Link>}
@@ -277,9 +266,6 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
                         </li>
                       ))}
                     </ol>
-                    <Link className="prep-more" href={guideHref(fact.slug) + '#gsteps-title'}>
-                      검역을 포함한 전체 절차 보기 →
-                    </Link>
                   </div>
                 ) : (
                   <dl className="facts">
@@ -291,7 +277,9 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
                     ))}
                   </dl>
                 )}
-
+                <Link className="prep-more" href={guideHref(fact.slug) + (steps?.length ? '#gsteps-title' : '')}>
+                  {fact.ko} 입국 준비 자세히 보기 →
+                </Link>
               </div>
 
               {/* 두 갈래 — 같은 답을 본 사람이 여기서 '직접'과 '맡기기' 중에 고른다. */}
@@ -336,7 +324,7 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
 
           {!fact && plainCountry && (
             <div className="answer plain-pair"><Link className="answer-plain" href={guideHref(plainCountry.slug)}>
-              <span>{plainCountry.ko} 입국 준비 총정리{period && <small className="plain-period">올케어 예상 준비 기간 {period}</small>}</span>
+              <span>{plainCountry.ko} 입국 준비 자세히 보기{period && <small className="plain-period">올케어 예상 준비 기간 {period}</small>}</span>
               <i className="ti ti-chevron-right" />
             </Link><Link className="btn-main" href={start}>이 나라로 준비 시작</Link></div>
           )}
