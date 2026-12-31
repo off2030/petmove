@@ -116,14 +116,16 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
   const country = findCountry(q)
   const fact = country && facts.find(f => f.slug === country.slug)
   const plainCountry = !fact && country
-  const period = country && carePeriod(country.slug, trip)
-  const hasTrip = country?.slug === 'thailand' || country?.slug === 'philippines'
+  const hasTrip = !!fact?.steps && !fact.oneWayOnly
+  const selectedTrip: typeof trip = fact?.oneWayOnly ? 'one_way' : hasTrip ? trip : 'round'
+  const period = country && carePeriod(country.slug, selectedTrip)
+  const steps = fact?.steps?.[species].filter(s => !s.roundOnly || selectedTrip === 'round')
   const schedule = demoSchedule(todayIso, depart, fact?.minDays ?? null)
   const changeDate = schedule.status === 'past' || schedule.status === 'invalid'
   const short = schedule.status === 'short'
   const startLabel = short ? '접종·검사 기록으로 다시 계산하기'
     : schedule.start !== null && !changeDate ? '이 일정으로 내 여정 만들기' : '내 여정으로 준비 시작'
-  const choice = country && {slug: country.slug, species, depart: changeDate ? '' : depart, trip: fact?.oneWayOnly ? 'one_way' as const : hasTrip ? trip : 'round' as const}
+  const choice = country && {slug: country.slug, species, depart: changeDate ? '' : depart, trip: selectedTrip}
   const start = choice ? MY_BASE + '/start/?' + planParams(choice) : DEMO_MY_URL
   const words = q.split(/\s+/)
   const specific = words.filter(word => word !== country?.ko)
@@ -134,7 +136,7 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
     const score = (title: string) => specific.filter(word => title.includes(word)).length
     return score(b.t) - score(a.t)
   }).slice(0,6) : []
-  const price = fact ? carePrice(fact.slug, trip) : undefined
+  const price = fact?.showPrice ? carePrice(fact.slug, selectedTrip) : undefined
 
   useEffect(() => {
     const selected = new URLSearchParams(location.search).get('country')
@@ -248,17 +250,40 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
                 {schedule.start !== null && !changeDate &&
                   <p className="schedule-basis">출국일과 입국일이 같은 날이라고 보고 계산했어요.</p>}
                 {!changeDate && <Link className="btn-main mobile-start" href={start}>{startLabel} →</Link>}
-                <dl className="facts">
-                  {fact.rows
-                    .filter((r) => (!r.species || r.species === species) &&
-                      !(hasTrip && trip === 'one_way' && r.value.includes('왕복')))
-                    .map((r) => (
+                {steps?.length ? (
+                  <div className="prep">
+                    <div className="prep-head">
+                      <h3>출국 준비 <span>{steps.length}단계</span></h3>
+                      {hasTrip && (
+                        <div className="seg trip" role="group" aria-label="여행 유형">
+                          <button aria-pressed={trip === 'round'} className={trip === 'round' ? 'on' : ''} onClick={() => setTrip('round')}>왕복</button>
+                          <button aria-pressed={trip === 'one_way'} className={trip === 'one_way' ? 'on' : ''} onClick={() => setTrip('one_way')}>편도</button>
+                        </div>
+                      )}
+                    </div>
+                    <ol className="prep-list">
+                      {steps.map((s, i) => (
+                        <li key={s.title}>
+                          <span className="prep-number" aria-hidden>{i + 1}</span>
+                          <span>{s.title}</span>
+                          {s.when && <small>{s.when}</small>}
+                        </li>
+                      ))}
+                    </ol>
+                    <Link className="prep-more" href={guideHref(fact.slug) + '#gsteps-title'}>
+                      검역을 포함한 전체 절차 보기 →
+                    </Link>
+                  </div>
+                ) : (
+                  <dl className="facts">
+                    {fact.rows.map((r) => (
                       <div key={r.label}>
                         <dt>{r.label}</dt>
                         <dd>{r.value}</dd>
                       </div>
                     ))}
-                </dl>
+                  </dl>
+                )}
 
               </div>
 
@@ -277,13 +302,7 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
                 </div>
                 <div className="path path-care">
                   <div className="path-t">{short ? '출국일을 바꾸기 어려우신가요?' : '펫무브에 맡기기'}</div>
-                  {hasTrip && (
-                    <div className="seg trip" role="group" aria-label="여행 유형">
-                      <button aria-pressed={trip === 'round'} className={trip === 'round' ? 'on' : ''} onClick={() => setTrip('round')}>왕복</button>
-                      <button aria-pressed={trip === 'one_way'} className={trip === 'one_way' ? 'on' : ''} onClick={() => setTrip('one_way')}>편도</button>
-                    </div>
-                  )}
-                  <dl className="price">
+                  {price && <dl className="price">
                     <div>
                       <dt>
                         병원에서 전부<small>오프라인 올케어</small>
@@ -296,9 +315,9 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
                       </dt>
                       <dd>{price?.online ?? '상담 후 안내'}</dd>
                     </div>
-                  </dl>
+                  </dl>}
                   <p className="path-n">
-                    정확한 비용은 상담 후 결정돼요
+                    {price ? '정확한 비용은 상담 후 결정돼요' : '준비 방법과 비용을 상담해 보세요.'}
                   </p>
                   <a className="btn-ink" href={CONTACT.kakao} target="_blank" rel="noopener">
                     <i className="ti ti-message-circle" /> {short ? '출국 일정 상담하기' : '상담하기'}

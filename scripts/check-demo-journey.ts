@@ -1,6 +1,5 @@
 import { demoFacts } from '../apps/www/lib/demo-facts'
 import { carePeriod, REVIEW_PERIOD } from '../packages/screens/lib/service-pricing'
-import { DESTINATION_OVERRIDES } from '../packages/domain/src/destination-config'
 import assert from 'node:assert/strict'
 import { COUNTRIES } from '../apps/www/lib/site-data'
 import { findCountry, planParams, readPlan, type Plan } from '../apps/www/lib/demo-plan'
@@ -25,22 +24,43 @@ assert.equal(carePrice('thailand','one_way').offline,'20~32')
 assert.equal(carePrice('thailand','round').offline,'20~60')
 console.log('Demo country lookup and plan round trips passed:', COUNTRIES.length)
 
-for (const fact of demoFacts()) {
-  const guide = guideSteps(fact.slug + '-pet-travel-guide', '')
-  assert.equal(fact.minDays, guide?.minDays ?? null, fact.slug)
-  const key = fact.slug === 'newzealand' ? 'new_zealand' : fact.slug
-  const profile = DESTINATION_OVERRIDES[key]
-  assert.equal(fact.oneWayOnly, !!profile.oneWayOnly)
-  assert.ok(fact.rows.every(row => !row.value.includes('undefined')))
-  const dose = fact.rows.find(row => row.label === '광견병 접종')
-  if (dose) assert.ok(dose.value.startsWith(profile.rabies?.doses + '회'))
+const facts = demoFacts()
+for (const { slug } of COUNTRIES) {
+  const guide = guideSteps(slug + '-pet-travel-guide', '')
+  const fact = facts.find(f => f.slug === slug)
+  if (!guide) {
+    assert.ok(!fact?.steps, slug)
+    continue
+  }
+  assert.ok(fact?.steps, slug)
+  assert.equal(fact.minDays, guide.minDays, slug)
+  assert.equal(fact.oneWayOnly, guide.oneWayOnly, slug)
+  for (const species of ['dog', 'cat'] as const) {
+    for (const trip of ['round', 'one_way'] as const) {
+      if (guide.oneWayOnly && trip === 'round') continue
+      const include = (s: { roundOnly: boolean }) => trip === 'round' || !s.roundOnly
+      const all = guide.steps[species].filter(include)
+      const prep = fact.steps[species].filter(include)
+      const last = all.findIndex(s => s.id === 'vet-visit')
+      assert.ok(last >= 0, slug)
+      assert.equal(prep.length, last + 1, slug)
+      assert.deepEqual(prep.slice(0, last).map(s => s.title), all.slice(0, last).map(s => s.title), slug)
+      assert.equal(prep[last].title, '출국 전 임상검사 및 서류 준비', slug)
+      assert.equal(all[last + 1].id, 'certificate-issue', slug)
+      if (slug === 'japan') {
+        assert.equal(prep.length, trip === 'round' ? 8 : 7)
+        assert.equal(prep.some(s => s.title === '일본 수출 검역 신청'), trip === 'round')
+      }
+    }
+  }
 }
+console.log('Demo preparation through vet visit:', facts.filter(f => f.steps).length)
 for (const key of REVIEW_PERIOD) assert.equal(carePeriod(key, 'round'), undefined)
 assert.equal(carePeriod('thailand', 'one_way'), '2~4주')
 assert.equal(carePeriod('thailand', 'round'), '최소 2~6주')
 assert.equal(carePeriod('newzealand', 'round'), '최소 7~8개월')
 
-const minDays = demoFacts().find(f => f.slug === 'japan')!.minDays
+const minDays = facts.find(f => f.slug === 'japan')!.minDays
 assert.equal(minDays, 210)
 const japan = (depart: string) => demoSchedule('2026-12-31', depart, minDays)
 assert.equal(japan('').status, 'undated')

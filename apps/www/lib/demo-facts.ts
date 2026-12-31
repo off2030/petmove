@@ -1,37 +1,33 @@
-import { DESTINATION_OVERRIDES } from '@petmove/domain'
-import { QUICK_FACTS, type FactRow } from './lab-home-data'
-import { guideMinDays } from './guide-steps'
-import { REVIEW_PERIOD } from '@petmove/screens/lib/service-pricing'
+import { QUICK_FACTS } from './lab-home-data'
+import { guideSteps, type GuideStep } from './guide-steps'
+import { COUNTRIES, countryGuideSlug } from './site-data'
 
-// 빌드 시에만 앱 프로필을 읽는다. 전체 검역 설정은 브라우저에 싣지 않는다.
-// 공통 프로필에 없는 안내(도착 후 절차 등)만 기존 편집 문구를 쓴다.
+// 검색은 첫 출국 전 병원 방문까지. 검역소 방문과 귀국 절차는 상세 가이드에 남긴다.
+// 나라·종마다 순서가 다르므로 일본의 단계 번호를 기준으로 자르지 않는다.
+function preparation(steps: GuideStep[]) {
+  const end = steps.findIndex(s => s.id === 'vet-visit')
+  return steps.slice(0, end + 1).map(s => ({
+    title: s.id === 'vet-visit' ? '출국 전 임상검사 및 서류 준비' : s.title,
+    when: s.when,
+    roundOnly: s.roundOnly,
+  }))
+}
+
+// 앱의 단계 카탈로그는 서버에서만 읽고 검색에 쓰는 항목만 전달한다.
 export function demoFacts() {
-  return QUICK_FACTS.map(({ slug, ko, rows }) => {
-    const profile = DESTINATION_OVERRIDES[slug === 'newzealand' ? 'new_zealand' : slug]
-    const vaccine = profile?.rabies
-    const titer = profile?.titer
-    const wait = titer?.entryWaitAfterTiter
-    const facts: FactRow[] = []
-    for (const row of rows) {
-      if (row.label === '광견병 접종' && vaccine?.doses) {
-        const detail = vaccine.doseIntervalDays ? ' (' + vaccine.doseIntervalDays + '일 이상 간격)'
-          : vaccine.oneYearVaccineOnly ? ' (1년 백신만 인정)' : ''
-        facts.push({ label: row.label, value: vaccine.doses + '회' + detail })
-      } else if (row.label === '항체검사') {
-        if (profile?.rabiesTiterForReturnOnly || titer?.need === 'return-only') {
-          facts.push({ label: row.label, value: '한국 귀국용 (왕복)' })
-        } else if (titer && titer.need !== 'none') {
-          facts.push({ label: row.label, value: '입국에 필수' + (slug === 'hawaii' ? ' (FAVN)' : '') })
-        }
-      } else if (row.label === '대기 기간' && wait) {
-        if (REVIEW_PERIOD.has(slug)) continue
-        const basis = wait.basisReceivedDate ? '검체 접수일부터 ' : '채혈 후 '
-        facts.push({ label: row.label, value: basis + (wait.months ? wait.months + '개월' : wait.days + '일') })
-      } else if (row.label !== '접종 기한') {
-        // 태국 접종 기한은 가이드와 앱의 전제가 달라 요약에서 제외한다.
-        facts.push(row)
-      }
+  return COUNTRIES.map(country => {
+    const { slug, ko } = country
+    const guide = guideSteps(countryGuideSlug(country), '')
+    const quick = QUICK_FACTS.find(f => f.slug === slug)
+    if (!guide && !quick) return null
+    return {
+      slug, ko,
+      oneWayOnly: guide?.oneWayOnly ?? false,
+      minDays: guide?.minDays ?? null,
+      steps: guide ? { dog: preparation(guide.steps.dog), cat: preparation(guide.steps.cat) } : null,
+      // 유럽 통합 가이드에는 공통 단계가 없다. 기존 요약과 비용 표시 범위를 유지한다.
+      rows: guide ? [] : quick?.rows ?? [],
+      showPrice: !!quick,
     }
-    return { slug, ko, rows: facts, oneWayOnly: !!profile?.oneWayOnly, minDays: guideMinDays(slug) }
-  })
+  }).filter(fact => fact !== null)
 }
