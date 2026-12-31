@@ -116,8 +116,8 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
   const country = findCountry(q)
   const fact = country && facts.find(f => f.slug === country.slug)
   const plainCountry = !fact && country
-  const hasTrip = !!fact?.steps && !fact.oneWayOnly
-  const selectedTrip: typeof trip = fact?.oneWayOnly ? 'one_way' : hasTrip ? trip : 'round'
+  // 편도 전용 여행지에서만 선택을 제한하고, 다른 나라로 옮기면 사용자가 고른 값을 유지한다.
+  const selectedTrip: typeof trip = fact?.oneWayOnly ? 'one_way' : trip
   const period = country && carePeriod(country.slug, selectedTrip)
   const steps = fact?.steps?.[species].filter(s => !s.roundOnly || selectedTrip === 'round')
   const schedule = demoSchedule(todayIso, depart, fact?.minDays ?? null)
@@ -200,6 +200,21 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
                     <button aria-pressed={species === 'dog'} className={species === 'dog' ? 'on' : ''} onClick={() => setSpecies('dog')}>강아지</button>
                     <button aria-pressed={species === 'cat'} className={species === 'cat' ? 'on' : ''} onClick={() => setSpecies('cat')}>고양이</button>
                   </div>
+                  <div className="seg trip" role="group" aria-label="여행 유형">
+                    <button
+                      type="button"
+                      disabled={fact?.oneWayOnly}
+                      aria-pressed={selectedTrip === 'round'}
+                      className={selectedTrip === 'round' ? 'on' : ''}
+                      onClick={() => setTrip('round')}
+                    >왕복</button>
+                    <button
+                      type="button"
+                      aria-pressed={selectedTrip === 'one_way'}
+                      className={selectedTrip === 'one_way' ? 'on' : ''}
+                      onClick={() => setTrip('one_way')}
+                    >편도</button>
+                  </div>
                   <label className="qdate">
                     <span>출국 예정일</span>
                     <input
@@ -252,15 +267,7 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
                 {!changeDate && <Link className="btn-main mobile-start" href={start}>{startLabel} →</Link>}
                 {steps?.length ? (
                   <div className="prep">
-                    <div className="prep-head">
-                      <h3>출국 준비 <span>{steps.length}단계</span></h3>
-                      {hasTrip && (
-                        <div className="seg trip" role="group" aria-label="여행 유형">
-                          <button aria-pressed={trip === 'round'} className={trip === 'round' ? 'on' : ''} onClick={() => setTrip('round')}>왕복</button>
-                          <button aria-pressed={trip === 'one_way'} className={trip === 'one_way' ? 'on' : ''} onClick={() => setTrip('one_way')}>편도</button>
-                        </div>
-                      )}
-                    </div>
+                    <h3>출국 준비 <span>{steps.length}단계</span></h3>
                     <ol className="prep-list">
                       {steps.map((s, i) => (
                         <li key={s.title}>

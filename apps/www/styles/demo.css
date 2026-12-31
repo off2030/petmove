@@ -115,10 +115,9 @@
     .dhero{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:44px;align-items:center}
     .dhero-photo{display:block;height:400px;border-radius:22px;box-shadow:0 18px 40px rgba(31,27,46,.14);
       background:url('/img/hero-card.jpg') center 32% / cover no-repeat}
-    /* 왼쪽 칸이 좁으니 검색 상자는 PC 에서도 두 줄(검색 / 종·날짜)로 쌓는다. */
+    /* PC에서도 검색 → 동물·여행 유형 → 출국일 세 줄을 유지한다. */
     .dhero .qbox{flex-direction:column;align-items:stretch;max-width:none}
     .dhero .qsearch{flex:none}
-    .dhero .qdate{flex:1}
     .danswer{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:26px;margin-top:22px;padding:24px}
     .danswer .facts{grid-template-columns:1fr}
     .paths{grid-template-columns:minmax(0,1fr);margin-top:0;align-content:start}
@@ -141,12 +140,13 @@
   --accent-ink:#075889;
   --ink3:#576472;
   .qbox:focus-within{box-shadow:0 0 0 2px #2685bc,0 8px 24px #143c6012}
-  .seg button{white-space:nowrap}
+  .qopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .qopts .seg button{flex:1;white-space:nowrap;padding-inline:4px;min-height:38px}
+  .qopts .seg button:disabled{opacity:.45;cursor:not-allowed}
+  .qopts .qdate{grid-column:1/-1;min-width:0}
   .prep{margin-top:18px;border-top:1px solid var(--border);padding-top:14px}
-  .prep-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-  .prep-head h3{font-size:16px;margin:0;font-weight:700}
-  .prep-head h3 span{color:var(--accent-ink)}
-  .seg.trip button{font-size:13px;padding:7px 13px}
+  .prep h3{font-size:16px;margin:0;font-weight:700}
+  .prep h3 span{color:var(--accent-ink)}
   .prep-list{margin:10px 0 0;padding:0;list-style:none}
   .prep-list li{display:grid;grid-template-columns:24px auto 1fr;align-items:center;gap:3px 9px;
     font-size:14px;line-height:1.5;font-weight:600;padding:6px 0;word-break:keep-all}
@@ -183,8 +183,6 @@
     .way-offline{order:-1}
     .mobile-start{display:flex;margin-top:14px}
     .paths .path:first-child{display:none}
-    .qopts .seg{flex:1}
-    .qopts .seg button{flex:1}
     .popular{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
     .popular button{min-width:0;padding:8px 0;white-space:nowrap;font-size:13px}
     .lead{word-break:keep-all}
