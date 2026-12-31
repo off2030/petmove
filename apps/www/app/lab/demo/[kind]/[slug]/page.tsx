@@ -1,8 +1,7 @@
 import { ArticleJsonLd } from '@/components/structured-data'
 import { notFound } from 'next/navigation'
 import { ArticleShell } from '@/components/article-shell'
-import { LabFooter } from '@/components/lab/lab-chrome'
-import { DEMO_MY_URL, DEMO_URL } from '@/lib/lab-links'
+import { DemoFooter } from '@/components/demo/demo-footer'
 import { getArticle, listSlugs } from '@/lib/content'
 import { demoArticleHtml } from '@/lib/demo-article'
 import { guideSteps } from '@/lib/guide-steps'
@@ -43,6 +42,6 @@ export default async function Page({params}: {params: Promise<{kind:string;slug:
       const steps = guideSteps(slug, html)
       return <ArticleShell demo article={{...article, html}} steps={steps ? <GuideSteps data={steps} /> : undefined} />
     })()}
-    <div className="pg"><LabFooter home={DEMO_URL} my={DEMO_MY_URL}/></div>
+    <div className="pg demo-foot-only"><DemoFooter /></div>
   </>
 }

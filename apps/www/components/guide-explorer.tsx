@@ -112,7 +112,7 @@ export function GuideExplorer({ demo = false }: { demo?: boolean }) {
                       <span className="fx">{f.excerpt}</span>
                     </span>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img className="fthumb" src={f.image} alt="" loading="lazy" />
+                    <img className="fthumb" src={demo ? f.photo : f.image} alt="" loading="lazy" />
                   </a>
                 ))}
               </div>

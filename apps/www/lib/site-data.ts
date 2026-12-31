@@ -15,6 +15,8 @@ export const postPath = (p: { kind: PostKind; slug: string }) => `/${p.kind}/${p
 export interface FeaturedGuide extends PostRef {
   excerpt: string
   image: string
+  /** 개편 데모의 썸네일 — 글자 없는 여행지 사진(앱 목적지 사진에서 잘라 온 것). */
+  photo: string
 }
 
 export const FEATURED: FeaturedGuide[] = [
@@ -25,6 +27,7 @@ export const FEATURED: FeaturedGuide[] = [
     kind: 'docs',
     slug: 'japan-pet-travel-guide',
     image: '/content/images/2026/01/japan-pet-travel-cover.webp',
+    photo: '/img/guide/japan.webp',
   },
   {
     title: '호주 입국 준비 총정리',
@@ -32,6 +35,7 @@ export const FEATURED: FeaturedGuide[] = [
     kind: 'docs',
     slug: 'australia-pet-travel-guide',
     image: '/content/images/2026/03/Gemini_Generated_Image_3prrqm3prrqm3prr.webp',
+    photo: '/img/guide/australia.webp',
   },
   {
     title: '뉴질랜드 입국 준비 총정리',
@@ -39,6 +43,7 @@ export const FEATURED: FeaturedGuide[] = [
     kind: 'docs',
     slug: 'newzealand-pet-travel-guide',
     image: '/content/images/2026/03/Gemini_Generated_Image_4874wk4874wk4874.webp',
+    photo: '/img/guide/newzealand.webp',
   },
   {
     title: '싱가포르 입국 준비 총정리',
@@ -46,6 +51,7 @@ export const FEATURED: FeaturedGuide[] = [
     kind: 'docs',
     slug: 'singapore-pet-travel-guide',
     image: '/content/images/2026/03/Gemini_Generated_Image_m9o5ipm9o5ipm9o5.webp',
+    photo: '/img/guide/singapore.webp',
   },
   {
     title: '미국 입국 준비 총정리',
@@ -53,6 +59,7 @@ export const FEATURED: FeaturedGuide[] = [
     kind: 'docs',
     slug: 'usa-pet-travel-guide',
     image: '/content/images/2026/03/Gemini_Generated_Image_nik17qnik17qnik1.webp',
+    photo: '/img/guide/usa.webp',
   },
   {
     title: '대만 입국 준비 총정리',
@@ -60,6 +67,7 @@ export const FEATURED: FeaturedGuide[] = [
     kind: 'docs',
     slug: 'taiwan-pet-travel-guide',
     image: '/content/images/2026/07/taiwan-pet-travel-cover.webp',
+    photo: '/img/guide/taiwan.webp',
   },
 ]
 
