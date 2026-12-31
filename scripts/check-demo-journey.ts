@@ -30,10 +30,9 @@ const findCountry = (q: string) => {
 }
 const destinationSuggestions = (q: string) => search.lookup(q).suggestions.map(c => c.slug)
 assert.deepEqual(facts.map(f => f.ko).sort(), [...APP_DESTINATIONS_KO].sort())
-assert.deepEqual(search.popular.map(item => item.ko), ['일본', '미국', '유럽', '태국', '필리핀', '호주'])
+assert.deepEqual(search.popular.map(item => item.ko), ['일본', '호주', '뉴질랜드', '싱가폴', '태국', '필리핀', '중국'])
 for (const item of search.popular) {
-  if ('destination' in item) assert.equal(findCountry(item.ko), item.destination)
-  else assert.deepEqual(item.members, search.lookup(item.ko).suggestions)
+  assert.equal(findCountry(item.ko), item.destination)
 }
 for (const country of COUNTRIES) {
   if (!APP_DESTINATIONS_KO.includes(country.ko)) {

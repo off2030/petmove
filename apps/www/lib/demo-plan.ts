@@ -51,13 +51,8 @@ export function destinationSearch<T extends { slug: string; ko: string; isEU: bo
   const europe = names.map(n => n.country).filter(c => COUNTRIES.some(d => d.slug === c.slug && d.region === '유럽'))
   const eu = europe.filter(c => c.isEU)
   const usTerms = ['미', '미국', '미합중국', 'unitedstates', 'unitedstatesofamerica', ...COUNTRY_ALIASES.usa]
-  const direct = (...slugs: string[]) => shortcuts(slugs).map(c => ({ ko: c.ko, destination: c }))
-  const popular = [
-    ...direct('japan'),
-    ...(us.length ? [{ ko: '미국', members: us }] : []),
-    ...(europe.length ? [{ ko: '유럽', members: europe }] : []),
-    ...direct('thailand', 'philippines', 'australia'),
-  ]
+  const popular = shortcuts(['japan', 'australia', 'newzealand', 'singapore', 'thailand', 'philippines', 'china'])
+    .map(destination => ({ ko: destination.slug === 'singapore' ? '싱가폴' : destination.ko, destination }))
   return {
     bySlug,
     popular,

@@ -359,43 +359,12 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
               </div>
 
               <div className="popular" role="group" aria-label="추천 목적지">
-                {destinations.popular.map(item => {
-                  if ('destination' in item) {
-                    return (
-                      <button type="button" key={item.ko} className={fact === item.destination ? 'on' : undefined}
-                        onClick={() => selectDestination(item.destination)}>
-                        {item.ko}
-                      </button>
-                    )
-                  }
-                  const showing = expanded && suggestions === item.members
-                  return (
-                    <button type="button" key={item.ko}
-                      aria-haspopup="listbox" aria-expanded={showing}
-                      aria-controls={showing ? 'destination-list' : undefined}
-                      className={showing || (fact && item.members.includes(fact)) ? 'on' : undefined}
-                      onClick={() => {
-                        if (showing) {
-                          setOpen(false)
-                          return
-                        }
-                        search(item.ko)
-                        input.current?.focus({ preventScroll: true })
-                        requestAnimationFrame(() => {
-                          if (document.activeElement !== input.current) return
-                          input.current?.select()
-                          if (list.current && list.current.getBoundingClientRect().bottom > window.innerHeight) {
-                            searchBox.current?.scrollIntoView({ block: 'start', behavior: 'instant' })
-                          }
-                        })
-                      }}>
-                      {item.ko}
-                      <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-                        <path d="M2 4l4 4 4-4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
-                    </button>
-                  )
-                })}
+                {destinations.popular.map(({ ko, destination }) => (
+                  <button type="button" key={destination.slug} className={fact === destination ? 'on' : undefined}
+                    aria-pressed={fact === destination} onClick={() => selectDestination(destination)}>
+                    {ko}
+                  </button>
+                ))}
               </div>
             </div>
           </div>

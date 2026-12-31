@@ -247,9 +247,9 @@ html:has(.pg-demo .destination-picker){scroll-behavior:auto}
   .qopts .seg button{flex:1;white-space:nowrap;padding-inline:4px;min-height:38px}
   .qopts .seg button:disabled{opacity:.45;cursor:not-allowed}
   .qopts .qdate{grid-column:1/-1;min-width:0}
+  .popular{flex-wrap:nowrap}
   .popular button{border:1px solid #fff9;background:#fffc;color:#143247;font-weight:520;box-shadow:0 1px 5px #0f436510;
-    display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
-  .popular button[aria-expanded=true] svg{transform:rotate(180deg)}
+    flex:1 0 auto;padding:8px 0;white-space:nowrap}
   .popular button:is(:hover,.on){background:var(--accent);color:white;border-color:var(--accent)}
   .nohit{word-break:keep-all;line-height:1.65}
   .prep{margin-top:18px;border-top:1px solid var(--border);padding-top:14px}
@@ -271,19 +271,19 @@ html:has(.pg-demo .destination-picker){scroll-behavior:auto}
     .dhero-photo{background-position:center,center 36%}
   }
   @media(min-width:1200px){
-    .popular button{font-size:15px;padding:8px 16px}
+    .popular button{font-size:15px}
   }
   @media(760px < width < 1200px){
     .dhero-copy{width:42vw}
     .dhero{min-height:460px;padding:42px 0}
     .dhero-photo{background-position:center,53% center}
     .popular{gap:6px}
-    .popular button{font-size:14px;padding:8px 9px}
+    .popular button{font-size:14px}
   }
   @media(max-width:940px){
     .dhero-photo{background-position:center,63% center}
-    .popular{display:grid;grid-template-columns:1fr 1.25fr 1.25fr 1fr 1.2fr 1fr;gap:4px}
-    .popular button{min-width:0;padding:8px 0;font-size:13px;gap:2px}
+    .popular{gap:4px}
+    .popular button{font-size:13px}
   }
   @media(max-width:760px){
     .lhero{background:linear-gradient(#d0e9ff,#e9f6ff 390px,#f3f9fe)}
@@ -302,7 +302,8 @@ html:has(.pg-demo .destination-picker){scroll-behavior:auto}
     .popular button{border-color:#cee0ec;background:white}
   }
   @media(max-width:359px){
-    .popular{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .popular{flex-wrap:wrap}
+    .popular button{flex-basis:20%}
   }
 }
 .pg-article .demo-guide-start{display:inline-flex;padding:12px 18px;margin:0 0 20px;color:#fff;
