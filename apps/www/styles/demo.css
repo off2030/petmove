@@ -111,35 +111,15 @@
   .clinic-lobby{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:47% center;border-radius:16px}
   .stories{color:#142f45;background:#fff}
   .stories .container{display:grid;gap:30px}
-  .pet-gallery,.dreviews{min-width:0}
-  .pet-gallery .sec-head{align-items:center;gap:6px;flex-wrap:nowrap}
-  .pet-controls{display:flex;gap:8px;align-items:center;flex-shrink:0}
-  .pet-count{color:#637685;font-size:14px;word-spacing:2px;font-variant-numeric:tabular-nums;padding-right:6px}
-  .pet-count b{color:#0d3855}
-  .pet-controls button{background:#fff;color:#275067;border:1px solid #d4e5ef;display:grid;place-items:center;
-    width:38px;height:38px;border-radius:50%;font-size:18px;cursor:pointer}
-  .pet-controls button:first-of-type i{transform:rotate(180deg)}
-  .pet-controls button:disabled{opacity:.42;cursor:default}
-  .pet-controls button:enabled:hover{background:#eaf6ff;border-color:#8fc3e2}
-  .pet-grid{display:grid;grid-auto-flow:column;grid-auto-columns:100%;aspect-ratio:5/3;
-    border-radius:16px;background:var(--bg);overflow-x:auto;overflow-y:hidden;
-    scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
-  .pet-grid::-webkit-scrollbar{display:none}
-  .pet-grid figure{scroll-snap-align:start;margin:0;position:relative;overflow:hidden}
-  .pet-grid img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-  .pet-grid figcaption{position:absolute;inset:auto 0 0;display:flex;align-items:center;gap:12px;
+  #pets,.dreviews{min-width:0}
+  .featured-pet{position:relative;aspect-ratio:5/3;margin:0;overflow:hidden;border-radius:16px;background:var(--bg)}
+  .featured-pet img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .featured-pet figcaption{position:absolute;inset:auto 0 0;display:flex;align-items:center;gap:12px;
     color:#fff;text-shadow:0 1px 3px #08192059;background:linear-gradient(transparent,#051928ad);padding:56px 18px 16px}
-  .pet-grid strong{font-size:19px;letter-spacing:-.03em}
-  .pet-grid figcaption span{font-size:14px;font-weight:500}
-  .pet-grid figcaption span::before{content:"";display:inline-block;width:1px;height:13px;
+  .featured-pet strong{font-size:19px;letter-spacing:-.03em}
+  .featured-pet figcaption span{font-size:14px;font-weight:500}
+  .featured-pet figcaption span::before{content:"";display:inline-block;width:1px;height:13px;
     vertical-align:-1px;background:#ffffff90;margin-right:12px}
-  @media(prefers-reduced-motion:no-preference){.pet-grid{scroll-behavior:smooth}}
-  @media(max-width:389px){
-    .pet-gallery .sec-head h2{font-size:clamp(15px,4.8vw,18px)}
-    .pet-controls{gap:4px}
-    .pet-count{padding-right:2px;font-size:13px}
-    .pet-controls button{width:34px;height:34px}
-  }
 
   /* 사진과 후기는 서로 다른 사례이므로 각 목록에 독립된 제목을 둔다. */
   .dreviews .sec-head{margin-bottom:14px}
@@ -168,8 +148,7 @@
   @media(min-width:760px){
     .stories .container{grid-template-columns:1fr 1fr;gap:clamp(30px,5vw,64px);align-items:start}
     .stories .sec-head{min-height:38px;align-items:center}
-    .pet-grid{aspect-ratio:auto;height:350px}
-    .pet-controls button{width:34px;height:34px}
+    .featured-pet{aspect-ratio:auto;height:350px}
     .clinic-bio span{display:inline;font-size:15px}
     .clinic-bio p,.clinic-links :is(a,button){font-size:15px}
     .clinic h2{font-size:24px}
@@ -418,9 +397,9 @@ body:has(.demo-top) .container,body:has(.demo-top) .lbh-in{max-width:1280px}
   .pg.pg-demo .clinic-p{font-size:17px}
   .pg.pg-demo .stories{padding:48px 0}
   .pg.pg-demo .stories .sec-head h2{font-size:26px;letter-spacing:-.03em}
-  .pg.pg-demo .pet-grid figcaption{padding:68px 24px 20px}
-  .pg.pg-demo .pet-grid strong{font-size:21px}
-  .pg.pg-demo .pet-grid figcaption span{font-size:15px}
+  .pg.pg-demo .featured-pet figcaption{padding:68px 24px 20px}
+  .pg.pg-demo .featured-pet strong{font-size:21px}
+  .pg.pg-demo .featured-pet figcaption span{font-size:15px}
   .pg.pg-demo .drev summary{padding-block:20px;gap:8px 30px}
   .pg.pg-demo .drev[open] summary{padding-bottom:0}
   .pg.pg-demo .drev-quote{font-size:17px;letter-spacing:-.01em;font-weight:530}

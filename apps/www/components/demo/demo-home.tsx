@@ -46,49 +46,35 @@ const demoReviews = REVIEWS.map(review => {
   return text.includes(permitExcerpt) ? { ...review, text, excerpt: permitExcerpt } : review
 })
 
-function PetGallery() {
-  const strip = useRef<HTMLDivElement>(null)
-  const [index, setIndex] = useState(0)
-  function move(to: number) {
-    const el = strip.current
-    if (el) el.scrollTo({ left: to * el.getBoundingClientRect().width })
-  }
+function FeaturedPet() {
+  const [pet, setPet] = useState<(typeof PETS)[number] | null>(null)
+
+  useEffect(() => {
+    // 정적 HTML에는 사진 자리를 남기고, 홈에 들어올 때만 한 장을 고른다.
+    const pick = () => setPet(PETS[Math.floor(Math.random() * PETS.length)])
+    const frame = requestAnimationFrame(pick)
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) pick()
+    }
+    window.addEventListener('pageshow', onPageShow)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('pageshow', onPageShow)
+    }
+  }, [])
+
   return (
-    <div className="pet-gallery" id="pets" role="region" aria-labelledby="pets-title" aria-roledescription="슬라이드 쇼">
-      <div className="sec-head">
-        <h2 id="pets-title">펫무브와 함께한 아이들</h2>
-        <div className="pet-controls">
-          <span className="pet-count" aria-live="polite" aria-atomic="true">
-            <b>{index + 1}</b> / {PETS.length}
-          </span>
-          <button type="button" aria-label="이전 사진" disabled={index === 0} onClick={() => move(index - 1)}>
-            <i className="ti ti-chevron-right" aria-hidden="true" />
-          </button>
-          <button type="button" aria-label="다음 사진" disabled={index === PETS.length - 1} onClick={() => move(index + 1)}>
-            <i className="ti ti-chevron-right" aria-hidden="true" />
-          </button>
-        </div>
-      </div>
-      <div ref={strip} className="pet-grid" tabIndex={0} aria-label="여행 사진" role="group"
-        onKeyDown={event => {
-          if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
-          event.preventDefault()
-          move(index + (event.key === 'ArrowLeft' ? -1 : 1))
-        }}
-        onScroll={event => {
-          const el = event.currentTarget
-          const width = el.getBoundingClientRect().width
-          if (width) setIndex(Math.max(0, Math.min(PETS.length - 1, Math.round(el.scrollLeft / width))))
-        }}
-      >
-        {PETS.map((pet, i) => (
-          <figure key={pet.photo} aria-hidden={i !== index}>
+    <div id="pets">
+      <div className="sec-head"><h2>펫무브와 함께한 아이들</h2></div>
+      <figure className="featured-pet">
+        {pet && (
+          <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={pet.photo} alt={pet.alt} loading="lazy" style={{ objectPosition: pet.position }} />
             <figcaption><strong>{pet.name}</strong><span>{pet.destination}</span></figcaption>
-          </figure>
-        ))}
-      </div>
+          </>
+        )}
+      </figure>
     </div>
   )
 }
@@ -484,9 +470,9 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
 
       <section className="lsec stories" aria-label="여행 사진과 보호자 후기">
         <div className="container">
-          <PetGallery />
+          <FeaturedPet />
           <div className="dreviews">
-            <div className="sec-head"><h2>보호자 후기</h2></div>
+            <div className="sec-head"><h2>보호자들이 전해온 이야기</h2></div>
             {demoReviews.map(r => (
               <details className="drev" key={r.meta}>
                 <summary>
