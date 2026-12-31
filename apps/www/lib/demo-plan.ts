@@ -30,17 +30,19 @@ export const planLabel = (p: Plan) =>
 
 const names = COUNTRIES.flatMap(country => {
   const aliases = COUNTRY_ALIASES[country.slug] ?? []
-  return [country.ko, country.slug, ...aliases, ...(country.slug === 'taiwan' ? ['타이완'] :
+  return [country.ko, country.slug, ...aliases, ...(country.slug === 'hawaii' ? ['미국 하와이'] : country.slug === 'taiwan' ? ['타이완'] :
     country.slug === 'singapore' ? ['싱가폴'] : country.slug === 'turkey' ? ['터키'] : [])]
     .map(name => ({ name, country }))
-}).sort((a,b) => b.name.length - a.name.length)
+})
 
 export function findCountry(query: string) {
   const q = query.trim().toLowerCase()
   if (!q) return
-  const exact = names.find(n => n.name === q)
-  if (exact) return exact.country
-  const words = ' ' + q.replace(/[^a-z]+/g, ' ').trim() + ' '
-  const match = names.find(({name}) => /^[a-z]/.test(name) ? words.includes(' '+name+' ') : q.includes(name))
-  return match?.country
+  return names.find(n => n.name === q)?.country
+}
+
+export function destinationSuggestions(query: string) {
+  const q = query.trim().toLowerCase()
+  if (!q) return []
+  return [...new Set(names.filter(n => n.name.startsWith(q)).map(n => n.country.slug))]
 }

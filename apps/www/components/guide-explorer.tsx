@@ -2,7 +2,7 @@
 
 // 가이드 허브 본문 — 검색(전체 69글) + 인기 가이드 + 여행지별/주제별 칩→목록 패널.
 // 프로토타입의 vanilla JS(칩 토글·전체 검색)를 React 상태로 이식.
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   FEATURED,
   REGIONS,
@@ -36,6 +36,14 @@ export function GuideExplorer({ demo = false }: { demo?: boolean }) {
   const [query, setQuery] = useState('')
   const [openPanel, setOpenPanel] = useState<string | null>(null)
   const index = useMemo(() => buildSearchIndex(), [])
+
+  useEffect(() => {
+    if (!demo) return
+    const fromHome = new URLSearchParams(location.search).get('q')
+    if (!fromHome) return
+    const frame = requestAnimationFrame(() => setQuery(fromHome))
+    return () => cancelAnimationFrame(frame)
+  }, [demo])
 
   const q = query.trim().toLowerCase()
   const hits = q ? index.filter((p) => `${p.t} ${p.g} ${p.u}`.toLowerCase().includes(q)) : null

@@ -13,17 +13,17 @@
 // 간다 — 펫무브 페이지와 웹앱이 한 사이트로 이어진 모습을 보기 위해서다.
 // 화면에 '데모' 표시는 두지 않는다 — 공개 헤더의 운영자 전용 '데모' 메뉴로 들어오고,
 // 여기서 보이는 그대로가 앞으로 쓸 홈이어야 한다.
-import { useMemo, useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { LabFooter } from '@/components/lab/lab-chrome'
 import { AppLink } from '@/components/app-link'
-import { findCountry, planParams, savedSearch } from '@/lib/demo-plan'
+import { destinationSuggestions, findCountry, planParams, savedSearch } from '@/lib/demo-plan'
 import { demoSchedule, formatDay } from '@/lib/demo-schedule'
 import type { demoFacts } from '@/lib/demo-facts'
 import { carePeriod, REVIEW_PERIOD } from '@petmove/screens/lib/service-pricing'
 import { DEMO_MY_URL, MY_BASE } from '@/lib/lab-links'
 import { useToday } from '@/lib/lab-quick-answer'
-import { COUNTRIES, OTHER_GROUPS, REVIEWS, CONTACT, buildSearchIndex, postPath } from '@/lib/site-data'
+import { COUNTRIES, OTHER_GROUPS, REVIEWS, CONTACT, postPath } from '@/lib/site-data'
 import {
   TIER_LABEL,
   TIER_COUNTRIES,
@@ -103,13 +103,10 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
     input.focus()
     try { input.showPicker?.() } catch { /* 달력 열기를 지원하지 않아도 직접 입력할 수 있다. */ }
   }
-  const index = useMemo(() => buildSearchIndex().map(entry => ({
-    ...entry, search: (entry.t + ' ' + entry.g).toLowerCase(),
-  })), [])
-
   const [trip, setTrip] = useState<'one_way' | 'round'>('round')
-  const q = query.trim().toLowerCase()
+  const q = query.trim()
   const country = findCountry(q)
+  const suggestions = country ? [] : destinationSuggestions(q)
   const fact = country && facts.find(f => f.slug === country.slug)
   const plainCountry = !fact && country
   // 편도 전용 여행지에서만 선택을 제한하고, 다른 나라로 옮기면 사용자가 고른 값을 유지한다.
@@ -123,15 +120,6 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
     : schedule.start !== null && !changeDate ? '이 일정으로 내 여정 만들기' : '내 여정으로 준비 시작'
   const choice = country && {slug: country.slug, species, depart: changeDate ? '' : depart, trip: selectedTrip}
   const start = choice ? MY_BASE + '/start/?' + planParams(choice) : DEMO_MY_URL
-  const words = q.split(/\s+/)
-  const specific = words.filter(word => word !== country?.ko)
-  const hits = q ? index.filter(p => {
-    if (country && p.u === '/docs/' + country.slug + '-pet-travel-guide/') return false
-    return (country && p.g === country.ko) || words.every(word => p.search.includes(word))
-  }).sort((a,b) => {
-    const score = (title: string) => specific.filter(word => title.includes(word)).length
-    return score(b.t) - score(a.t)
-  }).slice(0,6) : []
   const price = fact?.showPrice ? carePrice(fact.slug, selectedTrip) : undefined
 
   useEffect(() => {
@@ -159,8 +147,6 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
     if (!value) {
       try { sessionStorage.removeItem('demo-search') } catch { /* 저장소 차단 */ }
     }
-    if (value.includes('고양이') && !value.includes('강아지')) setSpecies('cat')
-    if (value.includes('강아지') && !value.includes('고양이')) setSpecies('dog')
   }
 
   return (
@@ -180,10 +166,10 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
                   <i className="ti ti-search" />
                   <input
                     type="search"
-                    placeholder="나라 또는 궁금한 점 (일본 항체검사)"
+                    placeholder="목적지 입력 (예: 일본, 하와이)"
                     value={query}
                     onChange={(e) => search(e.target.value)}
-                    aria-label="나라 또는 궁금한 점 검색"
+                    aria-label="목적지 검색"
                   />
                   {query && (
                     <button className="qclear" onClick={() => search('')} aria-label="지우기">
@@ -224,8 +210,8 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
                 </div>
               </div>
 
-              <div className="popular">
-                {POPULAR.map((s) => (
+              <div className={suggestions.length ? 'popular suggestions' : 'popular'}>
+                {(suggestions.length ? suggestions : POPULAR).map((s) => (
                   <button
                     key={s}
                     className={fact?.slug === s ? 'on' : undefined}
@@ -329,19 +315,11 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
             </Link><Link className="btn-main" href={start}>이 나라로 준비 시작</Link></div>
           )}
 
-          {q && hits.length > 0 && (
-            <div className="hits">
-              <div className="hits-h">관련 글</div>
-              {hits.map((h) => (
-                <Link key={h.u} prefetch={false} href={demoPath(h.u)}>
-                  <span>{h.t}</span>
-                  <span className="rtag">{h.g}</span>
-                </Link>
-              ))}
-            </div>
-          )}
-          {q && !fact && !plainCountry && hits.length === 0 && (
-            <p className="nohit">찾는 내용이 없어요. 나라 이름으로 검색해 보세요.</p>
+          {q && !country && !suggestions.length && (
+            <p className="nohit" role="status">
+              목적지를 찾지 못했어요. 나라나 지역 이름을 입력해 주세요.{' '}
+              <Link prefetch={false} href={'/lab/demo/guide/?q=' + encodeURIComponent(q)}>가이드에서 검색하기 →</Link>
+            </p>
           )}
         </div>
       </section>

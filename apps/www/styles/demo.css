@@ -123,7 +123,7 @@
     .paths{grid-template-columns:minmax(0,1fr);margin-top:0;align-content:start}
     .clinic{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}
     .ph{min-height:220px}
-    .hits,.nohit,.answer-plain{max-width:none}
+    .nohit,.answer-plain{max-width:none}
   }
 }
 
@@ -144,6 +144,10 @@
   .qopts .seg button{flex:1;white-space:nowrap;padding-inline:4px;min-height:38px}
   .qopts .seg button:disabled{opacity:.45;cursor:not-allowed}
   .qopts .qdate{grid-column:1/-1;min-width:0}
+  .popular.suggestions{display:flex;flex-wrap:wrap}
+  .popular.suggestions button{padding-inline:14px}
+  .nohit{word-break:keep-all;line-height:1.65}
+  .nohit a{display:inline-block;font-weight:600;color:var(--accent-ink)}
   .prep{margin-top:18px;border-top:1px solid var(--border);padding-top:14px}
   .prep h3{font-size:16px;margin:0;font-weight:700}
   .prep h3 span{color:var(--accent-ink)}
