@@ -290,7 +290,7 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
                 <p className="path-n">
                   {price ? '정확한 비용은 상담 후 결정돼요' : '준비 방법과 비용을 상담해 보세요.'}
                 </p>
-                <a className="btn-ink" href={CONTACT.kakao} target="_blank" rel="noopener">
+                <a className="btn-main" href={CONTACT.kakao} target="_blank" rel="noopener">
                   <i className="ti ti-message-circle" /> {short ? '출국 일정 상담하기' : '상담하기'}
                 </a>
               </div>
