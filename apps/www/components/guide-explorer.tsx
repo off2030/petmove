@@ -35,7 +35,7 @@ function PostRows({ posts, demo, mainFirst = false }: { demo: boolean; posts: Po
   )
 }
 
-export function GuideExplorer({ demo = false }: { demo?: boolean }) {
+export function GuideExplorer({ demo = false, children }: { demo?: boolean; children?: React.ReactNode }) {
   const [query, setQuery] = useState('')
   const [openPanel, setOpenPanel] = useState<string | null>(null)
   const index = useMemo(() => buildSearchIndex(), [])
@@ -107,6 +107,7 @@ export function GuideExplorer({ demo = false }: { demo?: boolean }) {
             <div className="container">
               {/* 제목과 카드가 같은 폭 안에 있어야 왼쪽 선이 맞는다 — 예전엔 제목만 컨테이너 왼쪽 끝에 붙었다. */}
               <div className="feat-wrap">
+              {demo && children}
               <h2 className="sec-h">인기 가이드</h2>
               <div className="feat">
                 {FEATURED.map((f) => (

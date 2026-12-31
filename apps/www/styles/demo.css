@@ -49,11 +49,6 @@
   .price dd{margin:0;font-size:14.5px;font-weight:700;white-space:nowrap}
   .path-n{font-size:12px;color:var(--ink3);margin:9px 0 14px;line-height:1.5}
 
-  /* ── 구역 머리 ── */
-  .dhead{margin-bottom:18px}
-  .dhead h2{font-size:22px;margin:0;font-weight:700;letter-spacing:-.01em}
-  .dhead p{font-size:14px;color:var(--ink2);margin:6px 0 0}
-
   /* 맡기기 — 큰 화면은 상담 안내를 왼쪽에, 작은 화면은 두 서비스 다음에 둔다. */
   #service{background:#fff;color:#142f45;word-break:keep-all}
   .care{display:grid;gap:24px}
@@ -114,7 +109,10 @@
     min-height:36px;font-size:14px;font-weight:650;color:var(--accent-ink)}
   .clinic-links :is(a,button):hover{text-decoration:underline;text-underline-offset:3px}
   .clinic-lobby{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:47% center;border-radius:16px}
-  .pet-gallery{background:#fff;color:#142f45}
+  .stories{color:#142f45;background:#fff}
+  .stories .container{display:grid;gap:30px}
+  .pet-gallery,.dreviews{min-width:0}
+  .pet-gallery .sec-head a{margin-left:auto;min-height:38px}
   .pet-controls{display:flex;gap:6px}
   .pet-controls button{background:#fff;color:var(--accent-ink);border:1px solid #d4e5ef;display:grid;place-items:center;
     width:38px;height:38px;border-radius:50%;font-size:18px;cursor:pointer}
@@ -132,51 +130,47 @@
     .pet-controls button{width:34px;height:34px}
   }
   @media(min-width:540px) and (max-width:759px){.pet-grid{grid-auto-columns:69%}}
-  .pet-grid img{display:block;width:100%;aspect-ratio:5/4;object-fit:cover;border-radius:15px;background:var(--bg)}
-  .pet-grid figcaption{margin-top:12px;font-size:16px;font-weight:600;text-align:center}
-  .pet-grid a{display:flex;align-items:center;justify-content:center;gap:3px;margin-top:6px;color:var(--accent-ink);font-size:14px}
-  .pet-grid a::after{content:"";position:absolute;inset:0;border-radius:15px}
+  .pet-grid img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:14px;background:var(--bg)}
+  .pet-grid figcaption{margin-top:9px;font-size:15px;font-weight:650;line-height:1.45;text-align:center;word-break:keep-all}
+  .pet-grid a{display:flex;align-items:center;justify-content:center;gap:2px;margin-top:3px;color:var(--accent-ink);font-size:13.5px;font-weight:500}
+  .pet-grid a::after{content:"";position:absolute;inset:0;border-radius:14px}
   .pet-grid a:hover{text-decoration:underline;text-underline-offset:3px}
+
+  /* 사진과 후기는 서로 다른 사례이므로 각 목록에 독립된 제목을 둔다. */
+  .dreviews .sec-head{margin-bottom:8px}
+  .drev{border-bottom:1px solid var(--border)}
+  .drev summary{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 14px;
+    padding:16px 0;cursor:pointer;list-style:none}
+  .drev summary::-webkit-details-marker{display:none}
+  .drev-m{font-weight:650;font-size:14px;color:var(--accent-ink)}
+  .drev-quote{grid-column:1;font-size:15px;font-weight:550;line-height:1.55;word-break:keep-all;text-wrap:pretty}
+  .drev summary i{grid-area:1/2/3/3;color:var(--accent-ink);font-size:18px;transform:rotate(90deg)}
+  .drev[open] summary i{transform:rotate(-90deg)}
+  .drev summary:hover .drev-m{text-decoration:underline;text-underline-offset:3px}
+  .drev[open] .drev-quote{display:none}
+  .drev[open] summary{padding-bottom:0}
+  .drev p{font-size:15px;color:var(--ink2);line-height:1.7;margin:6px 0 0;word-break:keep-all}
+  .drev-by,.review-note{font-size:13px;color:var(--ink3);line-height:1.55;word-break:keep-all}
+  .drev-by{padding:10px 0 18px}
+  .review-note{margin:14px 0 0}
+
+  .consult{background:#e6f4fe;color:#142f45;padding:24px 0;word-break:keep-all}
+  .consult .container{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+  .consult h2{font-size:18px;margin:0;line-height:1.4;letter-spacing:-.025em;text-align:center}
+  .consult .btn-main{min-height:44px;font-size:15px;padding:12px 22px;flex-shrink:0}
+  .consult .btn-main:hover{background:#005986}
   @media(min-width:760px){
+    .stories .container{grid-template-columns:1fr 1fr;gap:clamp(30px,5vw,72px);align-items:start}
+    .stories .sec-head{min-height:38px;align-items:center}
     .pet-controls{display:none}
-    .pet-grid{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;overflow:visible}
+    .pet-grid{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 16px;overflow:visible}
+    .pet-grid img{aspect-ratio:5/3}
     .clinic-bio span{display:inline;font-size:15px}
     .clinic-bio p,.clinic-links :is(a,button){font-size:15px}
+    .clinic h2{font-size:24px}
+    .consult .container{flex-direction:row;gap:32px}
+    .consult h2{font-size:22px}
   }
-  @media(min-width:960px){.pet-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-
-  .stories{background:#f4f8fb;color:#142f45}
-  .dhead p{line-height:1.55;word-break:keep-all}
-  .dreviews{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
-  .drev{border-radius:16px;background:#fff}
-  .drev summary{display:flex;flex-direction:column;padding:18px 20px;cursor:pointer;list-style:none}
-  .drev summary::-webkit-details-marker{display:none}
-  .drev-m{font-weight:700;font-size:14px;color:var(--accent-ink)}
-  .drev-quote{font-size:16px;font-weight:600;letter-spacing:-.015em;line-height:1.55;margin:10px 0 13px;
-    word-break:keep-all;text-wrap:pretty}
-  .drev-action{font-size:14px;color:var(--accent-ink);display:flex;align-items:center;gap:4px;margin-top:auto}
-  .drev-action i{transform:rotate(90deg)}
-  .drev[open] .drev-action i{transform:rotate(-90deg)}
-  .drev summary:hover .drev-action{text-decoration:underline;text-underline-offset:3px}
-  .drev:not([open]) .fold,.drev[open] .read{display:none}
-  .drev[open] .drev-quote{display:none}
-  .drev[open] summary{flex-direction:row;justify-content:space-between;align-items:center}
-  .drev p{font-size:15px;color:var(--ink2);line-height:1.7;margin:0 20px;padding-top:14px;
-    border-top:1px solid var(--border);word-break:keep-all}
-  .drev-by{font-size:13px;color:var(--ink3);padding:14px 20px 20px}
-
-  #news{background:white;color:#142f45}
-  #news .news{border-radius:0;border:none;border-block:1px solid var(--border)}
-  #news .news a{padding:16px 0;line-height:1.5;gap:12px}
-  #news .news a:hover{background:#f6fbff;color:var(--accent-ink)}
-  #news .news b{margin-right:4px}
-  #news .sec-head a{min-height:32px}
-  .consult{background:#e6f4fe;color:#142f45;padding:38px 0;word-break:keep-all}
-  .consult .container{display:flex;flex-direction:column;gap:20px}
-  .consult h2{font-size:clamp(21px,3.5vw,32px);margin:0;line-height:1.32;letter-spacing:-.035em;text-wrap:balance}
-  .consult p{font-size:15px;color:#3d586b;margin:10px 0 0;line-height:1.6;text-wrap:pretty}
-  .consult .btn-main{min-height:50px;font-size:16px;padding:13px 24px;flex-shrink:0}
-  .consult .btn-main:hover{background:#005986}
   @media(max-width:759px){
     .sf .container{display:grid;grid-template-columns:auto 1fr;gap:14px 8px;align-items:center}
     .sf .sf-row{margin:0}
@@ -187,12 +181,6 @@
     .sf .sf-bottom{margin:2px 0 0}
   }
   @media(min-width:760px){
-    .consult{padding:52px 0}
-    .consult .container{flex-direction:row;align-items:center;justify-content:space-between}
-    .consult p{font-size:17px}
-    #news .container{display:grid;grid-template-columns:1fr 2fr;gap:32px}
-    #news .sec-head{flex-direction:column;justify-content:start;gap:10px}
-    #news .news a{gap:24px}
     .sf .container{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:18px 32px}
     .sf .sf-row{margin-top:0}
     .sf .sf-nav,.sf .sf-legal{justify-self:end;gap:24px}
@@ -203,13 +191,6 @@
   .ltrust.three .container{grid-template-columns:repeat(3,minmax(0,1fr))}
   .ltrust.three .container > div + div{border-left:0.5px solid var(--border)}
   .ltrust.three span{word-break:keep-all}
-  @media(min-width:760px){
-    .dreviews{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-    .drev summary{min-height:210px}
-    .drev-quote{font-size:17px}
-    .dhead h2,.clinic h2{font-size:24px}
-    .dhead p{font-size:15px}
-  }
   @media(min-width:960px){
     .danswer{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0 26px;grid-template-rows:auto 1fr;margin-top:22px;padding:24px}
     .path-care{grid-area:1/2/3/3;margin-top:0;align-self:start}
@@ -422,8 +403,7 @@ body:has(.demo-top) .container,body:has(.demo-top) .lbh-in{max-width:1280px}
   .pg.pg-demo .ltrust span{font-size:14.5px}
 
   .pg.pg-demo .lsec{padding:68px 0}
-  .pg.pg-demo .dhead h2,.pg.pg-demo .sec-head h2{font-size:28px}
-  .pg.pg-demo .dhead p{font-size:17px}
+  .pg.pg-demo .sec-head h2{font-size:28px}
   .pg.pg-demo .sec-head{margin-bottom:20px}
   .pg.pg-demo .sec-head a{font-size:15px}
 
@@ -431,25 +411,14 @@ body:has(.demo-top) .container,body:has(.demo-top) .lbh-in{max-width:1280px}
   .pg.pg-demo #clinic{padding:54px 0}
   .pg.pg-demo .clinic h2{font-size:32px}
   .pg.pg-demo .clinic-p{font-size:17px}
-  .pg.pg-demo .pet-gallery{padding:48px 0}
-  .pg.pg-demo .pet-grid figcaption{font-size:17px;margin-top:14px}
-
-
-  .pg.pg-demo .dreviews{gap:18px}
-  .pg.pg-demo .drev summary{padding:24px;min-height:204px}
-  .pg.pg-demo .drev-quote{font-size:18px}
+  .pg.pg-demo .stories{padding:48px 0}
+  .pg.pg-demo .pet-grid figcaption{font-size:16px}
+  .pg.pg-demo .drev summary{padding-block:23px}
+  .pg.pg-demo .drev[open] summary{padding-bottom:0}
+  .pg.pg-demo .drev-quote{font-size:17px}
   .pg.pg-demo .drev-m{font-size:15px}
-  .pg.pg-demo .drev p{margin-inline:24px}
-  .pg.pg-demo .drev-by{padding-inline:24px}
-
-  .pg.pg-demo .news a{font-size:15.5px;padding:16px 18px}
-  .pg.pg-demo .news .when{font-size:14px}
-
+  .pg.pg-demo .review-note{font-size:14px}
 }
-
-.pg.pg-demo .drev[open] summary{min-height:0}
-/* 소식 제목이 두 줄이 될 때 낱말 중간에서 끊기지 않게. */
-.pg-demo .news .what{word-break:keep-all}
 
 /* 가이드 목록·글·문의 — 모서리 3단계(2026-12-31). hub.css·article.css 는 운영 중인 홈페이지와 함께 써서
    고치지 않고, 데모 윗줄(.demo-top)이 있는 화면에서만 덮는다.

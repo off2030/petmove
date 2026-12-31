@@ -16,11 +16,10 @@ import type { demoFacts } from '@/lib/demo-facts'
 import { DEMO_MY_URL } from '@/lib/lab-links'
 import { useToday } from '@/lib/lab-quick-answer'
 import { COUNTRIES, REVIEWS, CONTACT } from '@/lib/site-data'
-import { RULE_NEWS, type Species } from '@/lib/lab-home-data'
+import type { Species } from '@/lib/lab-home-data'
 import { carePrice, demoPeriod, CLINIC } from '@/lib/demo-data'
 
 const HOME = '/lab/demo/'
-const demoPath = (path: string) => path === '/docs/pet-transport-quote/' ? path : '/lab/demo' + path
 const YEARS = new Date().getFullYear() - 2006
 const guideHref = (slug: string) => `/lab/demo/docs/${slug}-pet-travel-guide/`
 const estimatedPeriod = (period: string) => '약 ' + period.replace(/^(최소|약)\s*/, '')
@@ -62,38 +61,37 @@ function PetGallery() {
     strip.current?.children[to]?.scrollIntoView({ block: 'nearest', inline: 'start' })
   }
   return (
-    <section className="lsec pet-gallery" id="pets" aria-labelledby="pets-title">
-      <div className="container">
-        <div className="sec-head">
-          <h2 id="pets-title">아이들의 여행과 준비 가이드</h2>
-          <div className="pet-controls">
-            <button type="button" aria-label="이전 사진" disabled={index === 0} onClick={() => move(index - 1)}>
-              <i className="ti ti-chevron-right" aria-hidden="true" />
-            </button>
-            <button type="button" aria-label="다음 사진" disabled={index === PETS.length - 1} onClick={() => move(index + 1)}>
-              <i className="ti ti-chevron-right" aria-hidden="true" />
-            </button>
-          </div>
-        </div>
-        <div ref={strip} className="pet-grid" onScroll={event => {
-          const el = event.currentTarget
-          const stride = el.children[1].getBoundingClientRect().left - el.children[0].getBoundingClientRect().left
-          if (stride > 0) setIndex(Math.round(el.scrollLeft / stride))
-        }}>
-          {PETS.map(pet => (
-            <figure key={pet.photo}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={pet.photo} alt={pet.alt} loading="lazy"
-                style={{ objectPosition: pet.position }} />
-              <figcaption>
-                {pet.caption}
-                <Link href={pet.href}>{pet.guide} <i className="ti ti-chevron-right" aria-hidden="true" /></Link>
-              </figcaption>
-            </figure>
-          ))}
+    <div className="pet-gallery" id="pets">
+      <div className="sec-head">
+        <h2>아이들의 여행</h2>
+        <Link href="/lab/demo/guide/#top">전체 가이드 <i className="ti ti-chevron-right" aria-hidden="true" /></Link>
+        <div className="pet-controls">
+          <button type="button" aria-label="이전 사진" disabled={index === 0} onClick={() => move(index - 1)}>
+            <i className="ti ti-chevron-right" aria-hidden="true" />
+          </button>
+          <button type="button" aria-label="다음 사진" disabled={index === PETS.length - 1} onClick={() => move(index + 1)}>
+            <i className="ti ti-chevron-right" aria-hidden="true" />
+          </button>
         </div>
       </div>
-    </section>
+      <div ref={strip} className="pet-grid" onScroll={event => {
+        const el = event.currentTarget
+        const stride = el.children[1].getBoundingClientRect().left - el.children[0].getBoundingClientRect().left
+        if (stride > 0) setIndex(Math.round(el.scrollLeft / stride))
+      }}>
+        {PETS.map(pet => (
+          <figure key={pet.photo}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={pet.photo} alt={pet.alt} loading="lazy"
+              style={{ objectPosition: pet.position }} />
+            <figcaption>
+              {pet.caption}
+              <Link href={pet.href}>{pet.guide} <i className="ti ti-chevron-right" aria-hidden="true" /></Link>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
   )
 }
 
@@ -486,57 +484,30 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
         </div>
       </section>
 
-      <PetGallery />
-
-      <section className="lsec stories" aria-labelledby="reviews-title">
+      <section className="lsec stories" aria-label="여행 사진과 보호자 후기">
         <div className="container">
-          <div className="dhead">
-            <h2 id="reviews-title">보호자들이 보내온 후기</h2>
-            <p>카카오톡으로 받은 후기에서 이름을 가리고 문장을 조금 다듬었어요.</p>
-          </div>
+          <PetGallery />
           <div className="dreviews">
+            <div className="sec-head"><h2>보호자들이 보내온 후기</h2></div>
             {REVIEWS.map(r => (
               <details className="drev" key={r.meta}>
                 <summary>
                   <span className="drev-m">{r.meta}</span>
                   <span className="drev-quote">“{r.excerpt}”</span>
-                  <span className="drev-action">
-                    <span className="read">후기 전체 보기</span><span className="fold">접기</span>
-                    <i className="ti ti-chevron-right" aria-hidden="true" />
-                  </span>
+                  <i className="ti ti-chevron-right" aria-hidden="true" />
                 </summary>
                 <p>{r.text}</p>
                 <div className="drev-by">{r.name} · 카카오톡</div>
               </details>
             ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="lsec" id="news" aria-labelledby="news-title">
-        <div className="container">
-          <div className="sec-head">
-            <h2 id="news-title">최신 검역 소식</h2>
-            <Link href="/lab/demo/guide/#top">전체 가이드 보기 <i className="ti ti-chevron-right" aria-hidden="true" /></Link>
-          </div>
-          <div className="news">
-            {RULE_NEWS.slice(0, 4).map(n => (
-              <a key={n.href} href={demoPath(n.href)}>
-                <span className="when">{n.when}</span>
-                <span className="what"><b>{n.country}</b> {n.title}</span>
-                <i className="ti ti-chevron-right" aria-hidden="true" />
-              </a>
-            ))}
+            <p className="review-note">카카오톡 후기는 이름을 가리고 문장을 조금 다듬었어요.</p>
           </div>
         </div>
       </section>
 
       <section className="consult" id="start" aria-labelledby="consult-title">
         <div className="container">
-          <div>
-            <h2 id="consult-title">검역 준비, 펫무브에 물어보세요</h2>
-            <p>목적지와 출국 예정일, 지금까지 준비한 내용을 알려주세요.</p>
-          </div>
+          <h2 id="consult-title">출국 준비, 어디서부터 시작할까요?</h2>
           <a className="btn-main" href={CONTACT.kakao} target="_blank" rel="noopener noreferrer">
             <i className="ti ti-message-circle" aria-hidden="true" /> 카카오톡 상담하기
           </a>
