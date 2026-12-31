@@ -23,7 +23,7 @@ body:has(.demo-top) .pg-hub{
   .sec-h{font-size:20px;color:#142f45;letter-spacing:-.025em;margin-bottom:16px}
   .region{font-size:14px;color:#3d586b}
   .fcard .ft{color:#142f45}
-  .fcard .fx{word-break:keep-all}
+  .fcard .fx{word-break:keep-all;-webkit-line-clamp:3}
   :is(.fcard,.chip):hover{border-color:#8fc3e2;background:#f6fbff}
   .chip.on{border-color:var(--accent);color:var(--accent-ink);background:#eaf6ff}
   .cprow:hover span:first-child{color:var(--accent-ink)}
