@@ -13,28 +13,44 @@ import { LabFooter } from '@/components/lab/lab-chrome'
 import { destinationSearch, savedSearch } from '@/lib/demo-plan'
 import { demoSchedule, formatDay, belowEstimate } from '@/lib/demo-schedule'
 import type { demoFacts } from '@/lib/demo-facts'
-import { carePeriod } from '@petmove/screens/lib/service-pricing'
 import { DEMO_MY_URL } from '@/lib/lab-links'
 import { useToday } from '@/lib/lab-quick-answer'
 import { COUNTRIES, REVIEWS, CONTACT } from '@/lib/site-data'
 import { RULE_NEWS, type Species } from '@/lib/lab-home-data'
-import { carePrice, CLINIC } from '@/lib/demo-data'
+import { carePrice, demoPeriod, CLINIC } from '@/lib/demo-data'
 
 const HOME = '/lab/demo/'
 const demoPath = (path: string) => path === '/docs/pet-transport-quote/' ? path : '/lab/demo' + path
 const YEARS = new Date().getFullYear() - 2006
+const guideHref = (slug: string) => `/lab/demo/docs/${slug}-pet-travel-guide/`
+const estimatedPeriod = (period: string) => '약 ' + period.replace(/^(최소|약)\s*/, '')
+
+// 사진 속 동물의 개별 소요 기간과 구분해서 목적지별 예상 기간을 표시한다.
+function guideLabel(country: string, slug: string) {
+  const period = demoPeriod(slug, 'one_way')
+  return period ? `${country} 준비 기간 ${estimatedPeriod(period)}` : `${country} 입국 준비`
+}
 
 const PETS = [
   {
-    photo: 'ringo', caption: '링고 · 미국',
+    photo: '/lab/demo/photos/ringo/', caption: '링고의 미국 서부 여행',
+    guide: '미국 입국 서류 확인하기', href: guideHref('usa'),
     alt: '푸른 바다와 해안 절벽 앞에서 웃는 링고', position: 'center',
   },
   {
-    photo: 'bomi', caption: '봄이 · 유럽',
+    // 고양이 사진은 가이드 표지다. 내원 사례로 소개하지 않는다.
+    photo: '/content/images/thumbnail/yerlin-matu-GtwiBmtJvaU-unsplash.jpg', caption: '고양이와 미국에 가려면?',
+    guide: '고양이 출국 가이드', href: '/lab/demo/blog/cat-travel-to-usa/',
+    alt: '턱을 쓰다듬는 손에 기댄 고양이', position: 'center',
+  },
+  {
+    photo: '/lab/demo/photos/bomi/', caption: '봄이의 유럽 여행',
+    guide: guideLabel('EU', 'eu'), href: guideHref('eu'),
     alt: '잔디밭에서 눈을 감고 웃는 봄이', position: 'center 21%',
   },
   {
-    photo: 'gunyu', caption: '구뉴 · 중국',
+    photo: '/lab/demo/photos/gunyu/', caption: '구뉴의 중국 출국 전 검역 준비',
+    guide: guideLabel('중국', 'china'), href: guideHref('china'),
     alt: '병원 창가에 앉아 있는 구뉴', position: 'center top',
   },
 ]
@@ -49,7 +65,7 @@ function PetGallery() {
     <section className="lsec pet-gallery" id="pets" aria-labelledby="pets-title">
       <div className="container">
         <div className="sec-head">
-          <h2 id="pets-title">펫무브와 함께한 아이들</h2>
+          <h2 id="pets-title">아이들의 여행과 준비 가이드</h2>
           <div className="pet-controls">
             <button type="button" aria-label="이전 사진" disabled={index === 0} onClick={() => move(index - 1)}>
               <i className="ti ti-chevron-right" aria-hidden="true" />
@@ -67,9 +83,12 @@ function PetGallery() {
           {PETS.map(pet => (
             <figure key={pet.photo}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={'/lab/demo/photos/' + pet.photo + '/'} alt={pet.alt} loading="lazy"
+              <img src={pet.photo} alt={pet.alt} loading="lazy"
                 style={{ objectPosition: pet.position }} />
-              <figcaption>{pet.caption}</figcaption>
+              <figcaption>
+                {pet.caption}
+                <Link href={pet.href}>{pet.guide} <i className="ti ti-chevron-right" aria-hidden="true" /></Link>
+              </figcaption>
             </figure>
           ))}
         </div>
@@ -77,8 +96,6 @@ function PetGallery() {
     </section>
   )
 }
-
-const guideHref = (slug: string) => `/lab/demo/docs/${slug}-pet-travel-guide/`
 
 function GuideLink({ slug, ko }: { slug: string; ko: string }) {
   return (
@@ -99,7 +116,7 @@ function ResultHeading({ country, species, oneWayOnly, minDays, period, left }: 
 }) {
   // 안내용 범위와 검증된 최소 일수를 구분한다. 공유 비용표의 문구는 바꾸지 않는다.
   const duration = minDays != null ? `최소 ${minDays}일`
-    : period ? '약 ' + period.replace(/^(최소|약)\s*/, '') : '상담 후 안내'
+    : period ? estimatedPeriod(period) : '상담 후 안내'
   const countdown = left !== null && left >= 0 ? `출국까지 ${left}일` : null
   return (
     <div className="result-heading">
@@ -156,6 +173,7 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
   const [query, setQuery] = useState('')
   const [species, setSpecies] = useState<Species>('dog')
   const [depart, setDepart] = useState('')
+  const searchBox = useRef<HTMLDivElement>(null)
   const { iso: todayIso } = useToday()
   const dateInput = useRef<HTMLInputElement>(null)
   function pickDate() {
@@ -170,7 +188,7 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
   const { fact, suggestions, isEurope } = destinations.lookup(q)
   // 편도 전용 여행지에서만 선택을 제한하고, 다른 나라로 옮기면 사용자가 고른 값을 유지한다.
   const selectedTrip: typeof trip = fact?.oneWayOnly ? 'one_way' : trip
-  const period = fact && carePeriod(fact.pricingKey, selectedTrip)
+  const period = fact && demoPeriod(fact.pricingKey, selectedTrip)
   const steps = fact?.steps[species].filter(s => !s.roundOnly || selectedTrip === 'round') ?? []
   const schedule = demoSchedule(todayIso, depart, fact?.minDays ?? null)
   const changeDate = schedule.status === 'past' || schedule.status === 'invalid'
@@ -205,8 +223,18 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
       else sessionStorage.removeItem('demo-search')
     } catch { /* private browsing */ }
   }
+  function revealResult() {
+    if (!window.matchMedia('(max-width: 760px)').matches) return
+    requestAnimationFrame(() => {
+      searchBox.current?.scrollIntoView({
+        block: 'start',
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+      })
+    })
+  }
   function search(value: string) {
     setQuery(value)
+    if (destinations.lookup(value).fact) revealResult()
     if (!value) {
       try { sessionStorage.removeItem('demo-search') } catch { /* 저장소 차단 */ }
     }
@@ -232,13 +260,19 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
               <p className="lead">목적지를 입력하면 필요한 접종과 검사,<br />준비 절차와 예상 비용을 알려드려요.</p>
               <div className="dhero-photo" role="img" aria-label="공항에서 보호자와 함께 출국을 기다리는 반려견" />
 
-              <div className="qbox">
+              <div className="qbox" ref={searchBox}>
                 <label className="qsearch">
                   <i className="ti ti-search" />
                   <input
                     type="search"
-                    placeholder="목적지 입력 (예: 일본, 하와이)"
+                    placeholder="나라·도시 입력 (예: 일본, 방콕)"
                     value={query}
+                    enterKeyHint="search"
+                    onKeyDown={e => {
+                      if (e.key !== 'Enter' || e.nativeEvent.isComposing || !fact) return
+                      e.currentTarget.blur()
+                      revealResult()
+                    }}
                     onChange={(e) => search(e.target.value)}
                     aria-label="목적지 검색"
                   />
@@ -287,7 +321,7 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
                   <button
                     key={slug}
                     className={fact?.slug === slug ? 'on' : undefined}
-                    onClick={() => setQuery(ko)}
+                    onClick={() => search(ko)}
                   >
                     {ko}
                   </button>
@@ -301,6 +335,12 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
               <div className="dans-info">
                 <ResultHeading country={fact.ko} species={species} oneWayOnly={fact.oneWayOnly}
                   minDays={fact.minDays} period={period} left={schedule.left} />
+                {fact.slug === 'usa' && !period && (
+                  <p className="period-note">미국 내 도착하는 주와 한국 귀국 여부에 따라 필요한 서류와 준비 기간이 달라져요.</p>
+                )}
+                {fact.slug === 'hawaii' && !period && (
+                  <p className="period-note">광견병 접종 이력과 항체검사 시점에 따라 준비 기간이 달라져요. 접종 기록이 있다면 상담할 때 알려주세요.</p>
+                )}
                 <ScheduleAnswer schedule={schedule} pickDate={pickDate} />
                 {estimateWarning && (
                   <div className="verdict schedule warn" role="status">
@@ -334,7 +374,7 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
                   {price ? '정확한 비용은 상담 후 결정돼요' : '준비 방법과 비용을 상담해 보세요.'}
                 </p>
                 <a className="btn-main" href={CONTACT.kakao} target="_blank" rel="noopener">
-                  <i className="ti ti-message-circle" /> {short ? '출국 일정 상담하기' : '상담하기'}
+                  <i className="ti ti-message-circle" aria-hidden="true" /> {short ? '카카오톡으로 출국 일정 상담하기' : '카카오톡으로 일정·비용 상담하기'}
                 </a>
               </div>
 

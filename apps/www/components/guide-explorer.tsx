@@ -3,6 +3,7 @@
 // 가이드 허브 본문 — 검색(전체 69글) + 인기 가이드 + 여행지별/주제별 칩→목록 패널.
 // 프로토타입의 vanilla JS(칩 토글·전체 검색)를 React 상태로 이식.
 import { useEffect, useMemo, useState } from 'react'
+import { destinationSearch } from '@/lib/demo-plan'
 import {
   FEATURED,
   REGIONS,
@@ -18,6 +19,8 @@ import {
 function guideUrl(path: string, demo: boolean) {
   return demo && path !== '/docs/pet-transport-quote/' ? '/lab/demo' + path : path
 }
+
+const guideDestinations = destinationSearch(COUNTRIES)
 
 function PostRows({ posts, demo, mainFirst = false }: { demo: boolean; posts: PostRef[]; mainFirst?: boolean }) {
   return (
@@ -46,7 +49,8 @@ export function GuideExplorer({ demo = false }: { demo?: boolean }) {
   }, [demo])
 
   const q = query.trim().toLowerCase()
-  const hits = q ? index.filter((p) => `${p.t} ${p.g} ${p.u}`.toLowerCase().includes(q)) : null
+  const country = demo && q ? guideDestinations.lookup(q).fact?.ko : undefined
+  const hits = q ? index.filter((p) => p.g === country || `${p.t} ${p.g} ${p.u}`.toLowerCase().includes(q)) : null
 
   const toggle = (id: string) => setOpenPanel((cur) => (cur === id ? null : id))
   const chipKeyDown = (id: string) => (e: React.KeyboardEvent) => {

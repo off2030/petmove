@@ -8,7 +8,7 @@ import type { GuideStep, GuideStepsData } from '@/lib/guide-steps'
 import { savedSearch } from '@/lib/demo-plan'
 import { DAY, formatDay as fmt, demoSchedule, belowEstimate } from '@/lib/demo-schedule'
 import { useToday } from '@/lib/lab-quick-answer'
-import { carePeriod } from '@petmove/screens/lib/service-pricing'
+import { demoPeriod } from '@/lib/demo-data'
 import { CONTACT } from '@/lib/site-data'
 
 /** 단계 옆 칩 — 출국일을 넣었으면 날짜로, 아니면 규정 문구로. late = 이미 지난 날짜. */
@@ -52,7 +52,7 @@ export function GuideSteps({ data }: { data: GuideStepsData }) {
   const { today, start, earliest, status } = schedule
   const changeDate = status === 'past' || status === 'invalid'
   const departMs = changeDate ? null : schedule.departMs
-  const period = carePeriod(data.pricingKey, data.oneWayOnly ? 'one_way' : trip)
+  const period = demoPeriod(data.pricingKey, data.oneWayOnly ? 'one_way' : trip)
 
   return (
     <section className="gsteps" aria-labelledby="gsteps-title">
@@ -61,7 +61,10 @@ export function GuideSteps({ data }: { data: GuideStepsData }) {
         {minDays !== null ? <>
           처음부터 준비하면 최소 <b>{minDays}일(약 {Math.round(minDays / 30)}개월)</b>이 걸려요.
           출국일을 넣으면 단계마다 날짜를 계산해 드려요.
-        </> : '출국일을 넣으면 기한이 정해진 단계의 날짜를 알려 드려요.'}
+        </> : <>
+          {data.plan === 'philippines' && <>처음부터 준비하면 항체검사와 수입 허가까지 <b>{period}</b>이 걸려요. </>}
+          출국일을 넣으면 기한이 정해진 단계의 날짜를 알려 드려요.
+        </>}
       </p>
 
       <div className="gsteps-form">
@@ -84,7 +87,7 @@ export function GuideSteps({ data }: { data: GuideStepsData }) {
       {changeDate && <p className="gsteps-result late" role="status">출국 예정일을 오늘 이후로 다시 골라 주세요.</p>}
       {period && belowEstimate(schedule, period) && (
         <p className="gsteps-result late" role="status">
-          출국까지 남은 기간이 예상 준비 기간({period.replace(/^(최소|약)\s*/, '')})보다 짧아요.
+          출국까지 남은 기간이 예상 준비 기간({period.replace(/^최소\s*/, '')})보다 짧아요.
           지금까지 마친 접종과 검사를 바탕으로 일정을 확인해 보세요.
         </p>
       )}

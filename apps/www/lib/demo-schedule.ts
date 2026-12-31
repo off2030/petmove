@@ -12,12 +12,12 @@ export function formatDay(ms: number) {
   return `${d.getUTCFullYear()}.${d.getUTCMonth() + 1}.${d.getUTCDate()}`
 }
 
-// 서비스 예상 범위의 하한보다 짧은 경우만 주의 문구를 띄운다.
+// 단일 예상 기간 또는 예상 범위의 하한보다 짧은 경우만 주의 문구를 띄운다.
 // 이 비교는 검역상 최단 입국일이나 부족한 일수를 계산하는 데 쓰지 않는다.
 export function belowEstimate(schedule: ReturnType<typeof demoSchedule>, period?: string) {
   const { status, today, departMs } = schedule
   if (status !== 'unknown' || today === null || departMs === null || !period) return false
-  const range = /^(?:최소\s*|약\s*)?(\d+(?:\.5)?)~\d+(주|개월)$/.exec(period)
+  const range = /^(?:최소\s*|약\s*)?(\d+(?:\.5)?)(?:~\d+)?(주|개월)$/.exec(period)
   if (!range) return false
   const lower = Number(range[1])
   if (range[2] === '주') return departMs < today + lower * 7 * DAY

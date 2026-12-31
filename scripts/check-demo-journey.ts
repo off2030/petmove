@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 import { COUNTRIES, REVIEWS } from '../apps/www/lib/site-data'
 import { APP_DESTINATIONS_KO } from '../packages/screens/lib/app-destinations'
 import { destinationSearch, planParams, readPlan, type Plan } from '../apps/www/lib/demo-plan'
-import { carePrice } from '../apps/www/lib/demo-data'
+import { carePrice, demoPeriod } from '../apps/www/lib/demo-data'
 import { belowEstimate, demoSchedule, formatDay } from '../apps/www/lib/demo-schedule'
 import { guideSteps } from '../apps/www/lib/guide-steps'
 
@@ -48,6 +48,13 @@ assert.equal(findCountry('타이완')?.slug, 'taiwan')
 assert.equal(findCountry('싱가폴')?.slug, 'singapore')
 assert.equal(findCountry('busan'), undefined)
 assert.equal(findCountry('미국 하와이')?.slug, 'hawaii')
+for (const [query, slug] of Object.entries({
+  도쿄: 'japan', 오사카: 'japan', 방콕: 'thailand', 뉴욕: 'usa', ' New York ': 'usa',
+  호놀룰루: 'hawaii', 마닐라: 'philippines', 세부: 'philippines', Cebu: 'philippines',
+  파리: 'france', 시드니: 'australia',
+})) assert.equal(findCountry(query)?.slug, slug, query)
+assert.deepEqual(destinationSuggestions('오사'), ['japan'])
+assert.equal(findCountry('도쿄 상담'), undefined)
 assert.equal(findCountry('일본 항체검사'), undefined)
 assert.equal(findCountry('기내반입'), undefined)
 assert.equal(findCountry('인도네'), undefined)
@@ -106,6 +113,13 @@ const minDays = facts.find(f => f.slug === 'japan')!.minDays
 assert.equal(minDays, 210)
 const japan = (depart: string) => demoSchedule('2026-12-31', depart, minDays)
 const estimate = (date: string, period?: string) => belowEstimate(demoSchedule('2026-12-31', date, null), period)
+for (const trip of ['round', 'one_way'] as const) {
+  const period = demoPeriod(findCountry('세부')!.pricingKey, trip)
+  assert.equal(period, '약 2개월')
+  assert.ok(estimate('2027-02-27', period))
+  assert.ok(!estimate('2027-02-28', period))
+  assert.equal(findCountry('세부')!.minDays, null)
+}
 assert.ok(estimate('2027-03-05', carePeriod('australia', 'one_way')))
 assert.ok(estimate('2027-02-27', '2~3개월'))
 assert.ok(!estimate('2027-02-28', '2~3개월'))

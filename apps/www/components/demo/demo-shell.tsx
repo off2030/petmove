@@ -12,6 +12,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { LogoMark } from '@/components/logo-mark'
 import { DEMO_MY_URL, DEMO_URL, MY_BASE } from '@/lib/lab-links'
+import { CONTACT } from '@/lib/site-data'
 
 export function DemoShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
@@ -52,14 +53,9 @@ export function DemoShell({ children }: { children: React.ReactNode }) {
   ) : (
     <Link href="/lab/demo/#service">맡기기</Link>
   )
-  // 내 여정 — 맡기기 화면에 있을 땐 준비 화면으로 돌아가는 길(테두리 버튼).
-  const myLink = (className: string) => (
-    <Link
-      href={DEMO_MY_URL}
-      className={`${className}${inServices ? ' ghost' : ''}`}
-    >
-      내 여정
-    </Link>
+  const consultLink = (className: string) => (
+    <a className={className} href={CONTACT.kakao} target="_blank" rel="noopener noreferrer"
+      aria-label="카카오톡 상담하기 (새 창)">상담하기</a>
   )
 
   return (
@@ -74,10 +70,11 @@ export function DemoShell({ children }: { children: React.ReactNode }) {
             <nav className="lbh-nav" aria-label="주 메뉴">
               <Link href="/lab/demo/guide/">가이드</Link>
               {servicesLink}
-              <Link href="/lab/demo/contact/">문의</Link>
+              <Link href="/lab/demo/#clinic">병원 소개</Link>
             </nav>
             <span className="lbh-right">
-              {myLink('lbh-me')}
+              <Link href={DEMO_MY_URL} className="lbh-journey">내 여정</Link>
+              {consultLink('lbh-me')}
               <button ref={openButton} aria-expanded={drawer} aria-controls="demo-drawer" className="lbh-burger" aria-label="메뉴" onClick={() => setDrawer(true)}>
                 <i className="ti ti-menu-2" />
               </button>
@@ -98,9 +95,11 @@ export function DemoShell({ children }: { children: React.ReactNode }) {
             <Link href={DEMO_URL}>홈</Link>
             <Link href="/lab/demo/guide/">가이드</Link>
             {servicesLink}
-            <Link href="/lab/demo/contact/">문의</Link>
+            <Link href="/lab/demo/#clinic">병원 소개</Link>
+            <Link href={DEMO_MY_URL}>내 여정</Link>
+            <Link href="/lab/demo/contact/">문의 및 예약</Link>
           </nav>
-          {myLink('lbh-dme')}
+          {consultLink('lbh-dme')}
         </aside>
       </div>
 
