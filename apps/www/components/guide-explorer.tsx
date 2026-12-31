@@ -35,7 +35,7 @@ function PostRows({ posts, demo, mainFirst = false }: { demo: boolean; posts: Po
 
 export function GuideExplorer({ demo = false, destinations, children }: {
   demo?: boolean
-  destinations?: { slug: string; ko: string }[]
+  destinations?: { slug: string; ko: string; isEU: boolean }[]
   children?: React.ReactNode
 }) {
   const guideDestinations = useMemo(() => destinationSearch(destinations ?? []), [destinations])

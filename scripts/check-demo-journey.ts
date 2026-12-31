@@ -30,7 +30,11 @@ const findCountry = (q: string) => {
 }
 const destinationSuggestions = (q: string) => search.lookup(q).suggestions.map(c => c.slug)
 assert.deepEqual(facts.map(f => f.ko).sort(), [...APP_DESTINATIONS_KO].sort())
-assert.ok(search.popular.every(c => APP_DESTINATIONS_KO.includes(c.ko)))
+assert.deepEqual(search.popular.map(item => item.ko), ['일본', '미국', '유럽', '태국', '필리핀', '호주'])
+for (const item of search.popular) {
+  if ('destination' in item) assert.equal(findCountry(item.ko), item.destination)
+  else assert.deepEqual(item.members, search.lookup(item.ko).suggestions)
+}
 for (const country of COUNTRIES) {
   if (!APP_DESTINATIONS_KO.includes(country.ko)) {
     assert.equal(search.bySlug(country.slug), undefined)
@@ -53,8 +57,9 @@ assert.equal(findCountry('싱가폴')?.slug, 'singapore')
 assert.equal(findCountry('busan'), undefined)
 assert.equal(findCountry('미국 하와이')?.slug, 'hawaii')
 assert.equal(findCountry('미국 괌')?.slug, 'guam')
-for (const query of ['미국', 'US', 'u.s.a.', 'United States', 'america', '미합중국']) {
+for (const query of ['미', '미국', 'US', 'u.s.a.', 'United States', 'america', '미합중국']) {
   assert.deepEqual(destinationSuggestions(query), ['usa','guam','hawaii'])
+  assert.ok(search.lookup(query).isUS)
   assert.equal(findCountry(query), undefined)
 }
 assert.deepEqual(destinationSearch(facts.filter(f => f.slug !== 'guam')).lookup('미국').suggestions.map(c => c.slug), ['usa','hawaii'])
@@ -62,7 +67,7 @@ for (const query of ['도쿄','오사','오사카','방콕','뉴욕',' New York 
   '시드니','발리','Bali','hawaii city','인도네시아 발리','Denpasar','미국 뉴욕']) {
   assert.deepEqual(destinationSuggestions(query), [], query)
 }
-assert.deepEqual(destinationSuggestions('').sort(), facts.map(f => f.slug).sort())
+for (const empty of ['', '   ', '.']) assert.deepEqual(destinationSuggestions(empty), [])
 assert.deepEqual(destinationSuggestions('LA'), ['latvia'])
 assert.equal(search.lookup('LA').exact, false)
 assert.equal(search.lookup('미국').exact, false)
@@ -79,6 +84,12 @@ assert.deepEqual(destinationSuggestions('JAP'), ['japan'])
 assert.equal(carePrice('thailand','one_way').offline,'20~32')
 assert.equal(carePrice('thailand','round').offline,'20~60')
 for (const q of ['유럽', '유럽연합', 'EU', 'Europe']) {
+  const union = q === '유럽연합' || q === 'EU'
+  const slugs = destinationSuggestions(q)
+  assert.equal(slugs.length, union ? 27 : 32)
+  for (const slug of ['uk', 'switzerland', 'norway', 'ukraine', 'russia']) {
+    assert.equal(slugs.includes(slug), !union, slug)
+  }
   assert.equal(findCountry(q), undefined)
   assert.ok(destinationSuggestions(q).includes('france'))
   assert.ok(search.lookup(q).suggestions.every(c => APP_DESTINATIONS_KO.includes(c.ko)))

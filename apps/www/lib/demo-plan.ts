@@ -40,28 +40,37 @@ export const destinationLabel = (country: { slug: string; ko: string }) =>
   country.slug === 'usa' ? '미국 본토' : country.ko
 
 // 검색은 후보만 반환한다. 준비 일정은 목록에서 고른 slug로만 조회한다.
-export function destinationSearch<T extends { slug: string; ko: string }>(destinations: T[]) {
+export function destinationSearch<T extends { slug: string; ko: string; isEU: boolean }>(destinations: T[]) {
   const bySlug = (slug: string) => destinations.find(c => c.slug === slug)
   const shortcuts = (slugs: string[]) => slugs.map(bySlug).filter(c => c !== undefined)
-  const popular = shortcuts(['japan', 'usa', 'france', 'thailand', 'hawaii', 'australia'])
   const us = shortcuts(['usa', 'guam', 'hawaii'])
-  const europe = destinations.filter(c => COUNTRIES.some(d => d.slug === c.slug && d.region === '유럽'))
   const names = destinations.map(country => ({
     country,
     terms: [country.ko, country.slug, ...(COUNTRY_ALIASES[country.slug] ?? []), ...(aliases[country.slug] ?? [])].map(normalize),
   })).sort((a, b) => a.country.ko.localeCompare(b.country.ko, 'ko'))
-  const usTerms = ['미국', '미합중국', 'unitedstates', 'unitedstatesofamerica', ...COUNTRY_ALIASES.usa]
+  const europe = names.map(n => n.country).filter(c => COUNTRIES.some(d => d.slug === c.slug && d.region === '유럽'))
+  const eu = europe.filter(c => c.isEU)
+  const usTerms = ['미', '미국', '미합중국', 'unitedstates', 'unitedstatesofamerica', ...COUNTRY_ALIASES.usa]
+  const direct = (...slugs: string[]) => shortcuts(slugs).map(c => ({ ko: c.ko, destination: c }))
+  const popular = [
+    ...direct('japan'),
+    ...(us.length ? [{ ko: '미국', members: us }] : []),
+    ...(europe.length ? [{ ko: '유럽', members: europe }] : []),
+    ...direct('thailand', 'philippines', 'australia'),
+  ]
   return {
     bySlug,
     popular,
     lookup(value: string) {
       const q = normalize(value)
       const isUS = usTerms.includes(q)
-      const isEurope = q === '유럽' || COUNTRY_ALIASES.eu.includes(q)
-      const suggestions = isUS ? us : isEurope ? europe
+      const isEurope = q === '유럽' || q === 'europe'
+      const isEU = q === '유럽연합' || q === 'eu'
+      const suggestions = !q ? [] : isUS ? us : isEU ? eu : isEurope ? europe
         : names.filter(n => n.terms.some(term => term.startsWith(q))).map(n => n.country)
-      const exact = suggestions.length === 1 && names.some(n => n.country === suggestions[0] && n.terms.includes(q))
-      return { suggestions, isUS, exact }
+      const exact = !isUS && !isEU && !isEurope && suggestions.length === 1
+        && names.some(n => n.country === suggestions[0] && n.terms.includes(q))
+      return { suggestions, isUS, isEurope, isEU, exact }
     },
   }
 }

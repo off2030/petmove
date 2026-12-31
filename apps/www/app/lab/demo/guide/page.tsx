@@ -7,7 +7,7 @@ export const metadata = { title: '가이드 · 펫무브', description: '반려�
 
 export default function Page() {
   return <div className="pg pg-hub">
-    <GuideExplorer demo destinations={demoFacts().map(({ slug, ko }) => ({ slug, ko }))}>
+    <GuideExplorer demo destinations={demoFacts().map(({ slug, ko, isEU }) => ({ slug, ko, isEU }))}>
       <aside className="guide-news" id="news" aria-labelledby="news-title">
         <h2 className="sec-h" id="news-title">최신 검역 소식</h2>
         <ul>

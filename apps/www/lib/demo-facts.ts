@@ -1,4 +1,5 @@
 import { isAppDestination } from '@petmove/screens/lib/app-destinations'
+import { EU_COUNTRIES } from '@petmove/domain'
 import { QUICK_FACTS } from './lab-home-data'
 import { guideSteps, type GuideStep } from './guide-steps'
 import { COUNTRIES, countryGuideSlug } from './site-data'
@@ -23,7 +24,7 @@ export function demoFacts() {
     // 앱이 EU 공통 비용표를 쓰는 국가도 여정과 가이드 주소는 해당 국가로 유지한다.
     const { pricingKey } = guide
     return {
-      slug, ko, pricingKey,
+      slug, ko, pricingKey, isEU: EU_COUNTRIES.includes(ko),
       oneWayOnly: guide.oneWayOnly,
       minDays: guide.minDays,
       steps: { dog: preparation(guide.steps.dog), cat: preparation(guide.steps.cat) },

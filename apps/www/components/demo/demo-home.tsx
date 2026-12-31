@@ -150,7 +150,7 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
   const list = useRef<HTMLDivElement>(null)
   const destinations = useMemo(() => destinationSearch(facts), [facts])
   const fact = destinations.bySlug(selectedSlug)
-  const { suggestions, isUS, exact } = destinations.lookup(query)
+  const { suggestions, isUS, isEurope, isEU, exact } = destinations.lookup(query)
   const expanded = open && suggestions.length > 0
   useEffect(() => {
     if (!expanded || !list.current) return
@@ -233,7 +233,10 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
         <div className="container">
           <link rel="preload" as="image" href="/img/demo-airport.webp" fetchPriority="high" />
           <div className="dhero">
-            <div className="dhero-copy">
+            <div className="dhero-copy" onBlur={e => {
+              // 목록을 접을 때 아래 버튼이 이동하므로 같은 폼 안에서는 클릭을 먼저 처리한다.
+              if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false)
+            }}>
               <span className="eyebrow">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9"
                   strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -247,9 +250,7 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
               <div className="dhero-photo" role="img" aria-label="공항에서 보호자와 함께 출국을 기다리는 반려견" />
 
               <div className="qbox" ref={searchBox}>
-                <div className="destination-picker" onBlur={e => {
-                  if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false)
-                }}>
+                <div className="destination-picker">
                   <div className="qsearch">
                     <i className="ti ti-search" aria-hidden="true" />
                     <input
@@ -262,7 +263,7 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
                       aria-expanded={expanded}
                       aria-controls={expanded ? 'destination-list' : undefined}
                       aria-activedescendant={expanded && active >= 0 ? 'dest-' + suggestions[active]?.slug : undefined}
-                      placeholder="나라·지역 검색 (예: 일본, 미국)"
+                      placeholder="목적지 검색"
                       value={query}
                       enterKeyHint="search"
                       onFocus={e => {
@@ -308,6 +309,7 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
                   {expanded && (
                     <div className={isUS ? 'destination-menu us-options' : 'destination-menu'}>
                       {isUS && <p>미국 내 도착 지역을 선택해 주세요.</p>}
+                      {(isEurope || isEU) && <p>{isEU ? '유럽연합(EU)' : '유럽'} {suggestions.length}개국 중 도착할 나라를 선택해 주세요.</p>}
                       <div role="listbox" id="destination-list" aria-label="등록된 목적지" ref={list}>
                         {suggestions.map((country, i) => (
                           <button type="button" role="option" tabIndex={-1} key={country.slug}
@@ -344,7 +346,7 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
                     >편도</button>
                   </div>
                   <label className="qdate">
-                    <span>출국 예정일</span>
+                    <span>출국 예정일 (선택)</span>
                     <input
                       ref={dateInput}
                       type="date"
@@ -356,20 +358,44 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
                 </div>
               </div>
 
-              <div className="popular">
-                {destinations.popular.map(country => (
-                  <button
-                    key={country.slug}
-                    className={fact?.slug === country.slug ? 'on' : undefined}
-                    onClick={() => {
-                      if (country.slug !== 'usa') return selectDestination(country)
-                      search(country.ko)
-                      input.current?.focus()
-                    }}
-                  >
-                    {country.ko}
-                  </button>
-                ))}
+              <div className="popular" role="group" aria-label="추천 목적지">
+                {destinations.popular.map(item => {
+                  if ('destination' in item) {
+                    return (
+                      <button type="button" key={item.ko} className={fact === item.destination ? 'on' : undefined}
+                        onClick={() => selectDestination(item.destination)}>
+                        {item.ko}
+                      </button>
+                    )
+                  }
+                  const showing = expanded && suggestions === item.members
+                  return (
+                    <button type="button" key={item.ko}
+                      aria-haspopup="listbox" aria-expanded={showing}
+                      aria-controls={showing ? 'destination-list' : undefined}
+                      className={showing || (fact && item.members.includes(fact)) ? 'on' : undefined}
+                      onClick={() => {
+                        if (showing) {
+                          setOpen(false)
+                          return
+                        }
+                        search(item.ko)
+                        input.current?.focus({ preventScroll: true })
+                        requestAnimationFrame(() => {
+                          if (document.activeElement !== input.current) return
+                          input.current?.select()
+                          if (list.current && list.current.getBoundingClientRect().bottom > window.innerHeight) {
+                            searchBox.current?.scrollIntoView({ block: 'start', behavior: 'instant' })
+                          }
+                        })
+                      }}>
+                      {item.ko}
+                      <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                        <path d="M2 4l4 4 4-4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </button>
+                  )
+                })}
               </div>
             </div>
           </div>
