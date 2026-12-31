@@ -43,7 +43,6 @@
   .dhead{margin-bottom:18px}
   .dhead h2{font-size:22px;margin:0;font-weight:700;letter-spacing:-.01em}
   .dhead p{font-size:14px;color:var(--ink2);margin:6px 0 0}
-  .dkick{font-size:12.5px;font-weight:600;color:var(--ink2);letter-spacing:.06em;margin-bottom:8px}
 
   /* ── 준비하는 세 가지 방법 ── */
   .ways{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
@@ -73,20 +72,39 @@
   .ways-sub .nlogo{font-weight:800;font-size:12px;color:#03C75A}
   .ways-sub .sep{color:var(--ink3)}
 
-  /* ── 운영 병원 ── */
-  .clinic{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
-  .clinic h2{font-size:22px;margin:0;font-weight:700;letter-spacing:-.01em}
-  .clinic-p{font-size:14.5px;color:var(--ink2);line-height:1.7;margin:10px 0 0}
-  .clinic-dl{margin:16px 0 0;border-top:0.5px solid var(--border)}
-  .clinic-dl > div{display:flex;gap:16px;padding:11px 0;border-bottom:0.5px solid var(--border);font-size:14px}
-  .clinic-dl dt{width:44px;flex:none;color:var(--ink3)}
-  .clinic-dl dd{margin:0;color:var(--ink)}
-  .clinic-map{display:inline-flex;align-items:center;gap:2px;margin-top:14px;font-size:14px;font-weight:600;color:var(--accent-ink)}
-  .clinic-ph{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  .ph{min-height:150px;border:1px dashed #C9D0D7;border-radius:16px;background:var(--bg);display:flex;flex-direction:column;
-    align-items:center;justify-content:center;gap:4px;text-align:center;padding:14px}
-  .ph b{font-size:13.5px;color:var(--ink2)}
-  .ph span{font-size:12px;color:var(--ink3)}
+  /* ── 운영 병원과 출국 이야기 ── */
+  #clinic{background:linear-gradient(115deg,#eaf6fe,#f5faff);color:#142f45}
+  .clinic{display:grid;gap:24px;word-break:keep-all}
+  .dkick{display:flex;align-items:center;gap:9px;color:var(--accent-ink);font-size:14px;font-weight:650;margin-bottom:12px}
+  .dkick::before{content:"";width:20px;height:3px;border-radius:4px;background:#2098d8}
+  .clinic h2{font-size:23px;line-height:1.28;margin:0;letter-spacing:-.035em}
+  .clinic-p{font-size:15px;color:#3d586b;line-height:1.65;margin:14px 0 19px}
+  .clinic-bio{border-top:1px solid #d0e2ef;padding-top:18px}
+  .clinic-bio strong{font-size:20px;margin-right:8px}
+  .clinic-bio span{display:block;margin-top:5px;font-size:14px;color:#416072}
+  .clinic-bio p{color:#37516a;font-size:14px;line-height:1.62;margin:9px 0}
+  .clinic-links{display:flex;flex-wrap:wrap;gap:0 20px}
+  .clinic-links :is(a,button){display:inline-flex;align-items:center;gap:3px;background:none;padding:0;border:0;cursor:pointer;
+    min-height:36px;font-size:14px;font-weight:650;color:var(--accent-ink)}
+  .clinic-links :is(a,button):hover,.story-grid a:hover h3{text-decoration:underline;text-underline-offset:3px}
+  .clinic-lobby{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:47% center;border-radius:16px}
+  .departure-stories{background:#fff;color:#142f45}
+  .story-grid{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+  .story-grid img{display:block;width:100%;aspect-ratio:5/4;object-fit:cover;border-radius:15px;background:var(--bg)}
+  .story-grid span{display:block;margin-top:12px;color:var(--accent-ink);font-size:14px;font-weight:650}
+  .story-grid h3{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:18px;line-height:1.4;
+    color:#162f42;letter-spacing:-.02em;margin:5px 0 0;word-break:keep-all}
+  .story-grid i{flex:none;color:var(--accent-ink);font-size:16px}
+  @media(max-width:759px){
+    .departure-stories .container{display:flex;flex-direction:column;gap:20px}
+    .departure-stories .sec-head{display:contents}
+    .departure-stories .sec-head a{order:1;align-self:center;min-height:40px;font-size:15px}
+  }
+  @media(min-width:760px){
+    .story-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .clinic-bio span{display:inline;font-size:15px}
+    .clinic-bio p,.clinic-links :is(a,button){font-size:15px}
+  }
 
   /* ── 후기 ── */
   .dreviews{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
@@ -120,7 +138,7 @@
     .danswer{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:26px;margin-top:22px;padding:24px}
     .path-care{margin-top:0;align-self:start}
     .clinic{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}
-    .ph{min-height:220px}
+    .clinic-lobby{order:-1;aspect-ratio:1.58}
     .nohit{max-width:none}
   }
 }
@@ -189,15 +207,6 @@
     .prep-list li{grid-template-columns:24px 1fr}
     .prep-list small{grid-column:2;text-align:left}
   }
-  .clinic-options{padding:26px;background:#f0f7fc;border-radius:16px}
-  .clinic-options h3{margin:0 0 18px;font-size:19px;letter-spacing:-.02em}
-  .clinic-step{display:flex;align-items:flex-start;gap:12px;padding:4px 0 16px}
-  .clinic-step .ti{margin:2px 3px 0 0;color:var(--accent-ink);width:26px;height:26px;flex:none}
-  .clinic-step b{font-size:16px;line-height:1.5}
-  .clinic-options .clinic-step p{font-size:14px;margin:3px 0 0}
-  .clinic-options > p{border-top:1px solid #d0dfed;padding-top:14px;margin:0 0 10px}
-  .clinic-options p{line-height:1.65;color:#354459;font-size:15px}
-  .clinic-options a{font-weight:700;color:var(--accent-ink);font-size:15px}
   @media(min-width:1550px){
     .dhero-photo{background-position:center,center 36%}
   }
@@ -332,7 +341,7 @@ body:has(.demo-top) .container,body:has(.demo-top) .lbh-in{max-width:1280px}
   .pg.pg-demo .ltrust span{font-size:14.5px}
 
   .pg.pg-demo .lsec{padding:68px 0}
-  .pg.pg-demo .dhead h2,.pg.pg-demo .clinic h2,.pg.pg-demo .sec-head h2{font-size:28px}
+  .pg.pg-demo .dhead h2,.pg.pg-demo .sec-head h2{font-size:28px}
   .pg.pg-demo .dhead p{font-size:17px}
   .pg.pg-demo .sec-head{margin-bottom:20px}
   .pg.pg-demo .sec-head a{font-size:15px}
@@ -349,14 +358,12 @@ body:has(.demo-top) .container,body:has(.demo-top) .lbh-in{max-width:1280px}
   .pg.pg-demo .way .btn-main,.pg.pg-demo .way .btn-line{font-size:15.5px;padding:15px 18px;margin-top:20px}
   .pg.pg-demo .ways-sub{font-size:14.5px;margin-top:22px}
 
-  .pg.pg-demo .dkick{font-size:13.5px}
-  .pg.pg-demo .clinic-p{font-size:16.5px}
-  .pg.pg-demo .clinic-dl dt,.pg.pg-demo .clinic-dl dd,.pg.pg-demo .clinic-dl a{font-size:15.5px}
-  .pg.pg-demo .clinic-map{font-size:15.5px}
-  .pg.pg-demo .clinic-options h3{font-size:21px}
-  .pg.pg-demo .clinic-step b{font-size:17px}
-  .pg.pg-demo .clinic-options .clinic-step p{font-size:15.5px}
-  .pg.pg-demo .clinic-options > p,.pg.pg-demo .clinic-options > a{font-size:16px}
+  .pg.pg-demo #clinic{padding:54px 0}
+  .pg.pg-demo .clinic h2{font-size:32px}
+  .pg.pg-demo .clinic-p{font-size:17px}
+  .pg.pg-demo .departure-stories{padding:48px 0}
+  .pg.pg-demo .story-grid h3{font-size:19px}
+  .pg.pg-demo .story-grid span{margin-top:16px}
 
   .pg.pg-demo .tiers{gap:18px}
   .pg.pg-demo .tier{padding:22px}
@@ -378,17 +385,6 @@ body:has(.demo-top) .container,body:has(.demo-top) .lbh-in{max-width:1280px}
   .pg.pg-demo .final p{font-size:17px}
 }
 
-/* 운영 병원 — 사진(접수대 크게 + 외관·간판 작게). 폰: 글 → 사진 → 도움 상자 순으로 쌓인다.
-   PC: 사진이 왼쪽 칸, 글이 오른쪽 칸, '수의사가 어떻게 도와주나요' 상자는 아래 한 줄 전체. */
-.pg-demo .clinic-photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.pg-demo .clinic-photos img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:16px;background:var(--bg)}
-.pg-demo .clinic-photos img.big{grid-column:1/-1;aspect-ratio:16/9}
-@media(min-width:960px){
-  .pg.pg-demo .clinic{row-gap:36px}
-  .pg.pg-demo .clinic-photos{order:-1;gap:12px}
-  .pg.pg-demo .clinic-options{grid-column:1/-1;padding:30px 34px}
-  .pg.pg-demo .clinic-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px}
-}
 /* 소식 제목이 두 줄이 될 때 낱말 중간에서 끊기지 않게. */
 .pg-demo .news .what{word-break:keep-all}
 

@@ -38,6 +38,24 @@ const demoPath = (path: string) => path === '/docs/pet-transport-quote/' ? path 
 const YEARS = new Date().getFullYear() - 2006
 const TIERS: PrepTier[] = ['long', 'mid', 'short']
 
+const STORIES = [
+  {
+    photo: 'ringo', destination: '미국 서부', title: '링고의 미국 서부 여행',
+    alt: '푸른 바다와 해안 절벽 앞에서 웃는 링고', position: 'center',
+    href: 'https://www.instagram.com/p/CxaKAo7tee5/',
+  },
+  {
+    photo: 'bomi', destination: '유럽', title: '봄이의 유럽 여행',
+    alt: '잔디밭에서 눈을 감고 웃는 봄이', position: 'center 21%',
+    href: 'https://www.instagram.com/p/DEyWp41tmjD/',
+  },
+  {
+    photo: 'gunyu', destination: '중국', title: '구뉴의 중국 출국 전 검역 준비',
+    alt: '병원 창가에 앉아 있는 구뉴', position: 'center top',
+    href: 'https://blog.naver.com/petmove/224536713125',
+  },
+]
+
 const guideHref = (slug: string) => `/lab/demo/docs/${slug}-pet-travel-guide/`
 
 function GuideLink({ slug, ko }: { slug: string; ko: string }) {
@@ -112,6 +130,7 @@ function ScheduleAnswer({ schedule, pickDate }: {
 }
 
 export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
+  const [showClinic, setShowClinic] = useState(false)
   const [query, setQuery] = useState('')
   const [species, setSpecies] = useState<Species>('dog')
   const [depart, setDepart] = useState('')
@@ -384,60 +403,59 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
         </div>
       </section>
 
-      <section className="lsec alt" id="clinic">
+      <section className="lsec" id="clinic" aria-labelledby="clinic-title">
         <div className="container clinic">
           <div className="clinic-copy">
-            <div className="dkick">운영 병원</div>
-            <h2>동물병원이 직접 운영해요</h2>
+            <div className="dkick">{CLINIC.name} · 2006년 개원</div>
+            <h2 id="clinic-title">반려동물의 출국 준비,<br />수의사가 직접 챙깁니다</h2>
             <p className="clinic-p">
-              펫무브는 2006년에 문을 연 {CLINIC.name}가 운영해요. 접종과 검사부터 서류 준비까지 수의사가 직접 챙겨요.
+              먼저 접종 기록과 출국일을 살펴봅니다. 이미 마친 검사와 앞으로 필요한 검사를 구분하고, 목적지에 맞춰 진료 일정과 서류를 함께 준비합니다.
             </p>
-            <dl className="clinic-dl">
-              <div>
-                <dt>주소</dt>
-                <dd>{CLINIC.address}</dd>
+            <div className="clinic-bio">
+              <strong>이진원 대표원장</strong>
+              <span>펫무브 동물검역 컨설턴트</span>
+              <p>서울대학교 수의과대학 학사·석사<br />전 서울대학교 수의과대학 동물병원 내과 팀장</p>
+              <div className="clinic-links">
+                <a href="https://blog.naver.com/elvmc/221335007976" target="_blank" rel="noopener noreferrer">
+                  의료진 소개 <i className="ti ti-chevron-right" aria-hidden="true" />
+                </a>
+                <button type="button" aria-expanded={showClinic} aria-controls="clinic-info" onClick={() => setShowClinic(!showClinic)}>
+                  병원 위치 및 상담 안내 <i className={showClinic ? 'ti ti-chevron-up' : 'ti ti-chevron-right'} aria-hidden="true" />
+                </button>
               </div>
-              <div>
-                <dt>전화</dt>
-                <dd>
-                  <a href={`tel:${CONTACT.tel}`}>{CONTACT.tel}</a>
-                </dd>
+              <div id="clinic-info" hidden={!showClinic}>
+                <p>{CLINIC.address}<br />{CONTACT.hours} · <a href={`tel:${CONTACT.tel}`}>{CONTACT.tel}</a></p>
+                <div className="clinic-links">
+                  <a href={CLINIC.mapHref} target="_blank" rel="noopener noreferrer">지도 보기 <i className="ti ti-chevron-right" aria-hidden="true" /></a>
+                  <Link href="/lab/demo/contact/">상담 방법 보기 <i className="ti ti-chevron-right" aria-hidden="true" /></Link>
+                </div>
               </div>
-              <div>
-                <dt>상담</dt>
-                <dd>{CONTACT.hours}</dd>
-              </div>
-            </dl>
-            <a className="clinic-map" href={CLINIC.mapHref} target="_blank" rel="noopener">
-              병원 위치 보기 <i className="ti ti-chevron-right" />
+            </div>
+          </div>
+          {/* /lab 쿠키가 필요한 사진은 이미지 최적화 프록시를 거치지 않는다. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="clinic-lobby" src="/lab/demo/photos/lobby/" alt={`${CLINIC.name} 로비와 접수대`} width={1720} height={775} loading="lazy" />
+        </div>
+      </section>
+
+      <section className="lsec departure-stories" aria-labelledby="stories-title">
+        <div className="container">
+          <div className="sec-head">
+            <h2 id="stories-title">펫무브와 함께 준비한 출국 이야기</h2>
+            <a href="https://www.instagram.com/petmove_official/" target="_blank" rel="noopener noreferrer">
+              출국 이야기 더 보기 <i className="ti ti-chevron-right" aria-hidden="true" />
             </a>
           </div>
-          {/* 병원 사진 — 접수대(크게) · 건물 외관 · 벽 간판. 원본은 병원 인테리어 촬영본(2025-11),
-              public/img/clinic 의 파일은 잘라서 위치 정보 없이 다시 저장한 것. PC 에선 왼쪽 칸. */}
-          <div className="clinic-photos">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="big" src="/img/clinic/reception.webp" alt={`${CLINIC.name} 접수대`} width={1600} height={900} loading="lazy" />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/img/clinic/exterior.webp" alt={`${CLINIC.name} 건물 외관`} width={960} height={700} loading="lazy" />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/img/clinic/sign.webp" alt={`병원 안 벽의 ${CLINIC.name} 글자`} width={960} height={720} loading="lazy" />
-          </div>
-          <div className="clinic-options">
-            <h3>수의사가 어떻게 도와주나요?</h3>
-            <div className="clinic-steps">
-            <div className="clinic-step">
-              <i className="ti ti-calendar-plus" aria-hidden="true" />
-              <div><b>출국 전 일정을 함께 짜요</b>
-                <p>목적지와 출국일, 접종 기록을 보고 필요한 검사와 방문 시기를 안내해요.</p></div>
-            </div>
-            <div className="clinic-step">
-              <i className="ti ti-heart-plus" aria-hidden="true" />
-              <div><b>병원 방문부터 서류 준비까지</b>
-                <p>진료와 검사 후에는 목적지에 맞춰 증명서와 신청 서류를 준비해요.</p></div>
-            </div>
-            </div>
-            <p>방문이 어렵다면 가까운 병원에서 검사하고 온라인으로 서류 검토만 의뢰할 수 있어요.</p>
-            <Link href="/lab/demo/contact/">상담 방법 확인하기 →</Link>
+          <div className="story-grid">
+            {STORIES.map(story => (
+              <a key={story.photo} href={story.href} target="_blank" rel="noopener noreferrer">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/lab/demo/photos/${story.photo}/`} alt={story.alt} loading="lazy"
+                  style={{ objectPosition: story.position }} />
+                <span>{story.destination}</span>
+                <h3>{story.title} <i className="ti ti-chevron-right" aria-hidden="true" /></h3>
+              </a>
+            ))}
           </div>
         </div>
       </section>
@@ -469,7 +487,7 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
           {/* 출처 — 실제 카카오톡 후기를 익명화·각색한 것(packages/screens services-view 의 주석과 같은 글).
               어디서 온 글인지, 무엇을 손봤는지를 제목 아래에 밝힌다. */}
           <div className="dhead">
-            <h2>펫무브와 함께한 이야기</h2>
+            <h2>보호자들이 보내온 후기</h2>
             <p>출국한 보호자들이 카카오톡으로 보내 주신 인사예요. 이름은 가리고 글은 조금 다듬었어요</p>
           </div>
           <div className="dreviews">
