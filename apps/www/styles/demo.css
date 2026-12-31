@@ -11,7 +11,10 @@
   /* ── 답 카드 — 폰: 요건 아래에 두 갈래 / PC: 요건 왼쪽 · 두 갈래 오른쪽 ── */
   .danswer{max-width:none}
   .danswer .verdict{line-height:1.55;word-break:keep-all}
-  .danswer .verdict.info{background:#eaf6ff;color:#124e74}
+  .prep-period{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 10px;
+    margin-top:6px;font-size:14px;font-weight:500;line-height:1.5;color:var(--ink2)}
+  .prep-period strong{font-size:16px;color:var(--ink);font-weight:700}
+  .prep-period span+span::before{content:"·";margin-right:10px}
   .danswer .schedule b{font-size:16px;letter-spacing:-.015em}
   .danswer .schedule span{margin-top:5px;font-size:14px}
   .schedule strong{white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -123,7 +126,7 @@
     .paths{grid-template-columns:minmax(0,1fr);margin-top:0;align-content:start}
     .clinic{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}
     .ph{min-height:220px}
-    .nohit,.answer-plain{max-width:none}
+    .nohit{max-width:none}
   }
 }
 
@@ -157,7 +160,7 @@
   .prep-number{border-radius:50%;color:var(--accent-ink);background:#eaf6ff;
     font-size:12px;text-align:center;line-height:24px;font-variant-numeric:tabular-nums}
   .prep-list small{color:var(--ink2);font-size:13px;font-weight:400;text-align:right}
-  .prep-more{display:inline-block;padding:10px 0 4px;font-size:14px;font-weight:600;color:var(--accent-ink)}
+  .prep-more{display:inline-flex;align-items:center;gap:2px;min-height:44px;font-size:14px;font-weight:600;color:var(--accent-ink)}
   .prep-more:hover{text-decoration:underline}
   @media(max-width:540px){
     .prep-list li{grid-template-columns:24px 1fr}
@@ -165,7 +168,6 @@
   }
   .mobile-start{display:none}
   .plain-pair{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
-  .plain-pair .answer-plain{display:flex;gap:10px;align-items:center}
   .clinic-options{padding:26px;background:#f0f7fc;border-radius:20px}
   .clinic-options h3{margin:0 0 18px;font-size:19px;letter-spacing:-.02em}
   .clinic-step{display:flex;align-items:flex-start;gap:12px;padding:4px 0 16px}
@@ -173,7 +175,6 @@
   .clinic-step b{font-size:16px;line-height:1.5}
   .clinic-options .clinic-step p{font-size:14px;margin:3px 0 0}
   .clinic-options > p{border-top:1px solid #d0dfed;padding-top:14px;margin:0 0 10px}
-  .plain-period{display:block;font-size:14px;margin-top:4px;color:var(--ink2);font-weight:500}
   .clinic-options p{line-height:1.65;color:#354459;font-size:15px}
   .clinic-options a{font-weight:700;color:var(--accent-ink);font-size:15px}
   @media (min-width:760px) and (max-width:959px){

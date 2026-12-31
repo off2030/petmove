@@ -42,11 +42,38 @@ const TIERS: PrepTier[] = ['long', 'mid', 'short']
 const countryKo = (slug: string) => COUNTRIES.find((c) => c.slug === slug)?.ko ?? slug
 const guideHref = (slug: string) => `/lab/demo/docs/${slug}-pet-travel-guide/`
 
+function GuideLink({ slug, ko, hasSteps = false }: { slug: string; ko: string; hasSteps?: boolean }) {
+  return (
+    <Link className="prep-more" href={guideHref(slug) + (hasSteps ? '#gsteps-title' : '')}
+      aria-label={ko + ' 입국 준비 자세히 보기'}>
+      자세히 보기 <i className="ti ti-chevron-right" aria-hidden="true" />
+    </Link>
+  )
+}
+
+function PeriodSummary({ minDays, period, left }: {
+  minDays: number | null
+  period?: string
+  left: number | null
+}) {
+  // 안내용 범위와 검증된 최소 일수를 구분한다. 공유 비용표의 문구는 바꾸지 않는다.
+  const duration = minDays !== null ? `최소 ${minDays}일`
+    : period ? '약 ' + period.replace(/^(최소|약)\s*/, '') : null
+  const countdown = left !== null && left >= 0 ? `출국까지 ${left}일` : null
+  if (!duration && !countdown) return null
+  return (
+    <span className="prep-period" role="status">
+      {duration && <span>준비 기간 <strong>{duration}</strong></span>}
+      {countdown && <span>{countdown}</span>}
+    </span>
+  )
+}
+
 function ScheduleAnswer({ schedule, pickDate }: {
   schedule: ReturnType<typeof demoSchedule>
   pickDate: () => void
 }) {
-  const { status, left, earliest, start, gap } = schedule
+  const { status, earliest, start, gap } = schedule
   if (status === 'past' || status === 'invalid') return (
     <div className="verdict bad" role="status">
       <div>
@@ -55,36 +82,21 @@ function ScheduleAnswer({ schedule, pickDate }: {
       </div>
     </div>
   )
-  if (earliest === null) return (
-    <div className="verdict info" role="status">
-      <i className="ti ti-calendar-plus" aria-hidden />
-      <div>
-        <b>{left === null ? '접종·검사 기록에 따라 준비 기간이 달라져요' : `출국까지 ${left}일`}</b>
-        <span>내 여정에 접종·검사 기록을 입력해 필요한 절차와 일정을 확인하세요.</span>
-      </div>
-    </div>
-  )
+  if (start === null || earliest === null) return null
 
-  const tone = status === 'undated' ? 'info' : status === 'enough' ? 'ok' : 'warn'
+  const tone = status === 'enough' ? 'ok' : 'warn'
   return (
     <div className={`verdict schedule ${tone}`} role="status">
       <div>
         {gap !== null && gap < 0 ? <>
           <b>처음부터 준비하면 {-gap}일이 더 필요해요</b>
           <span>가장 빠른 예상 입국일은 <strong>{formatDay(earliest)}</strong>입니다.</span>
-          <span>이미 마친 접종이나 검사가 있으면 더 일찍 갈 수 있어요.</span>
-        </> : start !== null ? <>
-          {status === 'today' ? <>
-            <b>처음부터 준비하려면 오늘 시작해야 해요</b>
-            <span>출국까지 남은 날이 최소 준비 기간과 같아요. 첫 단계부터 바로 확인하세요.</span>
-          </> : <>
-            <b>지금 시작하면 최소 준비 기간을 채울 수 있어요</b>
-            <span>늦어도 <strong>{formatDay(start)}</strong>까지 준비를 시작하세요.</span>
-          </>}
+        </> : status === 'today' ? <>
+          <b>처음부터 준비하려면 오늘 시작해야 해요</b>
+          <span>출국까지 남은 날이 최소 준비 기간과 같아요. 첫 단계부터 바로 확인하세요.</span>
         </> : <>
-          <b>가장 빠른 예상 입국일은 {formatDay(earliest)}입니다</b>
-          <span>오늘 처음 준비하는 경우예요. 출국일을 고르면 언제 시작해야 하는지 알려드려요.</span>
-          <button type="button" className="date-action" onClick={pickDate}>출국 예정일 선택하기</button>
+          <b>지금 시작하면 최소 준비 기간을 채울 수 있어요</b>
+          <span>늦어도 <strong>{formatDay(start)}</strong>까지 준비를 시작하세요.</span>
         </>}
       </div>
     </div>
@@ -232,10 +244,7 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
                   {fact.ko} · {species === 'dog' ? '강아지' : '고양이'}
                   {fact.oneWayOnly && <span className="tag">편도 이주형</span>}
                 </div>
-                {fact.minDays !== null ? <div className="ans-s">
-                  {schedule.left !== null && !changeDate && `출국까지 ${schedule.left}일 · `}
-                  처음부터 최소 {fact.minDays}일
-                </div> : period && <div className="ans-s">올케어 예상 준비 기간 {period}</div>}
+                <PeriodSummary minDays={fact.minDays} period={period} left={schedule.left} />
                 <ScheduleAnswer schedule={schedule} pickDate={pickDate} />
                 {schedule.start !== null && !changeDate &&
                   <p className="schedule-basis">출국일과 입국일이 같은 날이라고 보고 계산했어요.</p>}
@@ -263,9 +272,7 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
                     ))}
                   </dl>
                 )}
-                <Link className="prep-more" href={guideHref(fact.slug) + (steps?.length ? '#gsteps-title' : '')}>
-                  {fact.ko} 입국 준비 자세히 보기 →
-                </Link>
+                <GuideLink slug={fact.slug} ko={fact.ko} hasSteps={!!steps?.length} />
               </div>
 
               {/* 두 갈래 — 같은 답을 본 사람이 여기서 '직접'과 '맡기기' 중에 고른다. */}
@@ -309,10 +316,14 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
           )}
 
           {!fact && plainCountry && (
-            <div className="answer plain-pair"><Link className="answer-plain" href={guideHref(plainCountry.slug)}>
-              <span>{plainCountry.ko} 입국 준비 자세히 보기{period && <small className="plain-period">올케어 예상 준비 기간 {period}</small>}</span>
-              <i className="ti ti-chevron-right" />
-            </Link><Link className="btn-main" href={start}>이 나라로 준비 시작</Link></div>
+            <div className="answer plain-pair">
+              <div>
+                <div className="ans-t">{plainCountry.ko} · {species === 'dog' ? '강아지' : '고양이'}</div>
+                <PeriodSummary minDays={null} period={period} left={schedule.left} />
+                <GuideLink slug={plainCountry.slug} ko={plainCountry.ko} />
+              </div>
+              <Link className="btn-main" href={start}>이 나라로 준비 시작</Link>
+            </div>
           )}
 
           {q && !country && !suggestions.length && (
