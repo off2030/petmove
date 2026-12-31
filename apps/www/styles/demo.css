@@ -6,7 +6,7 @@
 
   /* ── 첫 화면 — 폰: 검색 한 줄기 / PC: 왼쪽 검색 + 오른쪽 사진 ── */
   .dhero-photo{display:none}
-  .popular button.on{border-color:var(--accent);color:var(--accent-ink);background:var(--tint,#EAF1F6)}
+  .popular button.on{border-color:var(--accent);color:var(--accent-ink);background:#E4F4FF}
 
   /* ── 답 카드 — 폰: 요건 아래에 두 갈래 / PC: 요건 왼쪽 · 두 갈래 오른쪽 ── */
   .danswer{max-width:none}
@@ -131,56 +131,19 @@
   --accent:#006da9;
   --accent-ink:#075889;
   --ink3:#576472;
-
-  /* ── 차분한 톤 (2026-12-31) — 데모에서만. lab.css 의 다른 시안은 그대로다. ──
-     첫 화면은 원래 홈처럼 흰 바탕으로 시작하고, 숫자 줄은 띠가 아니라 첫 화면의 맨 아랫줄이다.
-     연한 파랑은 회청색(--tint) 하나로 모으고, 노랑은 '주의' 표시(.verdict.warn · .late)에만 남긴다.
-     맨 아래 하늘 그라데이션(.final)은 로고 문법이라 건드리지 않는다 — 하늘색은 거기서 한 번만 나온다. */
-  .lhero{background:var(--surface)}
-  .eyebrow{background:var(--tint)}
-  /* 흰 바탕 위의 흰 상자 — 하늘색 바탕 대신 테두리와 무채색 그림자로 띄운다. */
-  .qbox{border:1px solid var(--border);box-shadow:0 8px 28px rgba(33,33,36,.07)}
-  .answer,.hits{box-shadow:0 6px 22px rgba(33,33,36,.05)}
-  .ans-t .tag{background:var(--tint)}
-  .chips a:hover{background:var(--tint)}
-  .verdict.warn{background:#FBF3DC;color:#7A5200}
-  /* 숫자 줄 — 윗선을 화면 끝까지 긋지 않고 틀 폭 안에만 그어 첫 화면에 붙인다. */
-  .ltrust{border-top:0}
-  .ltrust .container{position:relative}
-  .ltrust .container::before{content:"";position:absolute;left:18px;right:18px;top:0;border-top:0.5px solid var(--border)}
-  .way-i{background:var(--tint);color:var(--accent-ink)}
-  .way-far{background:var(--tint);color:#354459}
-  .way-far.plain{background:var(--bg);color:var(--ink2)}
-  /* 추천 카드 — 강조는 테두리 하나로. 파란 그림자는 뺀다. */
-  .way-offline{border:1.5px solid var(--accent);box-shadow:0 6px 18px rgba(33,33,36,.06)}
-  .drev-a{background:var(--surface);box-shadow:inset 0 0 0 0.5px var(--border)}
-  /* 준비 기간 — 색 글자 대신 검정 글자 + 색 점. */
-  .tier .tier-t{color:var(--ink)}
-  .tier-t::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:8px;vertical-align:.15em}
-  .tier-long .tier-t::before{background:#B8534F}
-  .tier-mid .tier-t::before{background:#C08A2B}
-  .tier-short .tier-t::before{background:#2F9482}
-  @media(min-width:760px){
-    .ltrust .container::before{left:24px;right:24px}
-  }
-  @media(min-width:960px){
-    /* PC — 숫자를 첫 화면 제목과 같은 왼쪽 선에 맞춘다. */
-    .ltrust.three .container > div{text-align:left;padding:26px 0 28px 32px}
-    .ltrust.three .container > div:first-child{padding-left:0}
-  }
   .qbox:focus-within{box-shadow:0 0 0 2px #2685bc,0 8px 24px #143c6012}
   .seg button{white-space:nowrap}
   .seg.trip{margin-top:10px;width:fit-content}
   .mobile-start{display:none}
   .plain-pair{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
   .plain-pair .answer-plain{display:flex;gap:10px;align-items:center}
-  .clinic-options{padding:26px;background:#F1F4F7;border-radius:20px}
+  .clinic-options{padding:26px;background:#f0f7fc;border-radius:20px}
   .clinic-options h3{margin:0 0 18px;font-size:19px;letter-spacing:-.02em}
   .clinic-step{display:flex;align-items:flex-start;gap:12px;padding:4px 0 16px}
   .clinic-step .ti{margin:2px 3px 0 0;color:var(--accent-ink);width:26px;height:26px;flex:none}
   .clinic-step b{font-size:16px;line-height:1.5}
   .clinic-options .clinic-step p{font-size:14px;margin:3px 0 0}
-  .clinic-options > p{border-top:1px solid var(--border);padding-top:14px;margin:0 0 10px}
+  .clinic-options > p{border-top:1px solid #d0dfed;padding-top:14px;margin:0 0 10px}
   .plain-period{display:block;font-size:14px;margin-top:4px;color:var(--ink2);font-weight:500}
   .clinic-options p{line-height:1.65;color:#354459;font-size:15px}
   .clinic-options a{font-weight:700;color:var(--accent-ink);font-size:15px}
@@ -222,7 +185,7 @@
   background:var(--bg);border-radius:10px;font-size:13.5px;font-weight:600;color:var(--ink2)}
 .pg-article .gsteps-date input{border:0;background:transparent;font:inherit;font-weight:600;color:var(--ink);
   min-height:38px;outline-offset:2px}
-.pg-article .gsteps-result{margin:14px 0 0;padding:12px 14px;background:var(--tint,#EAF1F6);border-radius:12px;
+.pg-article .gsteps-result{margin:14px 0 0;padding:12px 14px;background:#E4F4FF;border-radius:12px;
   font-size:14.5px;line-height:1.65;word-break:keep-all}
 .pg-article .gsteps-result.late{background:var(--yellow-tint)}
 .pg-article .gsteps-result b{font-weight:700}
@@ -232,13 +195,13 @@
 /* 단계를 잇는 세로 선 — 번호 동그라미 아래에서 다음 동그라미까지. */
 .pg-article .gstep:not(:last-child)::before{content:"";position:absolute;left:12.5px;top:30px;bottom:2px;
   width:1px;background:var(--border)}
-.pg-article .gstep-n{flex:0 0 26px;height:26px;border-radius:50%;background:var(--tint,#EAF1F6);color:var(--accent-ink);
+.pg-article .gstep-n{flex:0 0 26px;height:26px;border-radius:50%;background:#E4F4FF;color:var(--accent-ink);
   font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:center;
   font-variant-numeric:tabular-nums}
 .pg-article .gstep-b{flex:1;min-width:0}
 .pg-article .gstep-h{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-height:26px}
 .pg-article .gstep-h h3{font-size:15.5px;font-weight:700;margin:0;letter-spacing:-.01em}
-.pg-article .gstep-when{font-size:12.5px;font-weight:600;color:var(--accent-ink);background:var(--tint,#EAF1F6);
+.pg-article .gstep-when{font-size:12.5px;font-weight:600;color:var(--accent-ink);background:#E4F4FF;
   border-radius:999px;padding:2px 9px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .pg-article .gstep-when.late{color:#9A6700;background:var(--yellow-tint)}
 .pg-article .gstep-lead{margin:4px 0 0;font-size:14.5px;line-height:1.65;color:var(--ink2);word-break:keep-all}
@@ -273,8 +236,6 @@
    글 본문(.article 720/780)은 읽기 폭이라 그대로 둔다. 내 여정은 my.css 의 --pm-host-max.
    demo.css 는 데모를 벗어나도 남아 있을 수 있어, 데모 윗줄(.demo-top)이 있는 화면으로 한정한다. */
 body:has(.demo-top) .container,body:has(.demo-top) .lbh-in{max-width:1280px}
-/* 데모의 연한 파랑 — 옛 밝은 하늘색(#E4F4FF) 대신 버튼 파랑(#006da9)에 맞춘 회청색 하나. */
-body:has(.demo-top){--tint:#EAF1F6}
 /* 넓어진 폭에서 헐렁해지는 줄만 칸 수를 늘린다(틀이 1200px 를 넘는 화면부터).
    가이드 목록: 인기 가이드 2칸 → 3칸, 나라 버튼 6칸 → 8칸. 홈: 주제별 가이드 세 묶음을 나란히. */
 @media(min-width:1240px){
