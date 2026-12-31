@@ -185,10 +185,10 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
                   <path d="M12 22c-4-2-8-5-8-11V5l8-3 8 3v6c0 6-4 9-8 11Z" />
                   <path d="m8.5 11.5 2.5 2.5 4.8-5" />
                 </svg>
-                {CLINIC.name}가 운영하는 검역 준비 서비스
+                수의사가 직접 운영하는 반려동물 해외여행 서비스
               </span>
-              <h1>어디로 떠나시나요?</h1>
-              <p className="lead">나라별 준비 방법을 확인하세요.<br />주요 여행지는 예상 기간과 비용도 알려드려요.</p>
+              <h1>함께, 어디로 떠나시나요?</h1>
+              <p className="lead">목적지를 입력하면 필요한 접종과 검사,<br />준비 절차와 예상 비용을 알려드려요.</p>
               <div className="dhero-photo" role="img" aria-label="공항에서 보호자와 함께 출국을 기다리는 반려견" />
 
               <div className="qbox">
