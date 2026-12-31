@@ -133,6 +133,7 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
   const [species, setSpecies] = useState<Species>('dog')
   const [depart, setDepart] = useState('')
   const searchBox = useRef<HTMLDivElement>(null)
+  const resultCard = useRef<HTMLDivElement>(null)
   const { iso: todayIso } = useToday()
   const dateInput = useRef<HTMLInputElement>(null)
   function pickDate() {
@@ -183,8 +184,12 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
     } catch { /* private browsing */ }
   }
   function revealResult() {
-    if (!window.matchMedia('(max-width: 760px)').matches) return
     requestAnimationFrame(() => {
+      // PC에서는 결과가 화면에 거의 안 보일 때만 내려간다. 검색창은 위쪽에 남아 이어서 바꿀 수 있다.
+      if (!window.matchMedia('(max-width: 760px)').matches) {
+        const card = resultCard.current?.getBoundingClientRect()
+        if (!card || window.innerHeight - card.top >= Math.min(card.height, 240)) return
+      }
       searchBox.current?.scrollIntoView({
         block: 'start',
         behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
@@ -290,7 +295,7 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
           </div>
 
           {fact && (
-            <div className="answer danswer">
+            <div className="answer danswer" ref={resultCard}>
               <div className="dans-info">
                 <ResultHeading country={fact.ko} species={species} oneWayOnly={fact.oneWayOnly}
                   minDays={fact.minDays} period={period} left={schedule.left} />
