@@ -36,7 +36,7 @@
   .schedule-basis{font-size:12.5px;color:var(--ink3);margin:8px 0 0;line-height:1.5;word-break:keep-all}
   .danswer .btn-main{word-break:keep-all;text-align:center;border:0;cursor:pointer}
   .paths{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:16px}
-  .path{background:var(--bg);border-radius:14px;padding:16px;display:flex;flex-direction:column}
+  .path{background:var(--bg);border-radius:12px;padding:16px;display:flex;flex-direction:column}
   .path-t{font-size:15.5px;font-weight:700}
   .path-s{font-size:13px;color:var(--ink2);margin:4px 0 14px;line-height:1.5}
   .path .btn-main,.path .btn-ink{margin-top:auto}
@@ -46,7 +46,7 @@
   .price dt small{display:block;font-size:11.5px;color:var(--ink3);margin-top:1px}
   .price dd{margin:0;font-size:14.5px;font-weight:700;white-space:nowrap}
   .path-n{font-size:12px;color:var(--ink3);margin:9px 0 14px;line-height:1.5}
-  .btn-ink{background:var(--ink);color:#fff;font-weight:600;border-radius:13px;padding:13px 18px;font-size:14.5px;
+  .btn-ink{background:var(--ink);color:#fff;font-weight:600;border-radius:12px;padding:13px 18px;font-size:14.5px;
     display:inline-flex;align-items:center;justify-content:center;gap:7px}
 
   /* ── 구역 머리 ── */
@@ -57,14 +57,14 @@
 
   /* ── 준비하는 세 가지 방법 ── */
   .ways{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
-  .way{background:#fff;border:0.5px solid var(--border);border-radius:18px;padding:20px;display:flex;flex-direction:column}
+  .way{background:#fff;border:0.5px solid var(--border);border-radius:16px;padding:20px;display:flex;flex-direction:column}
   /* 강약 — 추천(오프라인 올케어)이 가장 세고, 온라인 안심케어가 그다음, 무료 직접 준비가 가장 약하다.
      색이 채워진 버튼은 추천 카드 하나뿐이다(이전엔 무료 카드에만 있었다). */
   .way-offline{border:2px solid var(--accent);box-shadow:0 14px 34px rgba(0,109,169,.16)}
   .way-h{display:flex;align-items:center;gap:9px}
-  .way-i{width:38px;height:38px;border-radius:11px;background:var(--yellow-tint);color:var(--ink);display:flex;align-items:center;justify-content:center;font-size:19px}
+  .way-i{width:38px;height:38px;border-radius:12px;background:var(--yellow-tint);color:var(--ink);display:flex;align-items:center;justify-content:center;font-size:19px}
   .way-tag{font-size:12.5px;font-weight:600;color:var(--ink2)}
-  .way-rec{margin-left:auto;font-size:12.5px;font-weight:700;color:#fff;background:var(--accent);border-radius:999px;padding:4px 12px}
+  .way-rec{margin-left:auto;font-size:12.5px;font-weight:700;color:#fff;background:var(--accent);border-radius:8px;padding:4px 12px}
   .way h3{font-size:18px;margin:14px 0 5px;font-weight:700;letter-spacing:-.01em}
   .way-d{font-size:14px;color:var(--ink2);margin:0;line-height:1.55}
   .way ul{list-style:none;margin:14px 0 0;padding:14px 0 0;border-top:0.5px solid var(--border);display:flex;flex-direction:column;gap:7px}
@@ -116,7 +116,7 @@
   .drev p{font-size:13.5px;color:var(--ink2);line-height:1.72;margin:0}
 
   /* ── 맨 아래 — 주 버튼 둘(시작 · 상담)을 같은 크기로, 앱은 한 줄 링크로만 ── */
-  .final .store.ghost.dfinal-care{padding:15px 24px;font-size:15.5px;font-weight:700;border-radius:999px}
+  .final .store.ghost.dfinal-care{padding:15px 24px;font-size:15.5px;font-weight:700;border-radius:12px}
   .dfinal-app{display:inline-flex;align-items:center;gap:6px;margin-top:22px;font-size:13.5px;color:#EAF6FF;
     text-decoration:underline;text-underline-offset:3px}
 
@@ -129,7 +129,7 @@
   }
   @media(min-width:960px){
     .dhero{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:44px;align-items:center}
-    .dhero-photo{display:block;height:400px;border-radius:22px;box-shadow:0 18px 40px rgba(31,27,46,.14);
+    .dhero-photo{display:block;height:400px;border-radius:16px;box-shadow:0 18px 40px rgba(31,27,46,.14);
       background:url('/img/hero-card.jpg') center 32% / cover no-repeat}
     /* PC에서도 검색 → 동물·여행 유형 → 출국일 세 줄을 유지한다. */
     .dhero .qbox{flex-direction:column;align-items:stretch;max-width:none}
@@ -149,12 +149,22 @@
   .lbh-nav a.on{color:var(--ink);font-weight:700}
   /* 내 여정 밖(웹앱의 맡기기 화면)에 있을 때 — 채움 대신 테두리(돌아가는 길). */
   .lbh-me.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--border)}
+  /* 버튼 모양은 데모 전체에서 하나(12px) — 윗줄·서랍의 내 여정도 알약 대신 같은 모양. */
+  .lbh-me,.lbh-dme{border-radius:12px}
 }
 
 .pg-lab.pg-demo{
   --accent:#006da9;
   --accent-ink:#075889;
   --ink3:#576472;
+  /* 모서리 3단계(2026-12-31) — 작은 표시 8 · 버튼·입력·안쪽 상자 12 · 카드·사진 16.
+     알약(999px)은 고르는 칩(인기 나라 · 나라 목록)에만 남긴다. lab.css 는 다른 시안과 함께 써서 여기서 덮는다. */
+  .qbox,.answer,.hits{border-radius:16px}
+  .verdict{border-radius:12px}
+  .seg button{border-radius:8px}
+  .eyebrow,.ans-t .tag{border-radius:8px}
+  .btn-main,.btn-line{border-radius:12px}
+  .final .store,.final .store.start,.final .store.ghost{border-radius:12px}
   .qbox:focus-within{box-shadow:0 0 0 2px #2685bc,0 8px 24px #143c6012}
   .qopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   .qopts .seg button{flex:1;white-space:nowrap;padding-inline:4px;min-height:38px}
@@ -182,7 +192,7 @@
   .mobile-start{display:none}
   .plain-pair{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
   .plain-pair > div{flex:1 1 400px}
-  .clinic-options{padding:26px;background:#f0f7fc;border-radius:20px}
+  .clinic-options{padding:26px;background:#f0f7fc;border-radius:16px}
   .clinic-options h3{margin:0 0 18px;font-size:19px;letter-spacing:-.02em}
   .clinic-step{display:flex;align-items:flex-start;gap:12px;padding:4px 0 16px}
   .clinic-step .ti{margin:2px 3px 0 0;color:var(--accent-ink);width:26px;height:26px;flex:none}
@@ -218,13 +228,13 @@
 .pg-article .gsteps-sub{margin:8px 0 0;font-size:14.5px;line-height:1.7;color:var(--ink2);word-break:keep-all}
 .pg-article .gsteps-sub b{color:var(--ink);font-weight:600}
 .pg-article .gsteps-form{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.pg-article .gsteps-seg{display:inline-flex;padding:3px;background:var(--bg);border-radius:10px}
+.pg-article .gsteps-seg{display:inline-flex;padding:3px;background:var(--bg);border-radius:12px}
 .pg-article .gsteps-seg button{border:0;background:transparent;font:inherit;font-size:13.5px;font-weight:600;
   color:var(--ink2);padding:7px 13px;border-radius:8px;cursor:pointer;white-space:nowrap}
 .pg-article .gsteps-seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);
   box-shadow:0 0 0 .5px var(--border),0 1px 2px rgba(0,0,0,.06)}
 .pg-article .gsteps-date{display:inline-flex;align-items:center;gap:8px;padding:0 12px;min-height:40px;
-  background:var(--bg);border-radius:10px;font-size:13.5px;font-weight:600;color:var(--ink2)}
+  background:var(--bg);border-radius:12px;font-size:13.5px;font-weight:600;color:var(--ink2)}
 .pg-article .gsteps-date input{border:0;background:transparent;font:inherit;font-weight:600;color:var(--ink);
   min-height:38px;outline-offset:2px}
 .pg-article .gsteps-result{margin:14px 0 0;padding:12px 14px;background:#E4F4FF;border-radius:12px;
@@ -244,7 +254,7 @@
 .pg-article .gstep-h{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-height:26px}
 .pg-article .gstep-h h3{font-size:15.5px;font-weight:700;margin:0;letter-spacing:-.01em}
 .pg-article .gstep-when{font-size:12.5px;font-weight:600;color:var(--accent-ink);background:#E4F4FF;
-  border-radius:999px;padding:2px 9px;white-space:nowrap;font-variant-numeric:tabular-nums}
+  border-radius:8px;padding:2px 9px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .pg-article .gstep-when.late{color:#9A6700;background:var(--yellow-tint)}
 .pg-article .gstep-lead{margin:4px 0 0;font-size:14.5px;line-height:1.65;color:var(--ink2);word-break:keep-all}
 .pg-article .gstep details{margin-top:4px}
@@ -361,7 +371,6 @@ body:has(.demo-top) .container,body:has(.demo-top) .lbh-in{max-width:1280px}
 @media(min-width:960px){
   .pg.pg-demo .clinic{row-gap:36px}
   .pg.pg-demo .clinic-photos{order:-1;gap:12px}
-  .pg.pg-demo .clinic-photos img{border-radius:18px}
   .pg.pg-demo .clinic-options{grid-column:1/-1;padding:30px 34px}
   .pg.pg-demo .clinic-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px}
 }
