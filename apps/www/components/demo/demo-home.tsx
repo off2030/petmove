@@ -25,31 +25,21 @@ const guideHref = (slug: string) => `/lab/demo/docs/${slug}-pet-travel-guide/`
 const estimatedPeriod = (period: string) => '약 ' + period.replace(/^(최소|약)\s*/, '')
 
 // 펫무브 고객 사진만 쓴다. 첫 장이 크게 놓이고, 같은 아이의 사진 두 장은 떨어뜨려 둔다.
-// caption(이름 · 나라)은 기록으로 확인된 아이만 적는다. 모르면 비워 두고 추측하지 않는다.
-const PETS: { photo: string; alt: string; position: string; caption?: string }[] = [
-  { photo: 'ringo', alt: '푸른 바다와 해안 절벽 앞에서 웃는 강아지', position: '66% center', caption: '링고 · 미국' },
-  { photo: 'gunyu', alt: '병원 창가에 앉아 있는 강아지', position: 'center 12%', caption: '구뉴 · 중국' },
+const PETS = [
+  { photo: 'ringo', alt: '푸른 바다와 해안 절벽 앞에서 웃는 강아지', position: '66% center' },
+  { photo: 'gunyu', alt: '병원 창가에 앉아 있는 강아지', position: 'center 12%' },
   { photo: 'jiman-city', alt: '해외 거리에 앉아 활짝 웃는 강아지', position: 'center 14%' },
   { photo: 'jiman-lake', alt: '산이 보이는 호수에서 배를 탄 강아지', position: 'center 38%' },
-  { photo: 'bomi', alt: '잔디밭에서 눈을 감고 웃는 강아지', position: 'center 24%', caption: '봄이 · 유럽' },
+  { photo: 'bomi', alt: '잔디밭에서 눈을 감고 웃는 강아지', position: 'center 24%' },
   { photo: 'poodle', alt: '혀를 내밀고 앉아 있는 회색 푸들', position: 'center 45%' },
 ]
 
 // 공개 홈과 공유하는 후기 원문에서 데모에 보여 줄 문장만 고른다.
 const permitExcerpt = '수입허가서 발급이랑 접종 스케줄 짜는 건 저 혼자선 도저히 엄두가 안 났었는데, 덕분에 마음이 든든했습니다.'
-// 서류가 통과된 이야기를 맨 앞에 두고 처음부터 펼쳐 둔다. 공개 홈의 순서는 그대로다.
-const REVIEW_ORDER = ['루나 · 필리핀', '보리 · 태국', '모짜·렐라 · 일본']
 const demoReviews = REVIEWS.map(review => {
   const text = review.text.replace('안났었는데', '안 났었는데')
   return text.includes(permitExcerpt) ? { ...review, text, excerpt: permitExcerpt } : review
-}).sort((a, b) => REVIEW_ORDER.indexOf(a.meta) - REVIEW_ORDER.indexOf(b.meta))
-
-// 펼치면 줄에 있던 인용문이 사라지므로, 전문 안에서 같은 문장을 굵게 짚어 준다.
-function ReviewText({ text, excerpt }: { text: string; excerpt: string }) {
-  const at = text.indexOf(excerpt)
-  if (at < 0) return <p>{text}</p>
-  return <p>{text.slice(0, at)}<strong>{excerpt}</strong>{text.slice(at + excerpt.length)}</p>
-}
+})
 
 function PetCollage() {
   return (
@@ -57,12 +47,9 @@ function PetCollage() {
       <div className="sec-head"><h2>펫무브와 함께한 아이들</h2></div>
       <div className="pet-collage">
         {PETS.map(pet => (
-          <figure key={pet.photo}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/lab/demo/photos/${pet.photo}/`} alt={pet.alt} loading="lazy"
-              style={{ objectPosition: pet.position }} />
-            {pet.caption && <figcaption>{pet.caption}</figcaption>}
-          </figure>
+          // eslint-disable-next-line @next/next/no-img-element
+          <img key={pet.photo} src={`/lab/demo/photos/${pet.photo}/`} alt={pet.alt} loading="lazy"
+            style={{ objectPosition: pet.position }} />
         ))}
       </div>
     </div>
@@ -542,14 +529,14 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
           <PetCollage />
           <div className="dreviews">
             <div className="sec-head"><h2>보호자들이 전해온 이야기</h2></div>
-            {demoReviews.map((r, i) => (
-              <details className="drev" key={r.meta} open={i === 0}>
+            {demoReviews.map(r => (
+              <details className="drev" key={r.meta}>
                 <summary>
                   <span className="drev-m">{r.meta}</span>
                   <span className="drev-quote">“{r.excerpt}”</span>
                   <i className="ti ti-chevron-right" aria-hidden="true" />
                 </summary>
-                <ReviewText text={r.text} excerpt={r.excerpt} />
+                <p>{r.text}</p>
                 <div className="drev-by">{r.name} · 카카오톡</div>
               </details>
             ))}

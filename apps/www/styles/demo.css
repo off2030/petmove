@@ -117,10 +117,7 @@ html:has(.pg-demo .destination-picker){scroll-behavior:auto}
   .pet-collage{display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(3,minmax(0,1fr));gap:5px;aspect-ratio:10/9;
     overflow:hidden;border-radius:16px}
   .pet-collage img{display:block;width:100%;height:100%;object-fit:cover;background:var(--bg)}
-  .pet-collage figure{position:relative;margin:0;min-width:0;min-height:0}
-  .pet-collage figure:first-child{grid-area:1/1/3/3}
-  .pet-collage figcaption{position:absolute;inset:auto 0 0;padding:22px 10px 7px;color:#fff;font-size:12px;font-weight:600;
-    line-height:1.4;white-space:nowrap;text-shadow:0 1px 3px #08192080;background:linear-gradient(transparent,#051928a6)}
+  .pet-collage img:first-child{grid-area:1/1/3/3}
 
   /* 사진과 후기는 서로 다른 사례이므로 각 목록에 독립된 제목을 둔다. */
   .dreviews .sec-head{margin-bottom:14px}
@@ -137,7 +134,6 @@ html:has(.pg-demo .destination-picker){scroll-behavior:auto}
   .drev[open] .drev-quote{display:none}
   .drev[open] summary{padding-bottom:0}
   .drev p{font-size:15px;color:var(--ink2);line-height:1.7;margin:6px 0 0;word-break:keep-all}
-  .drev p strong{font-weight:650;color:#142f45}
   .drev-by{font-size:13px;color:var(--ink3);line-height:1.55;word-break:keep-all}
   .drev-by{padding:10px 0 18px}
 
@@ -406,7 +402,6 @@ body:has(.demo-top) .container,body:has(.demo-top) .lbh-in{max-width:1280px}
   .pg.pg-demo .clinic-p{font-size:17px}
   .pg.pg-demo .stories{padding:48px 0}
   .pg.pg-demo .stories .sec-head h2{font-size:26px;letter-spacing:-.03em}
-  .pg.pg-demo .pet-collage figcaption{padding:28px 14px 10px;font-size:14px}
   .pg.pg-demo .drev summary{padding-block:20px;gap:8px 30px}
   .pg.pg-demo .drev[open] summary{padding-bottom:0}
   .pg.pg-demo .drev-quote{font-size:17px;letter-spacing:-.01em;font-weight:530}
