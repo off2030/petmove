@@ -452,8 +452,8 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
       <section className="lsec" id="service" aria-labelledby="service-title">
         <div className="container care">
           <div className="care-intro">
-            <h2 id="service-title">맡기는 방법은 <br />두 가지예요</h2>
-            <p>목적지와 출국일을 알려주시면 <br />필요한 절차와 비용을 안내해 드려요.</p>
+            <h2 id="service-title">출국 준비, <br />이렇게 도와드려요</h2>
+            <p>목적지와 출국 예정일을 알려주세요. <br />필요한 준비 절차와 예상 비용을 안내해 드릴게요.</p>
           </div>
 
           <div className="care-options">
@@ -463,14 +463,14 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
               <a href={CONTACT.naverBooking} target="_blank" rel="noopener noreferrer">
                 네이버 예약 <i className="ti ti-chevron-right" aria-hidden="true" />
               </a>
-              <p>서울 관악구 {CLINIC.name}에 방문해 주세요.<br />
-                수의사가 접종과 검사부터 검역 서류 준비까지 맡아요.</p>
+              <p>서울 관악구 {CLINIC.name}에 방문하시면<br />
+                수의사가 예방접종부터 검사, 검역 서류 준비까지 모두 도와드려요.</p>
             </div>
             <div className="care-option">
               <span className="care-icon" aria-hidden="true"><i className="ti ti-device-mobile" /></span>
               <h3>온라인 안심케어</h3>
-              <p>접종과 검사는 가까운 동물병원에서 받으세요.<br />
-                펫무브가 서류를 점검하고 목적지에 따라 신고와 신청을 도와드려요.</p>
+              <p>예방접종과 검사는 가까운 동물병원에서 받으세요.<br />
+                펫무브가 서류 검토부터 국가별 신고와 신청까지 도와드려요.</p>
             </div>
           </div>
 
