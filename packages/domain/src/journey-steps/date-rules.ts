@@ -611,7 +611,12 @@ export function validateImportPermitNotAfterDeparture(
 export function validatePhEntryDate(v: string, ctx: DateRuleContext): string | null {
   if (!v) return null
   if (!matchesDestinationKey(ctx.destination, 'philippines')) return null
-  if (usesPh2027({ data: ctx.data, destination: ctx.destination, departure_date: ctx.departureDate, updated_at: '' })) return null
+  // 적용 규정은 저장돼 있던 날짜가 아니라 **지금 입력하는 날짜**로 가른다. 2026년 여행을 2027년으로
+  // 미룰 때 옛 날짜로 판정하면 구 규정의 저장 거부에 걸린다.
+  const token = ctx.destination?.split(',')[0]?.trim() ?? ''
+  const byDest = (ctx.data.by_dest ?? {}) as Record<string, Record<string, unknown>>
+  const data = { ...ctx.data, entry_date: v, by_dest: { ...byDest, [token]: { ...byDest[token], entry_date: v, departure_date: v } } }
+  if (usesPh2027({ data, destination: ctx.destination, departure_date: v, updated_at: '' })) return null
   const birth = readDate(ctx.data, 'birth_date')
   if (!birth) return null
   const earliest = addDays(birth, 120)

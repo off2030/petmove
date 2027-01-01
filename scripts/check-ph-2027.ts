@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { philippinesPolicy, preservePhLegacyApprovals, usesPh2027, validPhTiter, assessPhTiters, hasPhParasiteCoverage, getEffectiveVaccineEntries, getStepsForCase, JOURNEY_STEP_CATALOG, getChecksForCountry, resolveCerts, DEFAULT_CERT_CONFIG, resolveRequiredDocs, flattenCaseForDestination, type CaseRow } from '../packages/domain/src/index'
+import { philippinesPolicy, preservePhLegacyApprovals, usesPh2027, validPhTiter, assessPhTiters, hasPhParasiteCoverage, getEffectiveVaccineEntries, getStepsForCase, JOURNEY_STEP_CATALOG, getChecksForCountry, resolveCerts, DEFAULT_CERT_CONFIG, resolveRequiredDocs, flattenCaseForDestination, validatePhEntryDate, type CaseRow } from '../packages/domain/src/index'
 
 const row = { id: 'test-ph', org_id: 'test', customer_name: 'Test Owner', customer_name_en: 'Test Owner', pet_name: 'Test Pet', pet_name_en: 'Test Pet', microchip: '999000000000001', destination: '필리핀', departure_date: '2027-01-15', updated_at: '2026-11-16T00:00:00Z', data: {
   species: 'cat', trip_type: 'one_way', birth_date: '2025-01-01', microchip_implant_date: '2025-01-01',
@@ -56,6 +56,26 @@ assert.equal(preserved.email, 'changed@example.com')
 assert.equal(old.data.by_dest, undefined)
 assert.notEqual(philippinesPolicy({ ...row, data: { ...row.data, ph_legacy_spsic: true, import_permit_application_date: null } }), 'legacy', 'A stale preservation flag must not preserve an unapproved new trip')
 assert.equal(philippinesPolicy({ ...row, data: { ...row.data, import_permit_application_date: null } }, null, '2026-11-16'), 'review', 'Departure year alone cannot establish the applicable rules')
+// 2026년에 끝난 여행 — 허가 기록이 없어도 시행일이 지났다고 새 규정으로 바뀌지 않는다.
+const past = { ...row, departure_date: '2026-09-20', data: { ...row.data, import_permit_application_date: null } } as unknown as CaseRow
+assert.equal(philippinesPolicy(past, null, '2027-01-10'), 'legacy')
+assert(!getStepsForCase(JOURNEY_STEP_CATALOG, past).some(s => s.id === 'external-parasite'))
+assert(!resolveRequiredDocs('필리핀', past)?.some(d => d.id === 'ph-form1'))
+assert.equal(philippinesPolicy({ ...past, departure_date: '2026-12-31' }, null, '2027-01-10'), 'legacy')
+assert.equal(philippinesPolicy({ ...past, departure_date: '2027-01-01' }, null, '2027-01-10'), '2027')
+assert.equal(philippinesPolicy({ ...past, departure_date: null }, null, '2027-01-10'), '2027', 'Undated trips follow the rules in force today')
+assert.equal(philippinesPolicy({ ...past, departure_date: null }, null, '2026-12-31'), 'legacy')
+assert.equal(philippinesPolicy({ ...past, data: { ...past.data, import_permit_application_date: '2027-01-05' } }, null, '2027-01-10'), '2027', 'A new application overrides a stale 2026 date')
+// 미룬 여행: 저장된 2026년 날짜가 아니라 새로 입력하는 날짜로 판정한다(구 규정 21일 대기에 막히지 않음).
+const recentShot = { birth_date: '2025-01-01', entry_date: '2026-09-20', rabies_dates: [{ date: '2027-01-05' }] }
+for (const data of [recentShot, { ...recentShot, by_dest: { '필리핀': { entry_date: '2026-09-20', departure_date: '2026-09-20' } } }]) {
+  assert.equal(validatePhEntryDate('2027-01-15', { data, destination: '필리핀', departureDate: '2026-09-20' }), null)
+}
+assert(validatePhEntryDate('2026-09-20', { data: { birth_date: '2025-01-01', rabies_dates: [{ date: '2026-09-10' }] }, destination: '필리핀', departureDate: null }), 'Old-rule dates keep the old 21-day block')
+// 왕복은 귀국용 원본 안내가 함께 나온다.
+const titerDoc = (trip: string) => resolveRequiredDocs('필리핀', { ...row, data: { ...row.data, trip_type: { '필리핀': trip } } } as unknown as CaseRow)?.find(d => d.id === 'ph-rabies-titer-result')?.description ?? ''
+assert(titerDoc('round').includes('한국 귀국') && titerDoc('round').includes('0.5 IU/mL'))
+assert(titerDoc('one_way').includes('0.5 IU/mL') && !titerDoc('one_way').includes('한국 귀국'))
 const checks = getChecksForCountry('philippines')
 const check = (id: string, test = row) => checks.find(c => c.id === id)!.run!({ caseRow: test, destination: '필리핀' })
 for (const c of checks.filter(c => c.id.startsWith('ph.new-'))) assert(c.run!({ caseRow: row, destination: '필리핀' }).ok, c.id)

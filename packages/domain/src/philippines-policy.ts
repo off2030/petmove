@@ -58,7 +58,9 @@ export function philippinesPolicy(row: Pick<CaseRow, 'data' | 'destination' | 'd
   // A January trip can still receive a grandfathered permit in December.
   // Show the new preparation requirements provisionally until application/approval is known.
   if (travel >= PH_RULES_START && today < PH_RULES_START) return 'review'
-  return travel >= PH_RULES_START || today >= PH_RULES_START ? '2027' : 'legacy'
+  // A trip dated before the cutover happened under the old rules, even when its permit was never recorded.
+  // Only undated trips depend on today.
+  return (travel || today) >= PH_RULES_START ? '2027' : 'legacy'
 }
 export function usesPh2027(row: Pick<CaseRow, 'data' | 'destination' | 'departure_date' | 'updated_at'>, destination?: string | null): boolean {
   return isPhilippines(destination ?? row.destination) && philippinesPolicy(row, destination) !== 'legacy'

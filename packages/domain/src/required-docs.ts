@@ -2007,13 +2007,15 @@ export function resolveRequiredDocs(
   // 큐레이션 spec(일본·태국·필리핀·EU 패밀리)이 없으면 기본 [별지25] 로 폴백 — 모든 목적지가
   // 최소 1건의 필수 서류를 갖는다('서류 목록 없음' 케이스 제거).
   let allSpecs = SPECS[destination] ?? (keyForDocs ? SPECS_BY_KEY[keyForDocs] : undefined) ?? DEFAULT_SPECS
+  const tripType = getTripType((caseRow.data ?? {}) as Record<string, unknown>, destination)
   if (usesPh2027(caseRow, destination)) {
-    allSpecs = allSpecs.map(spec => spec.id === 'ph-rabies-titer-result' ? { ...spec, roundTripOnly: false, description: 'SPSIC 신청과 필리핀 입국에 필요한 인정기관 RNATT 결과지예요. 0.5 IU/mL 이상이어야 해요.' } : spec)
+    // 왕복은 같은 결과지를 한국 귀국 때도 쓴다 — 필리핀용 설명만 남기면 원본 지참 안내가 사라진다.
+    const returnNote = tripType === 'round' ? '\n\n한국 귀국 때 반드시 원본이 필요해요. 귀국용 유효기간은 2년이에요.' : ''
+    allSpecs = allSpecs.map(spec => spec.id === 'ph-rabies-titer-result' ? { ...spec, roundTripOnly: false, description: `SPSIC 신청과 필리핀 입국에 필요한 인정기관 RNATT 결과지예요. 0.5 IU/mL 이상이어야 해요.${returnNote}` } : spec)
     allSpecs = [...allSpecs, { id: 'ph-form1', name: 'Form 1 (접종·항체검사·구충 증명서)', source: '담당 수의사 및 정부 확인', kind: 'manual', group: 'quarantine', description: '동물마다 한 장씩 작성하고 정부 확인을 받은 뒤 SPSIC 신청 시 제출하세요. 정부 검역증명서는 별도로 필요해요.' }]
   }
   // 왕복 전용 서류(예: 한국 귀국용 항체 검사 결과지)는 편도 케이스에서 제외 —
   // 목록·vet-visit 완료 게이트 양쪽에서 빠진다.
-  const tripType = getTripType((caseRow.data ?? {}) as Record<string, unknown>, destination)
   const species = buildCaseJourneyContext(caseRow).species
   const caseData = (caseRow.data ?? {}) as Record<string, unknown>
   const birth =
