@@ -154,7 +154,6 @@ html:has(.pg-demo .destination-picker){scroll-behavior:auto}
     .sf .sf-row{margin:0}
     .sf .sf-nav,.sf .sf-legal,.sf .sf-bottom{grid-column:1/-1}
     .sf .sf-nav{gap:6px 22px}
-    .sf .sf-nav a{padding:5px 0}
     .sf .sf-nav + .sf-row{grid-area:1/2;justify-self:end;gap:6px 12px;font-size:12.5px}
     .sf .sf-bottom{margin:2px 0 0}
   }
@@ -179,15 +178,17 @@ html:has(.pg-demo .destination-picker){scroll-behavior:auto}
   }
 }
 
-/* 공통 윗줄(demo-shell.tsx) — 데모의 모든 페이지 위에 붙어 있다. */
-.demo-top{position:sticky;top:0;z-index:20}
-.pg-demo.demo-top{
-  .lbh-right{gap:24px}
+/* 상단과 푸터의 공통 메뉴 */
+:is(.pg-demo.demo-top, .pg-demo footer.sf .sf-nav){
   .lbh-link{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:600;
     color:var(--ink);white-space:nowrap}
   .lbh-link:hover{color:var(--accent-ink)}
-  .lbh-me,.lbh-dme{border-radius:12px}
+  .lbh-me,.lbh-dme{color:#fff;font-weight:700;border-radius:12px}
   .lbh-me:hover,.lbh-dme:hover{background:var(--accent-ink)}
+}
+.pg-demo.demo-top{
+  position:sticky;top:0;z-index:20;
+  .lbh-right{gap:24px}
   @media(max-width:759px){
     .lbh-in{gap:8px}
     .lbh-right{gap:6px}

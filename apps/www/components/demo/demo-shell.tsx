@@ -11,7 +11,7 @@ import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { LogoMark } from '@/components/logo-mark'
 import { DEMO_MY_URL, DEMO_URL } from '@/lib/lab-links'
-import { CONTACT } from '@/lib/site-data'
+import { DemoConsultLink, DemoMenuLinks } from './demo-menu-links'
 
 export function DemoShell({ children }: { children: React.ReactNode }) {
   const [drawer, setDrawer] = useState(false)
@@ -40,11 +40,6 @@ export function DemoShell({ children }: { children: React.ReactNode }) {
     }
   }, [drawer])
 
-  const consultLink = (className: string) => (
-    <a className={className} href={CONTACT.kakao} target="_blank" rel="noopener noreferrer"
-      aria-label="카카오톡 상담하기 (새 창)">상담하기</a>
-  )
-
   return (
     <>
       <div className="pg-lab pg-labx pg-demo demo-top">
@@ -55,9 +50,7 @@ export function DemoShell({ children }: { children: React.ReactNode }) {
               <span>펫무브</span>
             </Link>
             <nav className="lbh-right" aria-label="주 메뉴">
-              <Link href="/lab/demo/guide/#top" className="lbh-link lbh-guide">가이드</Link>
-              <Link href={DEMO_MY_URL} className="lbh-link">내 여정</Link>
-              {consultLink('lbh-me')}
+              <DemoMenuLinks />
               <button ref={openButton} aria-expanded={drawer} aria-controls="demo-drawer" className="lbh-burger" aria-label="메뉴" onClick={() => setDrawer(true)}>
                 <i className="ti ti-menu-2" />
               </button>
@@ -80,7 +73,7 @@ export function DemoShell({ children }: { children: React.ReactNode }) {
             <Link href={DEMO_MY_URL}>내 여정</Link>
             <Link href="/lab/demo/contact/">문의 및 예약</Link>
           </nav>
-          {consultLink('lbh-dme')}
+          <DemoConsultLink className="lbh-dme" />
         </aside>
       </div>
 

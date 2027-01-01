@@ -13,13 +13,12 @@ import { LabFooter } from '@/components/lab/lab-chrome'
 import { destinationLabel, destinationSearch, savedSearch } from '@/lib/demo-plan'
 import { demoSchedule, formatDay, belowEstimate } from '@/lib/demo-schedule'
 import type { demoFacts } from '@/lib/demo-facts'
-import { DEMO_MY_URL } from '@/lib/lab-links'
+import { DEMO_URL } from '@/lib/lab-links'
 import { useToday } from '@/lib/lab-quick-answer'
 import { COUNTRIES, REVIEWS, CONTACT } from '@/lib/site-data'
 import type { Species } from '@/lib/lab-home-data'
 import { carePrice, demoPeriod, CLINIC } from '@/lib/demo-data'
 
-const HOME = '/lab/demo/'
 const YEARS = new Date().getFullYear() - 2006
 const guideHref = (slug: string) => `/lab/demo/docs/${slug}-pet-travel-guide/`
 const estimatedPeriod = (period: string) => '약 ' + period.replace(/^(최소|약)\s*/, '')
@@ -551,7 +550,7 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
         </div>
       </section>
 
-      <LabFooter home={HOME} my={DEMO_MY_URL} />
+      <LabFooter home={DEMO_URL} />
     </div>
   )
 }

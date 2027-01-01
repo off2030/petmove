@@ -10,7 +10,7 @@
 //   · 앱 받기는 서랍 맨 아래 보조 링크로만 남긴다
 // 공개 헤더(site-header.tsx)는 건드리지 않는다 — 시안이 확정되면 그때 옮긴다.
 import { useState } from 'react'
-import Link from 'next/link'
+import { DemoMenuLinks } from '@/components/demo/demo-menu-links'
 import { LogoMark } from '@/components/logo-mark'
 import { AppLink } from '@/components/app-link'
 import { APP_URL, DEMO_URL } from '@/lib/lab-links'
@@ -96,12 +96,8 @@ export function LabHeader({ home }: { home: string }) {
   )
 }
 
-/** 푸터 — 공개 푸터(site-footer.tsx)와 같은 뼈대, 메뉴 이름만 상단 줄과 맞춘다. */
-/**
- * my — '내 여정'이 가는 곳. 시안 (가)·(나)는 웹앱 주소 그대로, 개편 데모는 데모 안의
- * 내 여정(/lab/demo/my/)으로 넘긴다(같은 틀 안이라 Link 로 — 틀이 다시 뜨지 않게).
- */
-export function LabFooter({ home, my }: { home: string; my?: string }) {
+/** 개편 데모는 상단과 같은 메뉴를 쓰고, 비교 시안은 기존 웹앱으로 연결한다. */
+export function LabFooter({ home }: { home: string }) {
   return (
     <footer className="sf">
       <div className="container">
@@ -110,10 +106,14 @@ export function LabFooter({ home, my }: { home: string; my?: string }) {
           <span>펫무브</span>
         </a>
         <nav className="sf-row sf-nav" aria-label="푸터">
-          <a href={my ? home+'guide/' : '/guide/'}>가이드</a>
-          <a href={my ? home+'#service' : '#service'}>맡기기</a>
-          <a href={my ? home+'contact/' : '/contact/'}>문의</a>
-          {my ? <Link href={my}>내 여정</Link> : <a href={APP_URL}>내 여정</a>}
+          {home === DEMO_URL ? <DemoMenuLinks /> : (
+            <>
+              <a href="/guide/">가이드</a>
+              <a href="#service">맡기기</a>
+              <a href="/contact/">문의</a>
+              <a href={APP_URL}>내 여정</a>
+            </>
+          )}
         </nav>
         <div className="sf-row">
           <a href="https://blog.naver.com/petmove" target="_blank" rel="noopener" className="sf-blog">
