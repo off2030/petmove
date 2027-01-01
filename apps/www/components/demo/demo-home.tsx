@@ -453,7 +453,7 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
         <div className="container care">
           <div className="care-intro">
             <h2 id="service-title">출국 준비, <br />이렇게 도와드려요</h2>
-            <p>목적지와 출국 예정일을 알려주세요. <br />필요한 준비 절차와 예상 비용을 안내해 드릴게요.</p>
+            <p>어떤 서비스가 적합할지 고민되시나요? <br />펫무브에 편하게 문의해 주세요.</p>
           </div>
 
           <div className="care-options">
