@@ -41,10 +41,10 @@ const demoReviews = [
     const text = review.text.replace('안났었는데', '안 났었는데')
     return text.includes(permitExcerpt) ? { ...review, text, excerpt: permitExcerpt } : review
   }),
-  // 카카오톡으로 받은 후기를 줄인 글. 보호자·동물 이름은 싣지 않는다.
+  // 서비스 화면의 일본 후기와 같은 익명 표기를 사용한다.
   {
-    name: '보호자님',
-    meta: '일본 여행',
+    name: '유○하님',
+    meta: '노을이 · 일본',
     excerpt: '서류를 워낙 완벽하게 준비해 주신 덕분에 아무 문제 없이 통과할 수 있었습니다.',
     text: '일본 검역이 깐깐하다고 들어서 솔직히 긴장을 많이 했습니다. 그런데 원장님께서 서류를 워낙 완벽하게 준비해 주신 덕분에 아무 문제 없이 통과할 수 있었습니다. 숫자 하나, 항목 하나까지 세심하게 확인하는데, 작은 빈틈도 없으니 일본 측에서도 친절하게 절차를 진행해 주더군요. 꼼꼼하게 챙겨주신 덕분에 즐겁게 여행하고 좋은 추억을 만들었습니다. 진심으로 감사드립니다.',
   },
@@ -52,15 +52,12 @@ const demoReviews = [
 
 function PetCollage() {
   return (
-    <div id="pets">
-      <div className="sec-head"><h2>펫무브와 함께한 아이들</h2></div>
-      <div className="pet-collage">
-        {PETS.map(pet => (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img key={pet.photo} src={`/lab/demo/photos/${pet.photo}/`} alt={pet.alt} loading="lazy"
-            style={{ objectPosition: pet.position }} />
-        ))}
-      </div>
+    <div className="pet-collage">
+      {PETS.map(pet => (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img key={pet.photo} src={`/lab/demo/photos/${pet.photo}/`} alt={pet.alt} loading="lazy"
+          style={{ objectPosition: pet.position }} />
+      ))}
     </div>
   )
 }
@@ -525,11 +522,11 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
         </div>
       </section>
 
-      <section className="lsec stories" aria-label="여행 사진과 보호자 후기">
-        <div className="container">
+      <section className="lsec stories" aria-labelledby="pets-title">
+        <div className="container" id="pets">
+          <div className="sec-head"><h2 id="pets-title">펫무브와 함께한 아이들</h2></div>
           <PetCollage />
-          <div className="dreviews">
-            <div className="sec-head"><h2>보호자들이 전해온 이야기</h2></div>
+          <div className="dreviews" role="group" aria-label="보호자 후기">
             {demoReviews.map(r => (
               <details className="drev" key={r.meta}>
                 <summary>
@@ -538,7 +535,7 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
                   <i className="ti ti-chevron-right" aria-hidden="true" />
                 </summary>
                 <p>{r.text}</p>
-                <div className="drev-by">{r.name} · 카카오톡</div>
+                <div className="drev-by">{r.name}</div>
               </details>
             ))}
           </div>
