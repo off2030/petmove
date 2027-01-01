@@ -103,8 +103,7 @@ html:has(.pg-demo .destination-picker){scroll-behavior:auto}
   .clinic h2{font-size:23px;line-height:1.28;margin:0;letter-spacing:-.035em}
   .clinic-p{font-size:15px;color:#3d586b;line-height:1.65;margin:14px 0 19px}
   .clinic-bio{border-top:1px solid #d0e2ef;padding-top:18px}
-  .clinic-bio strong{font-size:20px;margin-right:8px}
-  .clinic-bio span{display:block;margin-top:5px;font-size:14px;color:#416072}
+  .clinic-bio strong{font-size:20px}
   .clinic-bio p{color:#37516a;font-size:14px;line-height:1.62;margin:9px 0}
   .clinic-links{display:flex;flex-wrap:wrap;gap:0 20px}
   .clinic-links :is(a,button){display:inline-flex;align-items:center;gap:3px;background:none;padding:0;border:0;cursor:pointer;
@@ -142,7 +141,6 @@ html:has(.pg-demo .destination-picker){scroll-behavior:auto}
     .stories .container{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(30px,5vw,64px);align-items:start}
     .stories .sec-head{grid-column:1/-1;min-height:38px;align-items:center}
     .pet-collage{aspect-ratio:4/3;gap:6px}
-    .clinic-bio span{display:inline;font-size:15px}
     .clinic-bio p,.clinic-links :is(a,button){font-size:15px}
     .clinic h2{font-size:24px}
     .consult .container{flex-direction:row;gap:32px}

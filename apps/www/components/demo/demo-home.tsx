@@ -490,14 +490,18 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
         <div className="container clinic">
           <div className="clinic-copy">
             <div className="dkick">{CLINIC.name} · 2006년 개원</div>
-            <h2 id="clinic-title">반려동물의 출국 준비,<br />수의사가 직접 챙깁니다</h2>
+            <h2 id="clinic-title">접종 기록부터 검역 서류까지<br />수의사가 직접 챙겨요</h2>
             <p className="clinic-p">
-              먼저 접종 기록과 출국일을 살펴봅니다. 이미 마친 검사와 앞으로 필요한 검사를 구분하고, 목적지에 맞춰 진료 일정과 서류를 함께 준비합니다.
+              나라마다 필요한 예방접종과 검사가 달라요.<br />
+              지금까지의 진료 기록을 살펴보고 출국일에 맞춰 남은 일정을 함께 정해요.
             </p>
             <div className="clinic-bio">
               <strong>이진원 대표원장</strong>
-              <span>펫무브 동물검역 컨설턴트</span>
-              <p>서울대학교 수의과대학 학사·석사<br />전 서울대학교 수의과대학 동물병원 내과 팀장</p>
+              <p>
+                서울대학교 수의과대학 학사·석사<br />
+                전 서울대학교 수의과대학 동물병원 내과 팀장<br />
+                현 펫무브 동물검역 컨설턴트
+              </p>
               <div className="clinic-links">
                 <button type="button" aria-expanded={showClinic} aria-controls="clinic-info" onClick={() => setShowClinic(!showClinic)}>
                   병원 위치 및 상담 안내 <i className={showClinic ? 'ti ti-chevron-up' : 'ti ti-chevron-right'} aria-hidden="true" />
