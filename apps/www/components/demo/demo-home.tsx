@@ -499,9 +499,6 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
               <span>펫무브 동물검역 컨설턴트</span>
               <p>서울대학교 수의과대학 학사·석사<br />전 서울대학교 수의과대학 동물병원 내과 팀장</p>
               <div className="clinic-links">
-                <a href="https://blog.naver.com/elvmc/221335007976" target="_blank" rel="noopener noreferrer">
-                  의료진 소개 <i className="ti ti-chevron-right" aria-hidden="true" />
-                </a>
                 <button type="button" aria-expanded={showClinic} aria-controls="clinic-info" onClick={() => setShowClinic(!showClinic)}>
                   병원 위치 및 상담 안내 <i className={showClinic ? 'ti ti-chevron-up' : 'ti ti-chevron-right'} aria-hidden="true" />
                 </button>
