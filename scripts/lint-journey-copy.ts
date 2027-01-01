@@ -35,6 +35,13 @@ import { resolveRequiredDocs } from '../packages/domain/src/required-docs'
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const GOLDEN = path.join(__dirname, 'journey-copy.snapshot.txt')
 
+/**
+ * 기준 시각 고정 — 필리핀처럼 시행일에 규정이 갈리는 목적지는 '오늘'을 본다. 실제 시각을 쓰면
+ * 코드가 그대로여도 날짜가 바뀌는 순간 이 검사가 깨진다(2027-01-01 필리핀 신규정에서 발생).
+ * 새 규정의 시행일이 더 뒤에 생기면 여기를 그날로 옮기고 골든을 재생성한다.
+ */
+Date.now = () => Date.parse('2027-01-01T00:00:00Z')
+
 // 스냅샷 대상 목적지 키 = '기본(override 없음)' + override 가 정의된 모든 목적지.
 // override 없는 목적지(싱가포르·호주·말레이시아 등)는 전부 base 와 동일하므로 '기본' 블록이
 // 대표한다. 새 override 목적지를 추가하면 여기 자동 포함된다(별도 명단 관리 불필요).

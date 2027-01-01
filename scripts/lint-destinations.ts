@@ -50,6 +50,13 @@ import { DESTINATION_SCOPED_FIELD_KEYS } from '../packages/domain/src/destinatio
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const GOLDEN = path.join(__dirname, 'destinations.snapshot.txt')
 
+/**
+ * 기준 시각 고정 — 필리핀처럼 시행일에 규정이 갈리는 목적지는 '오늘'을 본다. 실제 시각을 쓰면
+ * 코드가 그대로여도 날짜가 바뀌는 순간 이 검사가 깨진다(2027-01-01 필리핀 신규정에서 발생).
+ * 새 규정의 시행일이 더 뒤에 생기면 여기를 그날로 옮기고 골든을 재생성한다.
+ */
+Date.now = () => Date.parse('2027-01-01T00:00:00Z')
+
 /** 목적지 키 → 대표 한글 토큰(첫 keyword). 카드·서류는 토큰 기준으로 해석된다. */
 function tokenFor(key: string): string {
   const kw = DESTINATION_OVERRIDES[key]?.keywords ?? []
@@ -59,18 +66,19 @@ function tokenFor(key: string): string {
 
 /** 스냅샷용 케이스 — 날짜는 고정값(오늘 의존 금지: 스냅샷이 매일 바뀌면 못 쓴다). */
 function makeCase(token: string, species: 'dog' | 'cat', trip: 'round' | 'one_way') {
+  // 기준 시각(2027-01-01) 이후 여행 — 시행일로 규정이 갈리는 목적지도 현행 규정을 찍는다.
   return {
     id: 'snapshot',
     destination: token,
     species,
     pet_name: null,
-    departure_date: '2026-06-01',
+    departure_date: '2027-06-01',
     data: {
       species,
       birth_date: '2024-01-01',
       trip_type: { [token]: trip },
-      entry_date: '2026-06-01',
-      ...(trip === 'round' ? { return_date: '2026-07-01' } : {}),
+      entry_date: '2027-06-01',
+      ...(trip === 'round' ? { return_date: '2027-07-01' } : {}),
     },
   } as never
 }

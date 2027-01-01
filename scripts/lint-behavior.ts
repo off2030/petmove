@@ -701,7 +701,9 @@ function build(): string {
   return out.join('\n').replace(/\s+$/, '') + '\n'
 }
 
-const snapshot = build()
+// 입력불가·노출 카드·서류까지 전부 같은 기준 시각으로 태운다. 일부만 고정하면 시행일로 규정이
+// 갈리는 목적지(필리핀 2027-01-01)에서 층마다 다른 규정이 찍힌다.
+const snapshot = withFrozenNow(build)
 if (process.argv.includes('--write')) {
   writeFileSync(GOLDEN, snapshot, 'utf-8')
   console.log(`✓ behavior 스냅샷 재생성: ${GOLDEN}`)
