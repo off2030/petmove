@@ -182,20 +182,23 @@ html:has(.pg-demo .destination-picker){scroll-behavior:auto}
 /* 공통 윗줄(demo-shell.tsx) — 데모의 모든 페이지 위에 붙어 있다. */
 .demo-top{position:sticky;top:0;z-index:20}
 .pg-demo.demo-top{
-  .lbh-journey{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:600;
-    padding:0 6px;color:var(--ink);white-space:nowrap}
-  .lbh-journey:hover{color:var(--accent-ink)}
+  .lbh-right{gap:24px}
+  .lbh-link{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:600;
+    color:var(--ink);white-space:nowrap}
+  .lbh-link:hover{color:var(--accent-ink)}
   .lbh-me,.lbh-dme{border-radius:12px}
   .lbh-me:hover,.lbh-dme:hover{background:var(--accent-ink)}
   @media(max-width:759px){
     .lbh-in{gap:8px}
     .lbh-right{gap:6px}
+    .lbh-link{padding-inline:6px}
+    .lbh-guide{display:none}
     .lbh-me{padding:0 13px}
   }
   @media(max-width:359px){
     .lbh-in{padding-inline:12px}
     .lbh-right{gap:4px}
-    .lbh-journey{padding-inline:3px}
+    .lbh-link{padding-inline:3px}
   }
 }
 

@@ -54,16 +54,14 @@ export function DemoShell({ children }: { children: React.ReactNode }) {
               <LogoMark />
               <span>펫무브</span>
             </Link>
-            <nav className="lbh-nav" aria-label="주 메뉴">
-              <Link href="/lab/demo/guide/#top">가이드</Link>
-            </nav>
-            <span className="lbh-right">
-              <Link href={DEMO_MY_URL} className="lbh-journey">내 여정</Link>
+            <nav className="lbh-right" aria-label="주 메뉴">
+              <Link href="/lab/demo/guide/#top" className="lbh-link lbh-guide">가이드</Link>
+              <Link href={DEMO_MY_URL} className="lbh-link">내 여정</Link>
               {consultLink('lbh-me')}
               <button ref={openButton} aria-expanded={drawer} aria-controls="demo-drawer" className="lbh-burger" aria-label="메뉴" onClick={() => setDrawer(true)}>
                 <i className="ti ti-menu-2" />
               </button>
-            </span>
+            </nav>
           </div>
         </header>
         <div className={`lbh-ov${drawer ? ' open' : ''}`} onClick={() => setDrawer(false)} />
