@@ -65,7 +65,7 @@ export function destinationSearch<T extends { slug: string; ko: string; isEU: bo
         : names.filter(n => n.terms.some(term => term.startsWith(q))).map(n => n.country)
       const exact = !isUS && !isEU && !isEurope && suggestions.length === 1
         && names.some(n => n.country === suggestions[0] && n.terms.includes(q))
-      return { suggestions, isUS, isEurope, isEU, exact }
+      return { suggestions, isUS, exact }
     },
   }
 }

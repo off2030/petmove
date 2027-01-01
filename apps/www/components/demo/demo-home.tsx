@@ -159,7 +159,7 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
   const list = useRef<HTMLDivElement>(null)
   const destinations = useMemo(() => destinationSearch(facts), [facts])
   const fact = destinations.bySlug(selectedSlug)
-  const { suggestions, isUS, isEurope, isEU, exact } = destinations.lookup(query)
+  const { suggestions, exact } = destinations.lookup(query)
   const expanded = open && suggestions.length > 0
   useEffect(() => {
     if (!expanded || !list.current) return
@@ -242,10 +242,7 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
         <div className="container">
           <link rel="preload" as="image" href="/img/demo-airport.webp" fetchPriority="high" />
           <div className="dhero">
-            <div className="dhero-copy" onBlur={e => {
-              // 목록을 접을 때 아래 버튼이 이동하므로 같은 폼 안에서는 클릭을 먼저 처리한다.
-              if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false)
-            }}>
+            <div className="dhero-copy">
               <span className="eyebrow">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9"
                   strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -259,7 +256,9 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
               <div className="dhero-photo" role="img" aria-label="공항에서 보호자와 함께 출국을 기다리는 반려견" />
 
               <div className="qbox" ref={searchBox}>
-                <div className="destination-picker">
+                <div className="destination-picker" onBlur={e => {
+                  if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false)
+                }}>
                   <div className="qsearch">
                     <i className="ti ti-search" aria-hidden="true" />
                     <input
@@ -316,9 +315,7 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
                     )}
                   </div>
                   {expanded && (
-                    <div className={isUS ? 'destination-menu us-options' : 'destination-menu'}>
-                      {isUS && <p>미국 내 도착 지역을 선택해 주세요.</p>}
-                      {(isEurope || isEU) && <p>{isEU ? '유럽연합(EU)' : '유럽'} {suggestions.length}개국 중 도착할 나라를 선택해 주세요.</p>}
+                    <div className="destination-menu">
                       <div role="listbox" id="destination-list" aria-label="등록된 목적지" ref={list}>
                         {suggestions.map((country, i) => (
                           <button type="button" role="option" tabIndex={-1} key={country.slug}
@@ -330,8 +327,8 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
                       </div>
                     </div>
                   )}
-                  {query.trim() && !suggestions.length && (
-                    <p className="nohit" role="status">목록에 없는 목적지예요. 나라나 지역 이름으로 검색해 주세요.</p>
+                  {open && query.trim() && !suggestions.length && (
+                    <p className="destination-menu nohit" role="status">목록에 없는 목적지예요. 나라나 지역 이름으로 검색해 주세요.</p>
                   )}
                 </div>
                 <div className="qopts">

@@ -215,10 +215,10 @@ html:has(.pg-demo .destination-picker){scroll-behavior:auto}
   .ans-t .tag{border-radius:8px}
   .btn-main,.btn-line{border-radius:12px}
   /* 사진의 높이는 검색 영역으로만 정한다. 검색 결과는 아래에 따로 이어진다. */
-  .lhero{padding:0;overflow:clip;background:#edf6fc}
+  .lhero{padding:0;overflow-x:clip;background:#edf6fc}
   .lhero:has(.danswer){padding-bottom:30px}
-  /* 검색창의 시작 위치를 고정하고 목록이 열릴 때 아래로만 늘린다. */
-  .dhero{position:relative;isolation:isolate;display:flex;align-items:flex-start;
+  /* 검색 목록은 아래 칸과 다음 구역 위에 겹쳐 뜬다. */
+  .dhero{position:relative;z-index:1;isolation:isolate;display:flex;align-items:flex-start;
     min-height:clamp(524px,39vw,678px);padding:clamp(58px,19.5vw - 208px,131px) 0 48px}
   .dhero-copy{width:min(41vw,534px)}
   .dhero-photo{position:absolute;inset:0 auto 0 50%;width:100vw;transform:translateX(-50%);z-index:-1;
@@ -233,16 +233,15 @@ html:has(.pg-demo .destination-picker){scroll-behavior:auto}
     flex-direction:column;align-items:stretch;max-width:none;scroll-margin-top:76px}
   .qbox:focus-within{box-shadow:0 0 0 2px #2685bc,0 8px 24px #143c6012}
   .qsearch{flex:none}
-  .destination-menu{margin-top:8px;background:#fff;border:1px solid #c6ddec;border-radius:12px;padding:4px}
-  .destination-menu p{margin:5px 10px;color:#476178;font-size:13px}
+  .destination-picker{position:relative}
+  .destination-menu{position:absolute;inset:calc(100% + 6px) 0 auto;z-index:3;background:#fff;
+    border:1px solid #c6ddec;border-radius:12px;box-shadow:0 10px 28px #153c5733;padding:4px}
   .destination-menu [role=listbox]{max-height:220px;overflow-y:auto;overscroll-behavior:contain;
     scroll-snap-type:y proximity;scrollbar-width:thin;scrollbar-color:#a4c3d6 transparent}
-  .destination-menu.us-options [role=listbox]{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:4px}
-  .destination-menu.us-options button{padding:8px 0;text-align:center;background:#eef6fc;font-size:15px}
   .destination-menu button{display:block;width:100%;text-align:left;font:inherit;font-size:16px;
     color:#143247;padding:0 12px;height:44px;cursor:pointer;border:0;border-radius:8px;background:white;scroll-snap-align:start}
   .destination-menu button:is(:hover,[aria-selected=true]){background:#006ca6;color:#fff}
-  .destination-picker .nohit{margin:8px 5px 2px}
+  .destination-picker .nohit{margin:0;padding:12px 14px}
   .qopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   .qopts .seg button{flex:1;white-space:nowrap;padding-inline:4px;min-height:38px}
   .qopts .seg button:disabled{opacity:.45;cursor:not-allowed}
