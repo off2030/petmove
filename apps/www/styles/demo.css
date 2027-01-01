@@ -182,7 +182,6 @@ html:has(.pg-demo .destination-picker){scroll-behavior:auto}
 /* 공통 윗줄(demo-shell.tsx) — 데모의 모든 페이지 위에 붙어 있다. */
 .demo-top{position:sticky;top:0;z-index:20}
 .pg-demo.demo-top{
-  .lbh-nav a.on{color:var(--ink);font-weight:700}
   .lbh-journey{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:600;
     padding:0 6px;color:var(--ink);white-space:nowrap}
   .lbh-journey:hover{color:var(--accent-ink)}

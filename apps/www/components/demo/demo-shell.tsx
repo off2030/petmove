@@ -9,16 +9,11 @@
 //    앱을 끼워 넣는 것이 아니라 이 사이트의 페이지라, 데이터와 저장도 이 사이트에서 직접 한다.
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
 import { LogoMark } from '@/components/logo-mark'
-import { DEMO_MY_URL, DEMO_URL, MY_BASE } from '@/lib/lab-links'
+import { DEMO_MY_URL, DEMO_URL } from '@/lib/lab-links'
 import { CONTACT } from '@/lib/site-data'
 
 export function DemoShell({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname()
-  const onMy = pathname === MY_BASE || pathname.startsWith(`${MY_BASE}/`)
-  // 내 여정 안의 맡기기 화면인지 — 윗줄에서 '맡기기' / '내 여정' 중 어디를 켤지.
-  const inServices = onMy && /^\/services\/?$/.test(pathname.slice(MY_BASE.length))
   const [drawer, setDrawer] = useState(false)
   const openButton = useRef<HTMLButtonElement>(null)
   const drawerEl = useRef<HTMLElement>(null)
@@ -45,14 +40,6 @@ export function DemoShell({ children }: { children: React.ReactNode }) {
     }
   }, [drawer])
 
-  // 맡기기 — 내 여정 안에서는 고객 화면의 맡기기(내 일정 기준 비용·신청), 밖에서는 홈의 소개 구역.
-  const servicesLink = onMy ? (
-    <Link href={`${MY_BASE}/services/`} className={inServices ? 'on' : undefined}>
-      맡기기
-    </Link>
-  ) : (
-    <Link href="/lab/demo/#service">맡기기</Link>
-  )
   const consultLink = (className: string) => (
     <a className={className} href={CONTACT.kakao} target="_blank" rel="noopener noreferrer"
       aria-label="카카오톡 상담하기 (새 창)">상담하기</a>
@@ -69,8 +56,6 @@ export function DemoShell({ children }: { children: React.ReactNode }) {
             </Link>
             <nav className="lbh-nav" aria-label="주 메뉴">
               <Link href="/lab/demo/guide/#top">가이드</Link>
-              {servicesLink}
-              <Link href="/lab/demo/#clinic">병원 소개</Link>
             </nav>
             <span className="lbh-right">
               <Link href={DEMO_MY_URL} className="lbh-journey">내 여정</Link>
@@ -94,8 +79,6 @@ export function DemoShell({ children }: { children: React.ReactNode }) {
           <nav className="lbh-dnav">
             <Link href={DEMO_URL}>홈</Link>
             <Link href="/lab/demo/guide/#top">가이드</Link>
-            {servicesLink}
-            <Link href="/lab/demo/#clinic">병원 소개</Link>
             <Link href={DEMO_MY_URL}>내 여정</Link>
             <Link href="/lab/demo/contact/">문의 및 예약</Link>
           </nav>
