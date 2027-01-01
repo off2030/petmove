@@ -106,7 +106,7 @@ export function LabFooter({ home }: { home: string }) {
           <span>펫무브</span>
         </a>
         <nav className="sf-row sf-nav" aria-label="푸터">
-          {home === DEMO_URL ? <DemoMenuLinks /> : (
+          {home === DEMO_URL ? <DemoMenuLinks footer /> : (
             <>
               <a href="/guide/">가이드</a>
               <a href="#service">맡기기</a>

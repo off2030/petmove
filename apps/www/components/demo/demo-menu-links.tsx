@@ -10,12 +10,12 @@ export function DemoConsultLink({ className }: { className: string }) {
 }
 
 /** 데모 상단과 푸터에서 같은 순서와 주소를 사용한다. */
-export function DemoMenuLinks() {
+export function DemoMenuLinks({ footer = false }: { footer?: boolean }) {
   return (
     <>
       <Link href={`${DEMO_URL}guide/#top`} className="lbh-link lbh-guide">가이드</Link>
       <Link href={DEMO_MY_URL} className="lbh-link">내 여정</Link>
-      <DemoConsultLink className="lbh-me" />
+      <DemoConsultLink className={footer ? 'lbh-link' : 'lbh-me'} />
     </>
   )
 }
