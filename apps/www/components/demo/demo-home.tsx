@@ -36,10 +36,19 @@ const PETS = [
 
 // 공개 홈과 공유하는 후기 원문에서 데모에 보여 줄 문장만 고른다.
 const permitExcerpt = '수입허가서 발급이랑 접종 스케줄 짜는 건 저 혼자선 도저히 엄두가 안 났었는데, 덕분에 마음이 든든했습니다.'
-const demoReviews = REVIEWS.map(review => {
-  const text = review.text.replace('안났었는데', '안 났었는데')
-  return text.includes(permitExcerpt) ? { ...review, text, excerpt: permitExcerpt } : review
-})
+const demoReviews = [
+  ...REVIEWS.map(review => {
+    const text = review.text.replace('안났었는데', '안 났었는데')
+    return text.includes(permitExcerpt) ? { ...review, text, excerpt: permitExcerpt } : review
+  }),
+  // 카카오톡으로 받은 후기를 줄인 글. 보호자·동물 이름은 싣지 않는다.
+  {
+    name: '보호자님',
+    meta: '일본 여행',
+    excerpt: '서류를 워낙 완벽하게 준비해 주신 덕분에 아무 문제 없이 통과할 수 있었습니다.',
+    text: '일본 검역이 깐깐하다고 들어서 솔직히 긴장을 많이 했습니다. 그런데 원장님께서 서류를 워낙 완벽하게 준비해 주신 덕분에 아무 문제 없이 통과할 수 있었습니다. 숫자 하나, 항목 하나까지 세심하게 확인하는데, 작은 빈틈도 없으니 일본 측에서도 친절하게 절차를 진행해 주더군요. 꼼꼼하게 챙겨주신 덕분에 즐겁게 여행하고 좋은 추억을 만들었습니다. 진심으로 감사드립니다.',
+  },
+]
 
 function PetCollage() {
   return (
