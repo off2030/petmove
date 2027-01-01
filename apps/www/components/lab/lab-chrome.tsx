@@ -136,7 +136,7 @@ export function LabFooter({ home, my }: { home: string; my?: string }) {
         </div>
         <div className="sf-bottom">
           <span>사업자등록번호 124-18-42859</span>
-          <span>© 2026 펫무브 · 콘텐츠의 무단 전재·복제·배포를 금합니다</span>
+          <span suppressHydrationWarning>© {new Date().getFullYear()} 펫무브 · 콘텐츠의 무단 전재·복제·배포를 금합니다</span>
         </div>
       </div>
     </footer>
