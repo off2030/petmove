@@ -492,10 +492,10 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
         <div className="container clinic">
           <div className="clinic-copy">
             <div className="dkick">{CLINIC.name}</div>
-            <h2 id="clinic-title">접종 기록부터 검역 서류까지<br />수의사가 직접 챙겨요</h2>
+            <h2 id="clinic-title">접종부터 서류까지<br />수의사가 직접 챙겨요</h2>
             <p className="clinic-p">
-              나라마다 필요한 예방접종과 검사가 달라요.<br />
-              지금까지의 진료 기록을 살펴보고 출국일에 맞춰 남은 일정을 함께 정해요.
+              <strong>반려동물 해외 출국 준비 21년</strong><br />
+              풍부한 경험을 갖춘 수의사가 함께해요.
             </p>
             <div className="clinic-bio">
               <strong>이진원 대표원장</strong>
