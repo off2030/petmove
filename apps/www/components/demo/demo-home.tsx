@@ -98,8 +98,9 @@ function ResultHeading({ country, species, oneWayOnly, minDays, period, left }: 
   period?: string
   left: number | null
 }) {
-  // 안내용 범위와 검증된 최소 일수를 구분한다. 공유 비용표의 문구는 바꾸지 않는다.
-  const duration = minDays != null ? `${minDays}일` : period?.replace(/^(최소|약)\s*/, '')
+  // 검색 결과만 개월·주로 요약하고 출국일 계산과 상세 가이드에는 정확한 일수를 유지한다.
+  const duration = minDays == null ? period?.replace(/^최소\s*/, '')
+    : minDays >= 30 ? `약 ${Math.round(minDays / 30)}개월` : `약 ${Math.ceil(minDays / 7)}주`
   const countdown = left !== null && left >= 0 ? `출국까지 ${left}일` : null
   return (
     <div className="result-heading">
@@ -109,9 +110,7 @@ function ResultHeading({ country, species, oneWayOnly, minDays, period, left }: 
       </div>
       <div className="prep-period" role="status">
         <span className="prep-duration">
-          <span>준비 기간</span>{' '}
-          {duration ? <b>{minDays != null ? '최소' : '약'} <strong>{duration}</strong></b> : <b>상담 후 안내</b>}
-          {minDays != null && minDays >= 30 && <span> (약 {Math.round(minDays / 30)}개월)</span>}
+          준비기간 <strong>{duration ?? '상담 후 안내'}</strong>
         </span>
         {countdown && <span className="prep-countdown">{countdown}</span>}
       </div>

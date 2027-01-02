@@ -12,23 +12,17 @@ html:has(.pg-demo .destination-picker){scroll-behavior:auto}
   .danswer .verdict{line-height:1.55;word-break:keep-all}
   .result-heading{container-type:inline-size;display:flex;justify-content:space-between;align-items:baseline;gap:6px 8px;flex-wrap:wrap}
   .result-heading .ans-t{flex:1 1 min-content;font-size:20px;line-height:1.4;white-space:nowrap}
-  .prep-period{margin-left:auto;text-align:right;color:var(--ink2);font-size:14px;line-height:1.5;font-variant-numeric:tabular-nums}
-  .prep-duration{white-space:nowrap}
-  .prep-duration b{font-size:16px;font-weight:600;color:var(--ink)}
-  .prep-duration strong{font-size:18px;color:var(--accent-ink);letter-spacing:-.02em}
+  .prep-period{margin-left:auto;text-align:right;color:var(--ink2);font-size:16px;line-height:1.5;font-variant-numeric:tabular-nums}
+  .prep-duration{white-space:nowrap;letter-spacing:-.02em}
+  .prep-duration strong{margin-left:3px;font-weight:700;color:var(--accent-ink)}
   .prep-countdown{display:block;font-size:13px}
   @container (max-width:480px){
     .result-heading .ans-t{font-size:17px;gap:4px 6px}
-    .prep-period,.prep-countdown{font-size:13px}
-    .prep-duration b{font-size:14px}
-    .prep-duration strong{font-size:16px}
+    .prep-period{font-size:14px}
   }
   @container (max-width:320px){
     .result-heading .ans-t{font-size:16px}
-    .prep-period{font-size:12px}
-  }
-  @container (max-width:265px){
-    .prep-duration span:last-child{display:block}
+    .prep-period{font-size:13px}
   }
   .danswer .schedule b{font-size:16px;letter-spacing:-.015em}
   .danswer .schedule span{margin-top:5px;font-size:14px}
