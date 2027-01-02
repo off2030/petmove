@@ -2,7 +2,7 @@
 export const CARE_COST = {
   japan: '50~60', singapore: '76~92', eu: '36~46',
   thailand: { round: '20~60', one_way: '20~32' },
-  philippines: { round: '20~60', one_way: '20~32' },
+  philippines: '45~56',
   online: '15만원 정도',
 }
 

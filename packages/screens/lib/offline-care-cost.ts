@@ -8,8 +8,8 @@ export const SERVICE_ADVANCE_NOTICE_DESTINATIONS = ADVANCE_NOTICE_DESTINATIONS.f
 
 /** 홈페이지 예상 비용과 앱 오프라인 올케어가 공통으로 쓰는 전체 의뢰 금액(만원). */
 export function offlineCareCost(key: string, trip: 'one_way' | 'round') {
-  if (key === 'thailand' || key === 'philippines') return CARE_COST[key][trip]
-  if (key === 'japan' || key === 'singapore') return CARE_COST[key]
+  if (key === 'thailand') return CARE_COST[key][trip]
+  if (key === 'japan' || key === 'singapore' || key === 'philippines') return CARE_COST[key]
   if (key === 'switzerland') return '36~56'
   // 이스라엘처럼 국가별 금액이 있으면 사전 통지 공통 요금보다 우선한다.
   const individual = DEST_PRICING[key]?.offlineCost

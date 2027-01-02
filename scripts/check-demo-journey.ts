@@ -79,9 +79,8 @@ assert.equal(findCountry('기내반입'), undefined)
 assert.equal(findCountry('인도네'), undefined)
 assert.deepEqual(destinationSuggestions('인도네'), ['indonesia'])
 assert.deepEqual(destinationSuggestions('JAP'), ['japan'])
-for (const ko of ['태국', '필리핀']) {
-  assert.deepEqual(findCountry(ko)?.cost, { one_way: '20~32', round: '20~60' })
-}
+assert.deepEqual(findCountry('태국')?.cost, { one_way: '20~32', round: '20~60' })
+assert.deepEqual(findCountry('필리핀')?.cost, { one_way: '45~56', round: '45~56' })
 assert.equal(findCountry('일본')?.cost.round, '50~60')
 assert.equal(findCountry('스위스')?.cost.round, '36~56')
 assert.equal(findCountry('포르투갈')?.cost.round, '36~51')
