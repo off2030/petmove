@@ -93,21 +93,6 @@ export const JOURNEY_STEP_CATALOG: StepDefinition[] = [
   // (미국 '입국 경로 확인'·'도착 주 규정 확인' 카드는 2026-07-26 사용자 결정으로 삭제 —
   //  단일값 카드 기반·검증·알림·필드 등록까지 함께 제거. 한국 출발 저위험국 경로만 다룬다.)
 
-  {
-    id: 'in-eligibility',
-    category: 'preparation',
-    title: '인도 반입 자격 확인',
-    shortLabel: '반입 자격',
-    description: '일반 관광 목적의 단기 동반은 원칙적으로 허용되지 않아요. 항공권을 결제하기 전에 반입 자격을 확인하세요.\n해외에서 2년 이상 연속 거주한 뒤 인도로 이주하는 경우 거주·이주 증빙을 갖춰 반려견과 반려묘 합계 2마리까지 수하물 절차를 이용할 수 있어요. 외국인은 관광비자 외의 유효한 비자가 필요해요.\n인도에서 출국했던 동물은 당시 인도 검역 당국(AQCS)의 수출증명서를 준비하세요. 단기 체류 등 예외는 인도 대외무역총국(DGFT)의 사전 허가가 필요해요.',
-    doneSummary: '인도 반입 자격을 확인했어요.',
-    applicability: { destinations: ['india'], species: 'all', tripType: 'all' },
-    order: 15,
-    done: 'dated:in_eligibility_date',
-    buttonComplete: true,
-    inputs: [{ key: 'in_eligibility_date', label: '확인일', type: 'date' }],
-    links: [{ url: 'https://content.dgft.gov.in/Website/FAQ_IMPORT_PET.pdf', label: 'DGFT 반려동물 반입 자격' }],
-  },
-
   // ── 2. 마이크로칩 ─────────────────────────────────────────────────────
   {
     id: 'microchip',

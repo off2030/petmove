@@ -249,7 +249,7 @@ export const DESTINATION_SCOPED_FIELD_KEYS: ReadonlySet<string> = new Set([
   'kh_import_quarantine_confirmed',
   'mn_import_quarantine_date',
   'mn_import_quarantine_confirmed',
-  'in_eligibility_date',
+  'in_eligibility_date', // 종전 인도 확인일의 여정별 저장 범위만 유지. 준비 단계·진행률에는 사용하지 않는다.
   'in_import_quarantine_date',
   'in_import_quarantine_confirmed',
   'in_export_quarantine_date',

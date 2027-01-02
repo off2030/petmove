@@ -5,7 +5,7 @@ import Link from '@petmove/screens/components/app-link'
 import Image from 'next/image'
 import { useEffect, useState } from 'react'
 import { useRouter, useSearchParams } from '@petmove/screens/lib/nav'
-import { getTripType, readJourneyFeedback } from '@petmove/domain'
+import { destinationCountry, getTripType, readJourneyFeedback } from '@petmove/domain'
 import { CaseHeader } from '@petmove/screens/components/cases/case-header'
 import { FACES, FaceIcon } from '@petmove/screens/components/feedback/feedback-view'
 import { BottomSheet } from '@petmove/screens/components/fields/bottom-sheet'
@@ -1877,6 +1877,31 @@ export function TimelineCalm({
             </div>
             )}
           </div>
+
+          {!complete && destinationCountry(trip.toCity) === '인도' && (
+            <aside aria-label="인도 반입 자격 안내" style={{
+              marginTop: 12, borderRadius: 16, padding: '14px 16px',
+              background: C.cardSoft, color: C.ink2, fontSize: 14, lineHeight: 1.6, wordBreak: 'keep-all',
+            }}>
+              <strong style={{ display: 'block', color: C.ink, marginBottom: 4 }}>
+                준비를 시작하기 전에 반입 자격을 확인하세요
+              </strong>
+              인도는 일반 관광 목적의 반려동물 동반 입국을 원칙적으로 제한해요.
+              <details style={{ marginTop: 6 }}>
+                <summary style={{ color: C.accentInk, fontWeight: 600, cursor: 'pointer' }}>
+                  체류 목적별 조건 보기
+                </summary>
+                <ul style={{ margin: '8px 0', paddingLeft: 18 }}>
+                  <li>이주 시 해외에서 2년 이상 연속 거주한 사실과 인도로 이주하는 사실을 증명해야 해요. 강아지와 고양이를 합쳐 2마리까지 수하물 절차를 이용할 수 있어요. 외국인은 관광비자 외의 유효한 비자가 필요해요.</li>
+                  <li>재입국 시 인도에서 출국할 때 받은 동물검역소(AQCS) 수출증명서를 준비하세요.</li>
+                  <li>단기 체류 등 예외로 반입하려면 인도 대외무역총국(DGFT)의 사전 허가가 필요해요.</li>
+                </ul>
+                <a href="https://content.dgft.gov.in/Website/FAQ_IMPORT_PET.pdf" target="_blank" rel="noopener noreferrer" style={{ color: C.accentInk }}>
+                  DGFT 공식 안내 보기
+                </a>
+              </details>
+            </aside>
+          )}
 
           {/* 다음 할 일 카드 — 상태 창과 분리. 스텝 배지가 아래 타임라인 번호와 연결.
               여정 완료 후엔 이 자리를 완료 배너가 대신한다. */}

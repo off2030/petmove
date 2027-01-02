@@ -28,7 +28,7 @@
 
 ## 인도 신규 적용
 
-인도 반입 자격 확인을 첫 단계에 두고 이주, 재입국, 단기 체류를 구분했다. 기존의 1년 체류 기준과 현지 대리인만 신청 가능하다는 문구를 정정했다. [인도 세관 2026 수하물 안내 76번](https://www.cbic.gov.in/resources/htdocs-cbec/travellerguide_atithi.pdf#page=33) · [DGFT 허가 기준](https://content.dgft.gov.in/Website/FAQ_IMPORT_PET.pdf)
+인도 반입 자격은 준비 단계와 진행률에서 제외하고 상단 사전 안내에서 이주, 재입국, 단기 체류를 구분했다. 마이크로칩 삽입으로 준비를 시작하고 사전 승인 신청은 별도 단계로 유지한다. 기존의 1년 체류 기준과 현지 대리인만 신청 가능하다는 문구를 정정했다. [인도 세관 2026 수하물 안내 76번](https://www.cbic.gov.in/resources/htdocs-cbec/travellerguide_atithi.pdf#page=33) · [DGFT 허가 기준](https://content.dgft.gov.in/Website/FAQ_IMPORT_PET.pdf)
 
 개는 디스템퍼·파보·렙토스피라 접종 기록을 확인한다. 고양이는 선적 전 7일 이내 검진과 인플루엔자 유사 증상 확인이 필요하다. 광견병 접종은 인도 세관의 탑승 전 1개월 초과·12개월 미만 기준을 안내한다. 항체검사는 한국 귀국용으로 왕복에만 표시한다. [AQCS 개 서식](https://aqcsindia.gov.in/pdfs/india-dogs-guidance.pdf#page=8) · [AQCS 고양이 서식](https://aqcsindia.gov.in/pdfs/india-cats-guidance.pdf#page=8) · [인도 축산부 고양이 검진 공문](https://www.dahd.gov.in/sites/default/files/2024-07/ImportOfPetCatIntoIndia.pdf)
 
@@ -278,7 +278,7 @@ EU 27개국·스위스·노르웨이 공통으로 ‘한국 출국 시 받은 �
 | 우크라이나 | 5 / 9 | 5 / 7 | 5 / 9 | 5 / 7 |
 | 이스라엘 | 6 / 10 | 6 / 8 | 6 / 10 | 6 / 8 |
 | 이탈리아 | 5 / 9 | 5 / 7 | 5 / 9 | 5 / 7 |
-| 인도 | 9 / 12 | 8 / 9 | 8 / 11 | 7 / 8 |
+| 인도 | 8 / 11 | 7 / 8 | 7 / 10 | 6 / 7 |
 | 인도네시아 | — | 6 / 8 | — | 6 / 8 |
 | 일본 | 8 / 12 | 7 / 9 | 8 / 12 | 7 / 9 |
 | 중국 | 6 / 10 | 6 / 8 | 6 / 10 | 6 / 8 |

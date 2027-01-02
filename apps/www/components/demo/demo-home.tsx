@@ -84,7 +84,7 @@ function PetCollage() {
 
 function GuideLink({ slug, ko }: { slug: string; ko: string }) {
   return (
-    <Link className="prep-more" href={guideHref(slug) + '#gsteps-title'}
+    <Link className="prep-more" href={guideHref(slug) + (slug === 'india' ? '#india-eligibility' : '#gsteps-title')}
       aria-label={ko + ' 입국 준비 자세히 보기'}>
       자세히 보기 <i className="ti ti-chevron-right" aria-hidden="true" />
     </Link>
@@ -109,12 +109,16 @@ function ResultHeading({ country, species, oneWayOnly, minDays, period, left }: 
         <span>{country} · {species === 'dog' ? '강아지' : '고양이'}</span>
         {oneWayOnly && <span className="tag">편도 이주형</span>}
       </div>
-      {(duration || countdown) && (
-        <span className="prep-period" role="status">
-          {duration && <span>준비 기간 <strong>{duration}</strong></span>}
-          {countdown && <span>{countdown}</span>}
+      <div className="prep-period" role="status">
+        <span className="prep-duration">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="16" rx="3" />
+            <path d="M7.5 3v4M16.5 3v4M3 10h18M8 14h2M14 14h2M8 17h2" />
+          </svg>
+          준비 기간 <strong>{duration}</strong>
         </span>
-      )}
+        {countdown && <span className="prep-countdown">{countdown}</span>}
+      </div>
     </div>
   )
 }
@@ -398,15 +402,6 @@ export function DemoHome({ facts, initialYear }: { facts: ReturnType<typeof demo
               <div className="dans-info">
                 <ResultHeading country={destinationLabel(fact)} species={species} oneWayOnly={fact.oneWayOnly}
                   minDays={fact.minDays} period={period} left={schedule.left} />
-                {fact.slug === 'india' && (
-                  <p className="period-note">일반 관광 목적의 동반은 원칙적으로 허용되지 않아요. 항공권 결제 전에 반입 자격과 검역 서류 제출 일정을 확인하세요.</p>
-                )}
-                {fact.slug === 'usa' && !period && (
-                  <p className="period-note">미국 내 도착하는 주와 한국 귀국 여부에 따라 필요한 서류와 준비 기간이 달라져요.</p>
-                )}
-                {fact.slug === 'hawaii' && !period && (
-                  <p className="period-note">광견병 접종 이력과 항체검사 시점에 따라 준비 기간이 달라져요. 접종 기록이 있다면 상담할 때 알려주세요.</p>
-                )}
                 <ScheduleAnswer schedule={schedule} pickDate={pickDate} />
                 {estimateWarning && (
                   <div className="verdict schedule warn" role="status">
@@ -418,6 +413,22 @@ export function DemoHome({ facts, initialYear }: { facts: ReturnType<typeof demo
                 )}
                 {schedule.start !== null && !changeDate &&
                   <p className="schedule-basis">출국일과 입국일이 같은 날이라고 보고 계산했어요.</p>}
+              </div>
+
+              <div className="dans-steps">
+                <div className="prep">
+                  <h3>출국 준비 <span>{steps.length}단계</span></h3>
+                  <ol className="prep-list">
+                    {steps.map((s, i) => (
+                      <li key={s.title}>
+                        <span className="prep-number" aria-hidden>{i + 1}</span>
+                        <span>{s.title}</span>
+                        {s.when && <small>{s.when}</small>}
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+                <GuideLink slug={fact.slug} ko={fact.ko} />
               </div>
 
               <div className="path-care">
@@ -442,22 +453,6 @@ export function DemoHome({ facts, initialYear }: { facts: ReturnType<typeof demo
                 <a className="btn-main" href={CONTACT.kakao} target="_blank" rel="noopener">
                   <i className="ti ti-message-circle" aria-hidden="true" /> {short ? '카카오톡으로 출국 일정 상담하기' : '카카오톡으로 일정·비용 상담하기'}
                 </a>
-              </div>
-
-              <div className="dans-steps">
-                <div className="prep">
-                  <h3>출국 준비 <span>{steps.length}단계</span></h3>
-                  <ol className="prep-list">
-                    {steps.map((s, i) => (
-                      <li key={s.title}>
-                        <span className="prep-number" aria-hidden>{i + 1}</span>
-                        <span>{s.title}</span>
-                        {s.when && <small>{s.when}</small>}
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-                <GuideLink slug={fact.slug} ko={fact.ko} />
               </div>
             </div>
           )}

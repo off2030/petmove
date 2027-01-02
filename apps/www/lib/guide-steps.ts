@@ -74,7 +74,6 @@ const SECTIONS: [step: RegExp, heading: RegExp][] = [
   [/quarantine-reservation$/, /계류 시설 예약/],
   [/^sg-gst-permit$/, /^GST 납부/],
   [/^sg-border-inspection$/, /^동물검역 예약/],
-  [/^in-eligibility$/, /^인도 반입 자격/],
   [/^import-permit$/, /수입 허가|수입 라이선스|^NOC/],
   [/^jp-export-quarantine$/, /수출동물검역신청/],
   [/advance-noti(ce|fication)$|^hi-import-declaration$/, /사전 ?(통지|통보|신고|서류)/],

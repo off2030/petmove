@@ -88,7 +88,9 @@ for (const { ko, en } of APP_DESTINATIONS) {
         assert.match(app.find(s => s.id === 'flight-purchase')!.description, /AVS 공인/)
       }
       if (ko === '인도') {
-        assert.equal(ids[0], 'in-eligibility')
+        assert.equal(ids[0], 'microchip', label)
+        assert.equal(ids.includes('in-eligibility'), false, label)
+        assert.equal(fact.steps[species].filter(keep)[0].title, '마이크로칩 삽입', label)
         assert.equal(ids.includes('general-vaccine'), species === 'dog')
         assert.equal(ids.includes('kennel-cough-vaccine'), false)
         assert.equal(ids.includes('rabies-vaccine-2'), false)
