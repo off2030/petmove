@@ -1,7 +1,7 @@
 // www 사이트 데이터 단일 출처 — 구 프로토타입 생성기(scripts/make_www_prototype.py ·
 // make_www_subpages.py)의 데이터를 이식. 글 목록·인기 가이드를 바꿀 땐 여기만 수정.
 
-export type PostKind = 'docs' | 'blog'
+export type PostKind = 'docs' | 'blog' | 'news'
 
 export interface PostRef {
   title: string
@@ -264,11 +264,11 @@ export interface SearchEntry {
   u: string // 경로
 }
 
-export function buildSearchIndex(): SearchEntry[] {
+export function buildSearchIndex(countryPosts = COUNTRY_POSTS): SearchEntry[] {
   const idx: SearchEntry[] = []
   const seen = new Set<string>()
   for (const c of COUNTRIES) {
-    const posts = COUNTRY_POSTS[c.slug] ?? [
+    const posts = countryPosts[c.slug] ?? [
       { title: `${c.ko} 입국 준비 총정리`, kind: 'docs' as const, slug: countryGuideSlug(c) },
     ]
     for (const p of posts) {

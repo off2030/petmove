@@ -188,6 +188,7 @@ html:has(.pg-demo .destination-picker){scroll-behavior:auto}
     .lbh-in{padding-inline:12px}
     .lbh-right{gap:4px}
     .lbh-link{padding-inline:3px}
+    .lbh-right .lbh-link.lbh-guide{display:none}
   }
 }
 

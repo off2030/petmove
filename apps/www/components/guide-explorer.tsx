@@ -25,7 +25,7 @@ function PostRows({ posts, demo, mainFirst = false }: { demo: boolean; posts: Po
     <div className="cpanel">
       {posts.map((p, i) => (
         <a className={`cprow${mainFirst && i === 0 ? ' main' : ''}`} href={guideUrl(postPath(p), demo)} key={p.slug}>
-          <span>{p.title}</span>
+          <span>{p.kind === 'news' && <b className="news-label">검역 소식</b>}{p.title}</span>
           <i className="ti ti-chevron-right" />
         </a>
       ))}
@@ -33,8 +33,9 @@ function PostRows({ posts, demo, mainFirst = false }: { demo: boolean; posts: Po
   )
 }
 
-export function GuideExplorer({ demo = false, destinations, children }: {
+export function GuideExplorer({ demo = false, destinations, countryPosts = COUNTRY_POSTS, children }: {
   demo?: boolean
+  countryPosts?: Record<string, PostRef[]>
   destinations?: { slug: string; ko: string; isEU: boolean }[]
   children?: React.ReactNode
 }) {
@@ -42,7 +43,7 @@ export function GuideExplorer({ demo = false, destinations, children }: {
   const [query, setQuery] = useState('')
   const [selectedSlug, setSelectedSlug] = useState('')
   const [openPanel, setOpenPanel] = useState<string | null>(null)
-  const index = useMemo(() => buildSearchIndex(), [])
+  const index = useMemo(() => buildSearchIndex(countryPosts), [countryPosts])
 
   useEffect(() => {
     if (!demo) return
@@ -152,7 +153,7 @@ export function GuideExplorer({ demo = false, destinations, children }: {
                       <div className="region">{region}</div>
                       <div className="cgrid">
                         {countries.map((c) => {
-                          const posts = COUNTRY_POSTS[c.slug]
+                          const posts = countryPosts[c.slug]
                           if (!posts) {
                             return (
                               <a className="chip" href={guideUrl(`/docs/${countryGuideSlug(c)}/`, demo)} key={c.slug}>
@@ -177,9 +178,9 @@ export function GuideExplorer({ demo = false, destinations, children }: {
                         })}
                       </div>
                       {countries
-                        .filter((c) => COUNTRY_POSTS[c.slug] && openPanel === `cp-${c.slug}`)
+                        .filter((c) => countryPosts[c.slug] && openPanel === `cp-${c.slug}`)
                         .map((c) => (
-                          <PostRows demo={demo} posts={COUNTRY_POSTS[c.slug]} mainFirst key={c.slug} />
+                          <PostRows demo={demo} posts={countryPosts[c.slug]} mainFirst key={c.slug} />
                         ))}
                     </div>
                   )

@@ -177,13 +177,13 @@ export const POPULAR = ['japan', 'usa', 'eu', 'thailand', 'hawaii', 'australia']
  *
  * 2026-12-28 추가 3건의 근거(원문은 docs/www-guide-steps-vs-body.md '판정' 장):
  *  · 필리핀 2027.01 — BAI 회람 60호: 2027-01-01 이후 승인되는 수입허가(SPSIC)는 광견병
- *    항체검사(0.5 IU/ml 이상)를 따라야 한다. 시행 전이라 날짜가 미래다.
+ *    항체검사(0.5 IU/ml 이상)를 따라야 한다.
  *  · 노르웨이 2026.12 — Mattilsynet 공지: 2026-12-17부터 EU 와 같은 새 EEA 규정 적용.
  *  · 싱가포르 2026.12 — ⚠️ 이 날짜만 '규정이 바뀐 시점'이 아니라 **AVS 안내문 갱신일**
  *    (2026-12-01)이다. AVS 는 고양이 라이선스 요건이 언제부터인지 적지 않는다. 그래서
  *    제목도 '시행'이 아니라 '안내'로 쓴다. */
-export const RULE_NEWS: Array<{ when: string; country: string; title: string; href: string }> = [
-  { when: '2027.01', country: '필리핀', title: '광견병 항체검사 의무화', href: '/docs/philippines-pet-travel-guide/' },
+export const RULE_NEWS: Array<{ when: string; country: string; title: string; href: string; newsSlug?: string }> = [
+  { when: '2027.01', country: '필리핀', title: '광견병 항체검사 의무화', href: '/docs/philippines-pet-travel-guide/', newsSlug: 'philippines-rabies-test-2027' },
   { when: '2026.12', country: '노르웨이', title: 'EU와 같은 새 입국 규정 적용', href: '/docs/norway-pet-travel-guide/' },
   { when: '2026.12', country: '싱가포르', title: '고양이 라이선스 필요 안내', href: '/docs/singapore-pet-travel-guide/' },
   { when: '2026.07', country: '뉴질랜드', title: '수입위생조건 개정 시행', href: '/docs/newzealand-pet-travel-guide/' },

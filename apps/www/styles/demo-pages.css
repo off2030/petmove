@@ -37,6 +37,8 @@ body:has(.demo-top) .pg-hub{
   :is(.fcard,.chip):hover{border-color:#8fc3e2;background:#f6fbff}
   .chip.on{border-color:var(--accent);color:var(--accent-ink);background:#eaf6ff}
   .cprow:hover span:first-child{color:var(--accent-ink)}
+  .cprow:has(.news-label) span{white-space:normal;word-break:keep-all;line-height:1.5}
+  .news-label{margin-right:8px;color:var(--accent-ink);font-size:.9em}
 
   /* 문의 — 홈의 맡기기 구역처럼 동그란 아이콘과 넉넉한 줄. */
   .csec{max-width:none;display:grid;gap:16px;align-items:start}
