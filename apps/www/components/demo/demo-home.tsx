@@ -15,7 +15,7 @@ import { demoSchedule, formatDay, belowEstimate } from '@/lib/demo-schedule'
 import type { demoFacts } from '@/lib/demo-facts'
 import { DEMO_URL } from '@/lib/lab-links'
 import { useToday } from '@/lib/lab-quick-answer'
-import { COUNTRIES, REVIEWS, CONTACT } from '@/lib/site-data'
+import { COUNTRY_COUNT, REVIEWS, CONTACT } from '@/lib/site-data'
 import type { Species } from '@/lib/lab-home-data'
 import { carePrice, demoPeriod, CLINIC } from '@/lib/demo-data'
 import { homeStats, koreaYear } from '@/lib/home-stats'
@@ -398,6 +398,9 @@ export function DemoHome({ facts, initialYear }: { facts: ReturnType<typeof demo
               <div className="dans-info">
                 <ResultHeading country={destinationLabel(fact)} species={species} oneWayOnly={fact.oneWayOnly}
                   minDays={fact.minDays} period={period} left={schedule.left} />
+                {fact.slug === 'india' && (
+                  <p className="period-note">일반 관광 목적의 동반은 원칙적으로 허용되지 않아요. 항공권 결제 전에 반입 자격과 검역 서류 제출 일정을 확인하세요.</p>
+                )}
                 {fact.slug === 'usa' && !period && (
                   <p className="period-note">미국 내 도착하는 주와 한국 귀국 여부에 따라 필요한 서류와 준비 기간이 달라져요.</p>
                 )}
@@ -465,7 +468,7 @@ export function DemoHome({ facts, initialYear }: { facts: ReturnType<typeof demo
         <div className="container">
           <div><b>{departures}+</b><span>누적 출국(추정)</span></div>
           <div><b>{experienceYears}년+</b><span>검역 경험</span></div>
-          <div><b>{COUNTRIES.length}개국</b><span>나라별 준비 가이드</span></div>
+          <div><b>{COUNTRY_COUNT}개국</b><span>나라별 준비 가이드</span></div>
         </div>
       </div>
 

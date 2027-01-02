@@ -32,7 +32,7 @@ import { msgMicrochipBeforeRabies, msgRabiesExpiredBefore } from './messages'
  *  - 마이크로칩: MAPA 명시 의무 부재. 식별 필수, 한국 수출검역에서 사실상 필수
  *  - 광견병: 90일 이상 (보수 91일 AND 캘린더 3개월) + 1차 후 21일 대기 (보수 30일 적용) + 면역 유효
  *  - 구충 (외부·내부): CVI 발급일 전 15일 이내 (MAPA "submitted within fifteen (15) days")
- *  - 건강증명서: CVI 발급일 전 10일 이내 임상검사 (보수 ≤9). CVI 자체는 발급 후 60일 유효
+ *  - 건강증명서: CVI 발급일 전 10일 이내 임상검사. CVI 자체는 발급 후 60일 유효
  *  - 한국 APQA 정부 수의관 인증 필수
  *
  * 별도 (시스템 검증 제외):
@@ -178,17 +178,18 @@ export const BR_CHECKS: ProcedureCheck[] = [
     id: 'br.external-parasite-within-15days',
     country: COUNTRY,
     category: '구충',
-    title: '외부구충은 출국 포함 15일 이내 (14일 전 이후)',
+    title: '외부구충은 CVI 발급 전 15일 이내',
     description:
-      '외부구충(벼룩·진드기) 처치는 출국 포함 15일 이내 = 출국일 기준 14일 전 이후. (MAPA: "submitted within fifteen (15) days prior to the issue date of the International Veterinary Certificate ... to a broad-spectrum treatment against internal and external parasites")',
+      '외부구충(벼룩·진드기) 처치는 한국에서 발급하는 국제수의증명서(CVI) 발급 전 15일 이내. (MAPA: "submitted within fifteen (15) days prior to the issue date of the International Veterinary Certificate ... to a broad-spectrum treatment against internal and external parasites")',
     // severity 승격 info→warning(2026-07-21) — 구세대 파일의 잔재였다. 의료·일정 룰은
     // warning 이 앱 기준이다(다른 목적지와 동일). 이 룰은 카드에 매핑돼 있어 배지가 카드에 붙는다.
     severity: 'warning',
     addedAt: '2026-05-07',
     run: ({ caseRow, destination }) => {
-      const dep = readDepartureDate(caseRow, destination)
+      const ctx = buildDateRuleContext(caseRow, destination)
+      const issue = ctx.data.kr_export_quarantine_date
       const entries = readExternalParasiteEntries(caseRow)
-      if (!dep || entries.length === 0) return SKIP
+      if (typeof issue !== 'string' || !issue || entries.length === 0) return SKIP
 
       // ⚠️ **모든 기록**을 본다(2026-07-31 사용자 지정). 최근 것만 보면 2차를 넣었을 때
       //   창 밖인 1차를 놓쳐, 저장 거부(client 는 모든 항목을 검사)보다 약해진다 —
@@ -198,9 +199,10 @@ export const BR_CHECKS: ProcedureCheck[] = [
       let offender = entries[entries.length - 1]
       for (const e of entries) {
         const r = validateParasiteDateForDestination(e.date, {
-          destinationKey: destination,
+          destinationKey: 'brazil',
           kind: 'external',
-          departureDate: dep,
+          departureDate: ctx.departureDate ?? '',
+          cviDate: issue,
         })
         if (r) {
           err = r
@@ -212,25 +214,26 @@ export const BR_CHECKS: ProcedureCheck[] = [
         return { ok: false, message: err, offendingPaths: [`external_parasite_dates[${offender.originalIndex}].date`] }
       }
       const latest = entries[entries.length - 1]
-      const diff = daysBetween(latest.date, dep)
-      return { ok: true, message: `외부 기생충 치료(${latest.date}) → 출국일(${dep}): ${diff}일.` }
+      const diff = daysBetween(latest.date, issue)
+      return { ok: true, message: `외부 기생충 치료(${latest.date}) → CVI 발급일(${issue}): ${diff}일.` }
     },
   },
   {
     id: 'br.internal-parasite-within-15days',
     country: COUNTRY,
     category: '구충',
-    title: '내부구충은 출국 포함 15일 이내 (14일 전 이후)',
+    title: '내부구충은 CVI 발급 전 15일 이내',
     description:
-      '내부구충(선충·조충) 처치는 출국 포함 15일 이내 = 출국일 기준 14일 전 이후. (MAPA: "submitted within fifteen (15) days prior to the issue date of the International Veterinary Certificate")',
+      '내부구충(선충·조충) 처치는 한국에서 발급하는 국제수의증명서(CVI) 발급 전 15일 이내. (MAPA: "submitted within fifteen (15) days prior to the issue date of the International Veterinary Certificate")',
     // severity 승격 info→warning(2026-07-21) — 구세대 파일의 잔재였다. 의료·일정 룰은
     // warning 이 앱 기준이다(다른 목적지와 동일). 이 룰은 카드에 매핑돼 있어 배지가 카드에 붙는다.
     severity: 'warning',
     addedAt: '2026-05-07',
     run: ({ caseRow, destination }) => {
-      const dep = readDepartureDate(caseRow, destination)
+      const ctx = buildDateRuleContext(caseRow, destination)
+      const issue = ctx.data.kr_export_quarantine_date
       const entries = readInternalParasiteEntries(caseRow)
-      if (!dep || entries.length === 0) return SKIP
+      if (typeof issue !== 'string' || !issue || entries.length === 0) return SKIP
 
       // ⚠️ **모든 기록**을 본다(2026-07-31 사용자 지정). 최근 것만 보면 2차를 넣었을 때
       //   창 밖인 1차를 놓쳐, 저장 거부(client 는 모든 항목을 검사)보다 약해진다 —
@@ -240,9 +243,10 @@ export const BR_CHECKS: ProcedureCheck[] = [
       let offender = entries[entries.length - 1]
       for (const e of entries) {
         const r = validateParasiteDateForDestination(e.date, {
-          destinationKey: destination,
+          destinationKey: 'brazil',
           kind: 'internal',
-          departureDate: dep,
+          departureDate: ctx.departureDate ?? '',
+          cviDate: issue,
         })
         if (r) {
           err = r
@@ -254,8 +258,8 @@ export const BR_CHECKS: ProcedureCheck[] = [
         return { ok: false, message: err, offendingPaths: [`internal_parasite_dates[${offender.originalIndex}].date`] }
       }
       const latest = entries[entries.length - 1]
-      const diff = daysBetween(latest.date, dep)
-      return { ok: true, message: `내부 기생충 치료(${latest.date}) → 출국일(${dep}): ${diff}일.` }
+      const diff = daysBetween(latest.date, issue)
+      return { ok: true, message: `내부 기생충 치료(${latest.date}) → CVI 발급일(${issue}): ${diff}일.` }
     },
   },
   // ── 도착 수입 검역 / 현지 수출 검역 (베트남 골격 복제 2026-07-20) ──

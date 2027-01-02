@@ -1,38 +1,10 @@
 // Offline end-to-end certificate/config regression. No live customers or DB writes.
 import assert from 'node:assert/strict'
-import { build } from 'esbuild'
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
-import { createRequire } from 'node:module'
+import { readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
-import { fileURLToPath, pathToFileURL } from 'node:url'
+import { offlinePdfRuntime } from './lib/offline-pdf-runtime.mjs'
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const admin = path.join(root, 'apps/admin')
-const out = path.join(root, 'node_modules/.cache/india-pdf')
-await mkdir(out, { recursive: true })
-const runtime = path.join(out, 'runtime.mjs')
-await build({
-  stdin: { contents: `export {fillPdf} from './lib/pdf-fill';
-    export {inspectMissingPdfFields} from './lib/actions/inspect-missing-pdf-fields';
-    export {mergeCertDefaults} from './lib/cert-config';
-    export {resolveCerts, DEFAULT_CERT_CONFIG, getEffectiveVaccineEntries, getHardcodedDestinationsAsCustom,
-      flattenCaseForDestination, todayKst} from '@petmove/domain';`, resolveDir: admin, loader: 'ts' },
-  outfile: runtime, bundle: true, platform: 'node', format: 'esm', tsconfig: path.join(admin, 'tsconfig.json'),
-  external: ['pdf-lib', '@pdf-lib/fontkit', 'react'],
-  plugins: [{ name: 'offline', setup(b) {
-    b.onResolve({ filter: /^(@\/lib\/vaccine-data|@\/lib\/vet-info|server-only|@petmove\/auth\/server|@\/lib\/supabase\/active-org)$/ }, a => ({ path: a.path, namespace: 'offline' }))
-    b.onLoad({ filter: /.*/, namespace: 'offline' }, a => ({ contents:
-      a.path === '@/lib/vaccine-data' ? `export async function getOrgVaccineLookups(){return undefined}`
-      : a.path === '@/lib/vet-info' ? `export const VET_INFO={name_en:'DO NOT PRINT CLINIC VET',license_no:'DO NOT PRINT LICENSE'}`
-      : a.path === '@petmove/auth/server' ? `export function createClient(){return {from(table){if(table!=='cases')throw Error('Unexpected DB table');return {select:()=>({in:(_key,ids)=>({data:globalThis.__indiaRows.filter(r=>ids.includes(r.id)),error:null})})}}}}`
-      : a.path === 'server-only' ? '' : `export function getActiveOrgId(){throw Error('No live org access')}`,
-      loader: 'ts', resolveDir: admin,
-    }))
-  } }],
-})
-const rt = await import(pathToFileURL(runtime).href)
-const require = createRequire(path.join(admin, 'package.json'))
-const { PDFDocument, PDFName } = require('pdf-lib')
+const { admin, out, rt, PDFDocument, PDFName } = await offlinePdfRuntime('india')
 const mappings = JSON.parse(await readFile(path.join(admin, 'data/pdf-field-mappings.json'), 'utf8')).IN
 const template = await PDFDocument.load(await readFile(path.join(admin, 'data/pdf-templates/IN.pdf')))
 assert.equal(template.getPageCount(), 1)
@@ -61,7 +33,7 @@ const row = { id: 'fixture', org_id: 'offline', destination: '인도', customer_
   heartworm_dates: [{ date: '2020-12-18', product: 'Test Medicine', manufacturer: 'Test Manufacturer', lot: 'TEST-LOT', other_hospital: true }],
 } }
 const before = JSON.stringify(row)
-globalThis.__indiaRows = [row]
+globalThis.__pdfFixtureRows = [row]
 process.chdir(admin)
 async function generate(r = row, options = {}) {
   const result = await rt.fillPdf('IN', r, { includeVet: true, includeSignature: true, ...options })
@@ -99,7 +71,7 @@ const multi = { ...row, destination: '일본,인도 (2차)', data: { ...row.data
 const scoped = await generate(rt.flattenCaseForDestination(multi, '인도 (2차)'))
 assert.equal(scoped.fields.countries_visited_past_two_years, 'Scoped declaration')
 assert.equal(scoped.fields.coat_markings, 'Scoped coat')
-globalThis.__indiaRows = [missing]
+globalThis.__pdfFixtureRows = [missing]
 const checked = await rt.inspectMissingPdfFields('IN', ['fixture'], '인도')
 assert(checked.ok)
 assert(checked.cases[0].missingLabels.includes('최근 2년 방문국가·기간 (영문)'))

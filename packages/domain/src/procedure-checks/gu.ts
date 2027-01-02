@@ -1,3 +1,4 @@
+import { flattenCaseForDestination } from '../destination-scoped-fields'
 import type { CaseRow } from '../types'
 import type { ProcedureCheck } from './types'
 import {
@@ -447,19 +448,19 @@ export const GU_CHECKS: ProcedureCheck[] = [
       const data = (caseRow.data ?? {}) as Record<string, unknown>
       const filed = readScopedImportPermitFiled(data, destination)
       if (!/^\d{4}-\d{2}-\d{2}$/.test(filed)) return SKIP
-      const dep = readDepartureDate(caseRow, destination)
-      if (!dep) return SKIP
-      const days = daysBetween(filed, dep)
+      const arrival = flattenCaseForDestination(caseRow, destination).data?.entry_date
+      if (typeof arrival !== 'string' || !arrival) return SKIP
+      const days = daysBetween(filed, arrival.slice(0, 10))
       if (days === null) return SKIP
       if (days < 30) {
         return {
           ok: false,
           message:
             '괌 도착 30일 전까지 수입 허가 서류를 제출해야 해요. 늦으면 계류가 길어지거나 입국이 거부될 수 있어요.',
-          offendingPaths: ['import_permit_application_date', 'departure_date'],
+          offendingPaths: ['import_permit_application_date', 'entry_date'],
         }
       }
-      return { ok: true, message: `제출일(${filed}) → 도착(${dep}): ${days}일 (30일 이상).` }
+      return { ok: true, message: `제출일(${filed}) → 도착(${arrival}): ${days}일 (30일 이상).` }
     },
   },
   {

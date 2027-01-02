@@ -154,8 +154,10 @@ export type StepCategory =
   | 'travel'
 
 export interface StepDeadline {
-  /** D-day 계산 기준점. 'departure' = 출국일, 'entry' = 일본 입국일(data.entry_date), 'created' = 케이스 생성일. */
-  anchor: 'departure' | 'entry' | 'created'
+  /** D-day 계산 기준점. 'departure' = 출국일, 'entry' = 현지 도착일, 'kr-export' = 한국 수출 검역증 발급일, 'created' = 케이스 생성일. */
+  anchor: 'departure' | 'entry' | 'kr-export' | 'created'
+  /** 도착일을 모를 때 출국일로 대신 계산하지 않는다. */
+  requireEntryDate?: boolean
   /** anchor 기준 며칠 전. 양수 = anchor 보다 N일 일찍, 음수 = 이후. */
   daysBefore: number
   /** true 면 마감이 [anchor−daysBefore, anchor] 구간 — 카드에 'A ~ B' 로 표시. 기본은 '~까지' 단일 마감. */
@@ -241,6 +243,8 @@ export interface StepDefinition {
   order: number
   /** 권장 시점. UI 의 deadline 배지. 생략 시 표시 안 함. */
   deadline?: StepDeadline
+  /** 달력일로 환산하지 않는 안내 시점(영업일 등). */
+  timingLabel?: string
   /** 가능 시작일. 다음 할 일 카드에서 "{날짜} 이후 …" 문구로 노출. */
   earliest?: StepEarliest
   /** 완료 시그널. */

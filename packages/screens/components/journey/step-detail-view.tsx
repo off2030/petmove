@@ -222,16 +222,7 @@ const SIMPLE_FLIGHT_DESTINATIONS: readonly string[] = [
   //   공항·편명)를 쓸 데가 없다. 채혈 3~12개월 창도 규정 기준일이 **출국일**이라 출발일만으로
   //   판정된다(nz.titer-3to12months-before-departure 는 readDepartureDate 를 본다).
   'new_zealand',
-  // 괌 — 하와이(이미 단순형)와 같은 미국령인데 혼자 상세형으로 남아 있었다(2026-07-30 사용자
-  //   지적 '출국·귀국 날짜면 충분'). 근거 전수 확인:
-  //   · 괌 룰 전부 readDepartureDate(출국일) — entry_date 를 읽는 룰이 하나도 없다.
-  //   · 프로파일에 extraFields 가 없다 — 항공편 정보를 채우는 증명서 PDF 가 없다
-  //     (하와이는 AQS-279 서식 때문에 extraFields 에 항공편이 들어 있다 — 괌은 그런 서식이 없다).
-  //   · DOAG 수입 허가는 **보호자가 이메일로 직접 제출**한다(펫무브 대행 아님). 신청서에 넣는
-  //     Flight Itinerary 는 e-티켓 첨부로 충분하다 — 대만·홍콩·UAE 와 같은 판단.
-  //   · FLIGHT_DATE_IMPORT_QUARANTINE_DESTINATIONS 에 없어 도착 검역 배지도 항공 날짜를 안 쓴다.
-  //   ⚠️ 카드 문구의 '예약한 검역시설의 운영시간에 맞는 도착 시간인지 확인하세요'는 그대로 둔다 —
-  //     확인하라는 안내지 앱에 입력하라는 뜻이 아니었고, 앱은 그 값을 판정한 적이 없다.
+  // 괌은 편명·공항 없이 수입 허가 기한에 필요한 도착일만 추가한다.
   'guam',
   // 남아공 — 호주·뉴질랜드와 같은 이유(2026-07-30). 화물(manifest cargo) 운송이라 항공편
   //   상세는 운송업체가 들고 있고, 허가 2장·검역시설 예약 모두 앱이 도착일·편명을 쓰지 않는다.
@@ -1528,7 +1519,7 @@ export function StepDetailView({
       if (
         showsSeparateDepartureDate &&
         // 단순 항공권 목적지는 도착일 입력칸이 없다 — stale 도착일로 막히면 고칠 칸도 없다.
-        !isSimpleFlightDest &&
+        (!isSimpleFlightDest || destinationKey === 'guam') &&
         flightForm.departure_date &&
         flightForm.entry_date &&
         flightForm.entry_date < flightForm.departure_date
@@ -1663,7 +1654,7 @@ export function StepDetailView({
           if (err) return err
         }
       }
-      // 출국일 앵커 기생충 창(싱가포르 2~7일·하와이/UAE 14일·브라질 15일·터키 30일·멕시코
+      // 기생충 치료 기간(싱가포르 2~7일·하와이/UAE 14일·브라질은 CVI 발급 전 15일·터키 30일·멕시코
       // 6개월) — 목적지별 손수 배선 대신 도메인 단일 dispatch(validateParasiteDateForDestination)
       // 하나로. 각국 procedure-check(*.parasite 주의)와 같은 함수라 저장 거부·주의가 항상 일치.
       // 새 목적지는 date-rules 의 PARASITE_DEPARTURE_WINDOWS 한 줄이면 여기 자동 커버.
@@ -1682,6 +1673,7 @@ export function StepDetailView({
             destinationKey,
             kind,
             departureDate: dep,
+            cviDate: savedKrExportQuarantineDate,
             ...(isHeartworm ? { label: '심장사상충 검사' } : {}),
           })
           if (err) return err
@@ -1952,6 +1944,7 @@ export function StepDetailView({
       const windowErr = validateSgQuarantineReservationDate(
         importPermit.reservationDate.trim(),
         titerDates,
+        caseRow?.departure_date,
       )
       if (windowErr) return windowErr
       // 출국일이 먼저 입력된 경우의 역방향 정합 — 예약일은 출국일 당일/다음 날이어야 한다.
@@ -1961,7 +1954,7 @@ export function StepDetailView({
         (caseRow?.departure_date ?? '').slice(0, 10),
       )
     }
-    // 아일랜드 사전 통지 — 통지일이 입국일 24시간(1일) 이내면 차단.
+    // 아일랜드 사전 통지 — 통지일이 입국일보다 늦으면 차단.
     if (step.id === 'ie-advance-notice') {
       const data = (caseRow?.data ?? {}) as Record<string, unknown>
       const entry = typeof data.entry_date === 'string' ? data.entry_date.slice(0, 10) : ''
@@ -3438,6 +3431,7 @@ export function StepDetailView({
               // (과거엔 도착일 하나만 받아 그 값을 그대로 출국일 컬럼에 복사했음 — 장거리 노선에서
               // 실제 출국일과 어긋나는 버그. 2026-07-16 분리.)
               departureFirst={showsSeparateDepartureDate}
+              showArrivalDate={destinationKey === 'guam'}
               // 일본 — 날짜 주필드 + 상세(시간·공항·편명·운송방법) 접기, 기본 접힘.
               // 펫무브가 대행하는 절차(사전 신고 NACCS·수출서류)에 항공편 정보가 실제로
               // 쓰이는 나라만 상세를 받는다(2026-07-25 — 비대행 절차국은 단순형·첨부로).

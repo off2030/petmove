@@ -397,14 +397,14 @@ export const EU_CHECKS: ProcedureCheck[] = [
     },
   },
 
-  // ── 아일랜드 — 사전 통지 (Advance Notice, 입국 24시간 전) ──
+  // ── 아일랜드 — 사전 통지와 도착 검사 예약. 기존 룰 ID는 호환성을 위해 유지한다. ──
   {
     id: 'eu.ie-advance-notice-24h-before-entry',
     country: ['ireland'],
     category: '사전통지',
-    title: '사전 통지 마감 (입국 24시간 전)',
+    title: '아일랜드 도착 전 사전 통지와 검사 예약',
     description:
-      '아일랜드 입국 24시간(1일) 전까지 Advance Notice Portal 로 사전 통지. 입력 차단(validateIeAdvanceNoticeDate)과 같은 함수 — 항공편 수정 후 어긋난 케이스를 주의로 표면화. (gov.ie)',
+      '도착 전에 포털에서 통지하고 입국 검사를 예약해야 한다. 당일 통지라면 검사 예약 여부를 확인한다.',
     severity: 'warning',
     addedAt: '2026-06-12',
     run: ({ caseRow, destination }) => {
@@ -419,7 +419,9 @@ export const EU_CHECKS: ProcedureCheck[] = [
         typeof ctx.data.entry_date === 'string' && ctx.data.entry_date.length >= 10
           ? ctx.data.entry_date.slice(0, 10)
           : ''
-      const msg = validateIeAdvanceNoticeDate(notice, entry)
+      const msg = notice === entry
+        ? '입국 당일 통지했어요. 도착 전 검사 예약이 확정됐는지 아일랜드 검역 당국에 확인하세요.'
+        : validateIeAdvanceNoticeDate(notice, entry)
       if (msg) {
         return { ok: false, message: msg, offendingPaths: ['ie_advance_notice_date', 'entry_date'] }
       }
@@ -520,7 +522,7 @@ export const EU_CHECKS: ProcedureCheck[] = [
   // ⛔ 몰타 사전 통지 마감 룰(eu.mt-advance-notice-3days-before-entry)은 **삭제됐다**(2026-08-01).
   //    되살리지 말 것. 몰타 정부는 제출 마감을 공표하지 않는다 — 근거는 date-rules.ts 의
   //    삭제 주석(법령 122건 전수·포털 HTML 점검·EU 576/2013 art.34(2)·'3영업일'의 출처 규명).
-  //    아일랜드 24시간·노르웨이 48시간·키프로스 48시간처럼 값을 명시하는 나라와 대비되는
+  //    노르웨이 48시간·키프로스 48시간처럼 값을 명시하는 나라와 대비되는
   //    몰타의 특징이지, 누락이 아니다. 통지 자체는 여전히 의무이고(미이행 시 입국 거부)
   //    알림(reminders.ts)이 그 역할을 맡는다.
 

@@ -273,7 +273,8 @@ function deadlineAnchorDate(step: StepDefinition, caseRow: CaseRow): string | nu
   const entry = typeof data.entry_date === 'string' ? data.entry_date : ''
   let base = ''
   if (dl.anchor === 'departure') base = caseRow.departure_date || entry
-  else if (dl.anchor === 'entry') base = entry || caseRow.departure_date || ''
+  else if (dl.anchor === 'entry') base = entry || (dl.requireEntryDate ? '' : caseRow.departure_date || '')
+  else if (dl.anchor === 'kr-export') base = typeof data.kr_export_quarantine_date === 'string' ? data.kr_export_quarantine_date : ''
   else if (dl.anchor === 'created') base = caseRow.created_at ?? ''
   return base.length >= 10 ? base.slice(0, 10) : null
 }

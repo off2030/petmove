@@ -208,22 +208,24 @@ export const AR_CHECKS: ProcedureCheck[] = [
     id: 'ar.external-parasite-within-15days',
     country: COUNTRY,
     category: '구충',
-    title: '외부구충은 출국 포함 15일 이내 (14일 전 이후)',
+    title: '외부구충은 CVI 발급 전 15일 이내',
     description:
-      '외부구충(벼룩·진드기) 처치는 출국 포함 15일 이내 = 출국일 기준 14일 전 이후. (SENASA: "dentro de los 15 días previos a la fecha de emisión del CVI")',
+      '외부구충(벼룩·진드기) 처치는 한국에서 발급하는 국제수의증명서(CVI) 발급 전 15일 이내. (SENASA: "dentro de los 15 días previos a la fecha de emisión del CVI")',
     severity: 'warning',
     addedAt: '2026-08-02',
     run: ({ caseRow, destination }) => {
-      const dep = readDepartureDate(caseRow, destination)
+      const ctx = buildDateRuleContext(caseRow, destination)
+      const issue = ctx.data.kr_export_quarantine_date
       const entries = readExternalParasiteEntries(caseRow)
-      if (!dep || entries.length === 0) return SKIP
+      if (typeof issue !== 'string' || !issue || entries.length === 0) return SKIP
       let err: string | null = null
       let offender = entries[entries.length - 1]
       for (const e of entries) {
         const r = validateParasiteDateForDestination(e.date, {
-          destinationKey: destination,
+          destinationKey: 'argentina',
           kind: 'external',
-          departureDate: dep,
+          departureDate: ctx.departureDate ?? '',
+          cviDate: issue,
         })
         if (r) {
           err = r
@@ -235,29 +237,31 @@ export const AR_CHECKS: ProcedureCheck[] = [
         return { ok: false, message: err, offendingPaths: [`external_parasite_dates[${offender.originalIndex}].date`] }
       }
       const latest = entries[entries.length - 1]
-      return { ok: true, message: `외부 기생충 치료(${latest.date}) → 출국일(${dep}): ${daysBetween(latest.date, dep)}일.` }
+      return { ok: true, message: `외부 기생충 치료(${latest.date}) → CVI 발급일(${issue}): ${daysBetween(latest.date, issue)}일.` }
     },
   },
   {
     id: 'ar.internal-parasite-within-15days',
     country: COUNTRY,
     category: '구충',
-    title: '내부구충은 출국 포함 15일 이내 (14일 전 이후)',
+    title: '내부구충은 CVI 발급 전 15일 이내',
     description:
-      '내부구충(선충·조충) 처치는 출국 포함 15일 이내 = 출국일 기준 14일 전 이후. (SENASA: "dentro de los 15 días previos a la fecha de emisión del CVI")',
+      '내부구충(선충·조충) 처치는 한국에서 발급하는 국제수의증명서(CVI) 발급 전 15일 이내. (SENASA: "dentro de los 15 días previos a la fecha de emisión del CVI")',
     severity: 'warning',
     addedAt: '2026-08-02',
     run: ({ caseRow, destination }) => {
-      const dep = readDepartureDate(caseRow, destination)
+      const ctx = buildDateRuleContext(caseRow, destination)
+      const issue = ctx.data.kr_export_quarantine_date
       const entries = readInternalParasiteEntries(caseRow)
-      if (!dep || entries.length === 0) return SKIP
+      if (typeof issue !== 'string' || !issue || entries.length === 0) return SKIP
       let err: string | null = null
       let offender = entries[entries.length - 1]
       for (const e of entries) {
         const r = validateParasiteDateForDestination(e.date, {
-          destinationKey: destination,
+          destinationKey: 'argentina',
           kind: 'internal',
-          departureDate: dep,
+          departureDate: ctx.departureDate ?? '',
+          cviDate: issue,
         })
         if (r) {
           err = r
@@ -269,7 +273,7 @@ export const AR_CHECKS: ProcedureCheck[] = [
         return { ok: false, message: err, offendingPaths: [`internal_parasite_dates[${offender.originalIndex}].date`] }
       }
       const latest = entries[entries.length - 1]
-      return { ok: true, message: `내부 기생충 치료(${latest.date}) → 출국일(${dep}): ${daysBetween(latest.date, dep)}일.` }
+      return { ok: true, message: `내부 기생충 치료(${latest.date}) → CVI 발급일(${issue}): ${daysBetween(latest.date, issue)}일.` }
     },
   },
 

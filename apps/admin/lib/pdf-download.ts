@@ -23,6 +23,7 @@ export type SinglePdfRequest = {
     | 'SGP'
     | 'TW'
     | 'IN'
+    | 'MA'
     | 'TK'
     | 'AQS_279'
     | 'CH'

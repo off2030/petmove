@@ -357,6 +357,7 @@ function offlineDetail(opts: {
   //   그래서 카드에서 직접 읽는다(speciesLabelFor). 이 화면은 종을 모르므로 목록은 한 벌로
   //   두고 라벨로만 구분한다.
   const hasVaccine = (k: string) =>
+    !o?.workOnlyVaccines?.includes(k) &&
     (o?.vaccines ?? []).some((v) => (typeof v === 'string' ? v : v.key) === k)
   if (hasVaccine('general')) items.push({ label: '종합백신 접종', card: 'general-vaccine' })
   if (hasVaccine('civ')) items.push({ label: '독감 접종', card: 'civ-vaccine' })

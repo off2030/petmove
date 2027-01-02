@@ -149,6 +149,8 @@ export interface DestinationOverride {
    * (예: 영국·아일랜드 등 촌충국의 내부구충은 개 전용 → `{ key: 'internal_parasite', species: 'dog' }`).
    */
   vaccines?: Array<string | DestinationVaccineEntry>
+  /** Work 기록란으로만 유지하는 항목. 고객 여정·검증·서비스 안내에서는 제외한다. */
+  workOnlyVaccines?: string[]
   /** 추가정보 섹션 컴포넌트 키 (생략 시 추가정보 없음) */
   extraSection?: string
   /**
@@ -703,7 +705,21 @@ export const DESTINATION_OVERRIDES: Record<string, DestinationOverride> = {
     // 'india' / '인도' 는 'indonesia' / '인도네시아' 의 부분문자열이므로
     // getDestinationOverride 의 substring 매칭에서 indonesia 가 먼저 잡히도록 반드시 그 뒤에 위치.
     keywords: ['인도', 'india'],
-    // Work 필수 절차: 광견병·종합·켄넬코프·코로나. 기존 항체검사 기록도 유지한다.
+    appSupported: true,
+    archetype: 'sea-permit',
+    // AQCS 수하물 안내와 종별 SOP의 접종 시점 표현이 달라 일수로 저장을 차단하지 않는다.
+    rabies: {
+      doses: 1,
+      timingLines: [
+        '인도 세관 안내에 따라 탑승일에 접종 후 1개월이 넘고 12개월이 되기 전인지 확인하세요.',
+        '백신 제품명, 제조번호, 접종일을 증명서에 기재하세요. 생후 3개월 이하라면 입국 가능 여부를 먼저 확인하세요.',
+      ],
+    },
+    titer: { need: 'return-only' },
+    rabiesTiterForReturnOnly: true,
+    importPermit: { selfApply: true },
+    // AQCS 개 건강증명서의 접종 목록에 켄넬코프와 코로나는 없다.
+    workOnlyVaccines: ['kennel', 'covid'],
     vaccines: ['rabies', 'rabies_titer', 'general', 'kennel', 'covid'],
     extraFields: ['email', 'in_coat_markings', 'in_travel_history'],
   },
@@ -1433,6 +1449,7 @@ export const DESTINATION_OVERRIDES: Record<string, DestinationOverride> = {
     },
     appSupported: true,
     vaccines: ['rabies', 'rabies_titer'],
+    extraFields: ['address_overseas', 'entry_flight_number', 'entry_departure_airport'],
     importQuarantine: {},
   },
   // 1차 정부 영문 자료 부분 공개 패밀리 — USDA APHIS / 한국 QIA 정부 2차 안내·운용 룰 의존
@@ -1899,6 +1916,7 @@ export function destinationKeysWhere(
 /** vaccines 선언(문자열·{key,species} 혼용)에 특정 검사 키가 포함된 목적지 키 목록. */
 export function destinationsWithVaccine(vaccineKey: string): string[] {
   return destinationKeysWhere((o) =>
+    !o.workOnlyVaccines?.includes(vaccineKey) &&
     (o.vaccines ?? DEFAULT_CONFIG.vaccines).some(
       (v) => (typeof v === 'string' ? v : v.key) === vaccineKey,
     ),

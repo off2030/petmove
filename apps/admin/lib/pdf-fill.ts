@@ -1287,6 +1287,10 @@ function resolveField(
   }
   const raw = source ? readSource(source, caseRow, data) : null
   if (transform?.startsWith('ph1:')) return resolvePhForm1(transform, data, caseRow)
+  if (transform === 'morocco:consignor') {
+    return [raw, data.address_en].map(v => String(v ?? '').trim()).filter(Boolean).join(', ')
+  }
+  if (transform === 'morocco:transport') return String(raw ?? '').trim() ? 'Plane' : ''
   if (transform?.startsWith('india:')) {
     const key = transform.slice(6)
     if (key === 'breed_name') {

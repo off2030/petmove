@@ -108,6 +108,12 @@
   광견병 백신은 직전 접종의 면역 유효기간 안에 다시 접종해야 해요.
 [il.banned-breeds]
   견종 "${breed.ko || breed.en}"은(는) 이스라엘 수입 금지 견종이에요 (매치: ${match}).
+[in.rabies-before-embarkation]
+  인도 세관 기준은 탑승일에 광견병 접종 후 1개월 초과, 12개월 미만이에요. 접종 기록을 AQCS에 확인하세요.
+[in.cat-examination]
+  인도행 고양이는 선적 전 7일 이내에 검진을 받아야 해요. AQCS에 서류 보완 일정을 확인하세요.
+[in.import-quarantine-date-valid]
+  인도 수입 검역일이 입국일보다 빨라요. 날짜를 확인하세요.
 [jp.titer-designated-lab]
   입력된 검사기관이 일본 지정기관으로 확인되지 않아요. 검사 결과지의 기관명과 입력값을 대조해 주세요.
 [jp.rabies-titer-chain-consistent]
@@ -205,7 +211,7 @@
 [sg.departure-min-90days-after-titer]
   광견병 항체 검사 채혈일로부터 90일이 지난 후에 출국할 수 있어요.
 [sg.departure-within-12months-of-titer]
-  광견병 항체 검사 결과는 12개월간 유효해요. 유효기간이 지나기 전에 출국해야 해요.
+  출국일 기준으로 채혈 후 90일 이상, 12개월 이내인 광견병 항체 검사 결과가 필요해요.
 [sg.rabies-valid-until-on-departure]
   출국일에 광견병 백신 면역 유효기간이 남아있어야 해요.
 [sg.comprehensive-vaccine-14days-before-departure]

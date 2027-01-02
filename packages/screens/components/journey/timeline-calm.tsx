@@ -270,6 +270,12 @@ const DEST_PHOTO_CANDIDATES: Record<string, string[]> = {
     '/destinations/malaysia-10.jpg',
     '/destinations/malaysia-11.jpg',
   ],
+  인도: [
+    // Unsplash License · Julian Yu https://unsplash.com/photos/_WuPjE-MPHo
+    '/destinations/india-01.webp',
+    // Annie Spratt https://unsplash.com/photos/WCgioEcEVNc
+    '/destinations/india-02.webp',
+  ],
   인도네시아: [
     // 리드(첫 장) = indonesia-02(브로모 화산) — 2026-07-23 사용자 지정. indonesia-10(발리 마을)은 삭제됨.
     '/destinations/indonesia-02.jpg',
@@ -868,6 +874,8 @@ function buildHeroPhotoState(destination: string): HeroPhotoState {
     위/아래가 크게 잘린다. 기본은 정중앙, 위/아래 중 살려야 할 피사체가 있는 사진만
     개별 지정(사용자 확인 후 추가). */
 const HERO_PHOTO_POSITION: Record<string, string> = {
+  '/destinations/india-01.webp': 'center 10%',
+  '/destinations/india-02.webp': 'center 40%',
   '/destinations/norway-17.webp': 'top', // 오슬로 오페라하우스(안개) — 지붕 위쪽이 잘리지 않게
   '/destinations/malta-00.webp': 'bottom', // 몰타 국기·건물 문장 — 하단 피사체가 잘리지 않게
   '/destinations/switzerland-03.webp': 'bottom', // 푸르카 고개 호텔·도로 U턴 — 하단이 최대한 보이게

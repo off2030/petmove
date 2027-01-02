@@ -63,6 +63,11 @@ export function destinationSearch<T extends { slug: string; ko: string; isEU: bo
       const isEU = q === '유럽연합' || q === 'eu'
       const suggestions = !q ? [] : isUS ? us : isEU ? eu : isEurope ? europe
         : names.filter(n => n.terms.some(term => term.startsWith(q))).map(n => n.country)
+      // ‘인도’와 ‘인도네시아’가 모두 보이더라도 Enter는 정확히 일치하는 목적지를 선택한다.
+      if (suggestions.length > 1 && !isUS && !isEU && !isEurope) {
+        const match = suggestions.find(c => normalize(c.ko) === q)
+        if (match) return { suggestions: [match, ...suggestions.filter(c => c !== match)], isUS, exact: true }
+      }
       const exact = !isUS && !isEU && !isEurope && suggestions.length === 1
         && names.some(n => n.country === suggestions[0] && n.terms.includes(q))
       return { suggestions, isUS, exact }

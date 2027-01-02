@@ -11,6 +11,7 @@ import { HI_CHECKS } from './hi'
 import { HK_CHECKS } from './hk'
 import { ID_CHECKS } from './id'
 import { IL_CHECKS } from './il'
+import { IN_CHECKS } from './in'
 import { JP_CHECKS } from './jp'
 import { KH_CHECKS } from './kh'
 import { KZ_CHECKS } from './kz'
@@ -64,6 +65,7 @@ export const ALL_PROCEDURE_CHECKS: ProcedureCheck[] = [
   ...TR_CHECKS,
   ...UA_CHECKS,
   ...IL_CHECKS,
+  ...IN_CHECKS,
   ...ID_CHECKS,
   ...CA_CHECKS,
   ...US_CHECKS,

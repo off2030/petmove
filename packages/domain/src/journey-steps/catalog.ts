@@ -93,6 +93,21 @@ export const JOURNEY_STEP_CATALOG: StepDefinition[] = [
   // (미국 '입국 경로 확인'·'도착 주 규정 확인' 카드는 2026-07-26 사용자 결정으로 삭제 —
   //  단일값 카드 기반·검증·알림·필드 등록까지 함께 제거. 한국 출발 저위험국 경로만 다룬다.)
 
+  {
+    id: 'in-eligibility',
+    category: 'preparation',
+    title: '인도 반입 자격 확인',
+    shortLabel: '반입 자격',
+    description: '일반 관광 목적의 단기 동반은 원칙적으로 허용되지 않아요. 항공권을 결제하기 전에 반입 자격을 확인하세요.\n해외에서 2년 이상 연속 거주한 뒤 인도로 이주하는 경우 거주·이주 증빙을 갖춰 반려견과 반려묘 합계 2마리까지 수하물 절차를 이용할 수 있어요. 외국인은 관광비자 외의 유효한 비자가 필요해요.\n인도에서 출국했던 동물은 당시 인도 검역 당국(AQCS)의 수출증명서를 준비하세요. 단기 체류 등 예외는 인도 대외무역총국(DGFT)의 사전 허가가 필요해요.',
+    doneSummary: '인도 반입 자격을 확인했어요.',
+    applicability: { destinations: ['india'], species: 'all', tripType: 'all' },
+    order: 15,
+    done: 'dated:in_eligibility_date',
+    buttonComplete: true,
+    inputs: [{ key: 'in_eligibility_date', label: '확인일', type: 'date' }],
+    links: [{ url: 'https://content.dgft.gov.in/Website/FAQ_IMPORT_PET.pdf', label: 'DGFT 반려동물 반입 자격' }],
+  },
+
   // ── 2. 마이크로칩 ─────────────────────────────────────────────────────
   {
     id: 'microchip',
@@ -504,7 +519,6 @@ export const JOURNEY_STEP_CATALOG: StepDefinition[] = [
         //   하와이는 30일을 못 채우면 격리인데, 괌은 120일 중 **남은 일수만큼 계류**다
         //   (CQA Calculated Quarantine). 카드 문구가 그 트레이드오프를 설명한다(2026-07-26).
         'guam',
-        'india',
         'turkey',
         'ukraine',
         'israel',
@@ -942,7 +956,7 @@ export const JOURNEY_STEP_CATALOG: StepDefinition[] = [
   },
 
   // ── 사전 통지 (아일랜드 전용) ──────────────────────────────────────────
-  // 비EU 국가에서 아일랜드 입국 시 도착 24시간 전까지 Advance Notice Portal 로 통지 +
+  // 비EU 국가에서 아일랜드 입국 시 미리 Advance Notice Portal 로 통지 +
   // 도착 시 검사(Compliance Check) 예약. 완료신호 'quarantine:<필드>' confirm 메커니즘 재사용
   // (통지일 입력 + 도래 + 저장 확인 = 완료).
   {
@@ -951,12 +965,12 @@ export const JOURNEY_STEP_CATALOG: StepDefinition[] = [
     title: '사전 통지',
     shortLabel: '통지',
     description:
-      '아일랜드 입국 24시간 전까지 사전 통지를 하세요.\n\n아일랜드 농식품해양부의 사전 통지 포털(Advance Notice Portal)에서 양식을 제출해요.\n여행 1주일 전쯤 여유 있게 제출하는 것을 권장해요.',
+      '항공편이 정해지면 아일랜드에 사전 통지를 하세요.\n\n아일랜드 농식품해양부의 사전 통지 포털(Advance Notice Portal)에서 양식을 제출하고 도착 검사를 예약하세요.\n여행 1주일 전쯤 여유 있게 제출하는 것을 권장해요.',
     doneSummary: '아일랜드에 사전 통지를 했어요.',
     cardLine: '아일랜드에 사전 통지를 하세요.',
     applicability: { destinations: ['ireland'], species: 'all', tripType: 'all' },
     order: 47,
-    deadline: { anchor: 'entry', daysBefore: 1 },
+    timingLabel: '항공편 확정 후 바로',
     done: 'quarantine:ie_advance_notice_date',
     inputs: [
       {
@@ -968,7 +982,7 @@ export const JOURNEY_STEP_CATALOG: StepDefinition[] = [
     ],
     links: [
       {
-        url: 'http://www.pettravel.gov.ie/pets/dogscatsferrets/outsideeu/',
+        url: 'https://www.pettravel.gov.ie/pets/dogscatsferrets/other/',
         label: '사전 통지 안내',
       },
     ],
@@ -1637,6 +1651,7 @@ export const JOURNEY_STEP_CATALOG: StepDefinition[] = [
     // 근거 주석도 그쪽에). common.general-vaccine-validity-expired '주의' 룰과 공유.
     applicability: {
       destinations: [...GENERAL_VACCINE_CARD_DESTINATIONS],
+      speciesByDestination: { india: 'dog' },
       species: 'all',
       // 호주 고양이도 이 카드를 띄운다(2026-07-28 사용자 지시). DAFF 고양이 가이드 7.2 는
       //   종합백신(FVRCP)을 "not mandatory" 로 두지만, 계류시설이 접종 증명을 요구해
@@ -2435,25 +2450,22 @@ export const JOURNEY_STEP_CATALOG: StepDefinition[] = [
   {
     id: 'sg-gst-permit',
     category: 'permit',
-    title: '관세·GST 납부 허가',
-    shortLabel: '관부가세',
+    title: 'GST 납부 또는 면제 서류 준비',
+    shortLabel: 'GST 통관',
     description:
-      // 주 경로 = GST 납부 허가(사용자 확정 2026-07-25 — 30일 계류 특성상 고객 대부분이
-      // 이주·장기 체류). GST 면제(Relief)는 심사제 참고 정보로만 한 줄.
-      '싱가포르 도착 전에 관세청 GST 납부 허가(Customs In-Payment permit)를 받으세요.\n\n도착일 기준 14일 이내에 지정 통관대행사(forwarding agent)를 통해 준비해요.\n이 허가는 AVS 수입 허가와 별개예요. 두 가지가 모두 필요해요(수입 허가=동물 수입 / GST permit=세관·GST).\n이주 등 조건에 따라 GST 면제(GST Relief)를 신청할 수 있어요.',
-    doneSummary: '관세·GST 납부 허가를 받았어요.',
-    cardLine: '관세·GST 납부 허가를 받으세요.',
+      'AVS 수입 허가와 별도로 싱가포르 세관 통관 서류를 준비하세요.\n면제 승인이 없으면 도착 전에 GST 납부 허가(In-Payment)를 받으세요. 승인일부터 10영업일간 유효해요.\n이사로 GST 면제를 신청하려면 도착 최소 5영업일 전에 신청하세요. 세관 심사를 거쳐야 해요.\n같은 항공편이면 면제 승인 이메일과 증빙을 제시하세요. 다른 항공편이면 사전 신고서(DOF)를 제출하고 면제 승인일부터 10영업일 이내에 면제 허가(In-Non-Payment)를 신청하세요.',
+    doneSummary: 'GST 통관 서류를 준비했어요.',
+    cardLine: 'GST 납부 또는 면제 서류를 준비하세요.',
     applicability: { destinations: ['singapore'], species: 'all', tripType: 'all' },
     order: 102,
     done: 'dated:sg_gst_permit_date',
-    // 버튼 완료 — 대행 절차(2026-07-28 사용자 결정). 저장값이 '버튼 누른 날'이라 도착
-    //   14일 창 판정이 실제 발급일과 어긋나므로 검증을 뗀다(sg.gst-permit-within-14days 삭제).
+    // 완료일은 실제 세관 승인일과 다를 수 있어 유효기간 계산에 쓰지 않는다.
     buttonComplete: true,
     // 버튼이 오늘 날짜를 여기에 기록한다 — 화면에는 입력칸이 뜨지 않는다.
-    inputs: [{ key: 'sg_gst_permit_date', label: '발급일', type: 'date', helpText: 'GST 납부 허가를 받은 날짜' }],
+    inputs: [{ key: 'sg_gst_permit_date', label: '준비일', type: 'date', helpText: 'GST 통관 서류를 준비한 날짜' }],
     allowAttachments: true,
-    attachmentHint: 'GST 허가서를 사진·PDF로 보관하세요.',
-    attachmentLabel: 'GST 납부 허가',
+    attachmentHint: 'GST 납부 허가서 또는 면제 승인 서류를 사진·PDF로 보관하세요.',
+    attachmentLabel: 'GST 통관 서류',
     // 관세청 이주 반려동물 통관 페이지(2026-07-23 개편판) + AVS 공인 에이전트 목록 —
     // 둘 다 2026-07-25 브라우저로 유효 확인(구 forwarding agents 링크는 개편으로 404).
     links: [
@@ -2467,20 +2479,15 @@ export const JOURNEY_STEP_CATALOG: StepDefinition[] = [
     title: '국경 검사 예약',
     shortLabel: '검사예약',
     description:
-      // 사용자 최종안 2줄(2026-07-25) — 신청 항목 나열·QMS/투아스 설명 삭제.
-      '도착 최소 5일 전에 AVS 온라인 시스템에서 창이 공항 검역소(CAPQ) 도착 검사를 예약하세요.\n\n예약 없이 도착하면 시간당 S$133의 검사비가 붙어요.',
+      '도착 최소 5영업일 전에 AVS 온라인 시스템에서 창이 공항 검역소(CAPQ) 도착 검사를 예약하세요.\n\n수입 허가 번호와 항공편 정보를 준비하세요. 예약 없이 도착하면 시간당 S$133의 검사비가 붙어요.',
+    timingLabel: '도착 최소 5영업일 전까지',
     doneSummary: '국경 검사를 예약했어요.',
     cardLine: '국경 검사를 예약하세요.',
     applicability: { destinations: ['singapore'], species: 'all', tripType: 'all' },
     order: 104,
-    // 예약일 자체가 완료 증거 — 확인 게이트 없이 날짜(≤오늘) 입력만으로 완료(dated 모델).
-    // 예약형 — 검사 예약일이 미래여도 '예약했다'가 완료다(호주 계류시설 예약과 같은 판단,
-    //   2026-07-28). ⛔ 같은 싱가포르라도 sg-gst-permit 은 **발급일**(이미 받은 것)이라
-    //   dated 그대로 둔다.
-    // 버튼 완료 — 대행 절차(2026-07-28 사용자 결정). booked(예약일 입력) 모델에서 되돌렸다.
+    // 완료 버튼을 누른 날과 실제 예약일은 다를 수 있어 기한 검증에 쓰지 않는다.
     done: 'dated:sg_border_inspection_date',
     buttonComplete: true,
-    // 저장값이 '버튼 누른 날'이라 도착 5일 전 판정이 실제 예약일과 어긋난다 — 검증 삭제.
 
     // 버튼이 오늘 날짜를 여기에 기록한다 — 화면에는 입력칸이 뜨지 않는다.
     inputs: [{ key: 'sg_border_inspection_date', label: '예약일', type: 'date', helpText: '국경 검사를 예약한 날짜' }],
@@ -3695,6 +3702,24 @@ export const JOURNEY_STEP_CATALOG: StepDefinition[] = [
     //   쓸 수 있다 — 단기 방문 고객(대부분)은 불가하므로 오해를 줘 뺐다(사용자 확인 2026-07-23).
     //   실제 발급은 관할 İl/İlçe Tarım ve Orman Müdürlüğü 현장 신청이라 설명문 안내로 충분.
   },
+  {
+    id: 'in-export-quarantine',
+    category: 'document',
+    title: '인도 수출 검역',
+    shortLabel: '수출',
+    description: '인도 출국 전 관할 AQCS에 검역 방문을 예약하세요.\n한국 입국에 필요한 마이크로칩과 광견병 항체검사 기록을 준비하고, 검역 후 정부 발급 건강증명서 원본을 받으세요.',
+    doneSummary: '인도 수출 검역을 받았어요.',
+    applicability: { destinations: ['india'], species: 'all', tripType: 'round' },
+    order: 155,
+    done: 'dated:in_export_quarantine_date',
+    buttonComplete: true,
+    inputs: [{ key: 'in_export_quarantine_date', label: '검역일', type: 'date' }],
+    allowAttachments: true,
+    attachmentLabel: '인도 수출 건강증명서',
+    attachmentHint: 'AQCS 수출 건강증명서 사본을 보관하세요.',
+    links: [{ url: 'https://aqcsindia.gov.in/Home/FAQ', label: 'AQCS 수출 검역 안내' }],
+  },
+
   // ── 15. 한국 수입 검역 (왕복 케이스 한정 — 귀국 후) ─────────────────
   {
     id: 'kr-import-quarantine',

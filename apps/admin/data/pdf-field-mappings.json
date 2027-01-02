@@ -7400,5 +7400,87 @@
         "transform": "india:issue_date"
       }
     }
+  },
+  "MA": {
+    "template": "MA.pdf",
+    "description": "모로코 입국용 건강증명서 (ONSSA I.CT.CN.JUIL.2025)",
+    "filename": "MA_{pet_name}.pdf",
+    "dateFormat": "dmy",
+    "preserveTemplateText": true,
+    "fields": {
+      "microchip": {
+        "source": "microchip"
+      },
+      "species": {
+        "source": "species",
+        "transform": "en"
+      },
+      "breed": {
+        "source": "breed_en"
+      },
+      "sex": {
+        "source": "sex",
+        "transform": "sex_mf_only"
+      },
+      "age": {
+        "source": "birth_date",
+        "transform": "age_en"
+      },
+      "origin": {
+        "source": null
+      },
+      "consignor": {
+        "source": "document_owner_names_en",
+        "transform": "morocco:consignor"
+      },
+      "consignee": {
+        "source": null
+      },
+      "destination_address": {
+        "source": "address_overseas"
+      },
+      "transport": {
+        "source": "entry_flight_number",
+        "transform": "morocco:transport"
+      },
+      "flight_number": {
+        "source": "entry_flight_number"
+      },
+      "boarding_place": {
+        "source": "entry_departure_airport"
+      },
+      "vaccine": {
+        "source": "rabies_dates",
+        "transform": "vaccine_desc:rabies:name[0]"
+      },
+      "producer": {
+        "source": "rabies_dates",
+        "transform": "vaccine_desc:rabies:manufacturer[0]"
+      },
+      "batch": {
+        "source": "rabies_dates",
+        "transform": "vaccine_desc:rabies:serial[0]"
+      },
+      "product_expiry": {
+        "source": "rabies_dates",
+        "transform": "vaccine_desc:rabies:product_expiry[0]"
+      },
+      "primary_date": {
+        "source": null
+      },
+      "booster_date": {
+        "source": null
+      },
+      "test_date_and_method": {
+        "source": null
+      },
+      "sample_date": {
+        "source": "rabies_titer_records",
+        "transform": "array[0].date"
+      },
+      "test_method": {
+        "source": null
+      }
+    }
   }
 }

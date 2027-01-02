@@ -229,6 +229,11 @@ export async function generateIN(caseId: string, opts?: GenerateOpts) {
   return generate('IN', caseId, { ...opts, includeSignature: false })
 }
 
+// ONSSA V항은 정부 수의사가 직접 확인하고 서명한다.
+export async function generateMA(caseId: string, opts?: GenerateOpts) {
+  return generate('MA', caseId, { ...opts, includeSignature: false, includeVet: false })
+}
+
 /** 튀르키예(Türkiye) 수입용 오리진·수의 건강증명서 (TK.pdf). */
 export async function generateTK(caseId: string, opts?: GenerateOpts) {
   return generate('TK', caseId, opts)

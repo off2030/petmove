@@ -548,7 +548,13 @@ const ADVANCE_NOTICE_DEADLINES: Array<{
   leadMessage?: string
   dayMessage?: string
 }> = [
-  { key: 'ireland', dateField: 'ie_advance_notice_date', countryLabel: '아일랜드', hardDeadlineDays: 1, deadlineLabel: '입국 24시간 전' },
+  // 입국 전날은 예약 재확인 알림 시점이다. DAFM은 사전 통지와 도착 검사 예약을 요구한다.
+  {
+    key: 'ireland', dateField: 'ie_advance_notice_date', countryLabel: '아일랜드',
+    hardDeadlineDays: 1, deadlineLabel: '항공편 확정 후 바로',
+    leadMessage: '아일랜드행 항공편이 정해졌다면 사전 통지와 도착 검사 예약을 마치세요.',
+    dayMessage: '아일랜드 도착 검사 예약을 확인하세요. 미예약 시 즉시 검역 당국에 문의하세요.',
+  },
   { key: 'norway', dateField: 'no_advance_notice_date', countryLabel: '노르웨이', hardDeadlineDays: 2, deadlineLabel: '입국 48시간 전' },
   { key: 'cyprus', dateField: 'cy_advance_notice_date', countryLabel: '키프로스', hardDeadlineDays: 2, deadlineLabel: '입국 48시간 전' },
   // 포르투갈 — DGAV 도착 통보(Aviso de Chegada). 보호자가 직접 보내야 해 리마인드 가치가 크다.
@@ -778,11 +784,12 @@ function collectDeadlineReminders(caseRow: CaseRow, now: Date): AppReminder[] {
       // the intended arrival date". 14일 미만이면 처리를 보장하지 않아 장기 계류·입국 거부
       // 위험이 있고, 브로슈어 FAQ 는 2~3개월 전 제출을 권한다. 그래서 마감 일주일 전(D-37)에
       // 한 번, 마감일(D-30)에 한 번. 대만·태국·스위스와 같은 패턴.
-      if (entry && deriveImportPermitStatus(flat) === 'not_started') {
+      const arrival = str(data.entry_date)
+      if (arrival && deriveImportPermitStatus(flat) === 'not_started') {
         const r37 = leadReminder(
           flat,
           `${token}|gu-permit-37`,
-          entry,
+          arrival,
           37,
           '괌 수입 허가 신청 마감이 일주일 남았어요. 도착 30일 전까지 서류를 제출하세요.',
           now,
@@ -791,7 +798,7 @@ function collectDeadlineReminders(caseRow: CaseRow, now: Date): AppReminder[] {
         const r30 = leadReminder(
           flat,
           `${token}|gu-permit-30`,
-          entry,
+          arrival,
           30,
           '오늘까지 괌 수입 허가 서류 제출이 필요해요(도착 30일 전). 늦으면 계류가 길어질 수 있어요.',
           now,

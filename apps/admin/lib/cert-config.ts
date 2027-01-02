@@ -68,6 +68,11 @@ export function mergeCertDefaults(saved: CertConfig): CertConfig {
   const rules = saved.rules.map(r => r.countries.includes('뉴질랜드')
     ? { ...r, certs: Array.from(new Set([...r.certs, 'nzDesexing', 'nzLepto'])) } : r)
   for (const dr of DEFAULT_CERT_CONFIG.rules) {
+    // 기존 설정에서 다른 국가와 같은 규칙을 써도 MA는 모로코에만 추가한다.
+    if (dr.certs.includes('ma') && !rules.some(r => r.countries.includes('모로코') && r.certs.includes('ma'))) {
+      rules.push(dr)
+      continue
+    }
     if (!dr.countries.some((c) => covered.has(c))) rules.push(dr)
   }
   return { defaultCerts: saved.defaultCerts, rules }

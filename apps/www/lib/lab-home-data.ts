@@ -106,7 +106,7 @@ export const QUICK_FACTS: QuickFact[] = [
     rows: [
       { label: '광견병 접종', value: '1회' },
       { label: '항체검사', value: '입국에 필수' },
-      { label: '대기 기간', value: '채혈 후 90일' },
+      { label: '대기 기간', value: '채혈 후 90일~12개월 사이 출국' },
       { label: '사전 절차', value: '수입 허가' },
     ],
   },

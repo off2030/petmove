@@ -72,7 +72,10 @@ const SECTIONS: [step: RegExp, heading: RegExp][] = [
   [/^(internal|external)-parasite$/, /기생충 치료/],
   [/^infectious-disease-test$/, /전염병검사/],
   [/quarantine-reservation$/, /계류 시설 예약/],
-  [/^import-permit$/, /수입 허가|수입 라이선스/],
+  [/^sg-gst-permit$/, /^GST 납부/],
+  [/^sg-border-inspection$/, /^동물검역 예약/],
+  [/^in-eligibility$/, /^인도 반입 자격/],
+  [/^import-permit$/, /수입 허가|수입 라이선스|^NOC/],
   [/^jp-export-quarantine$/, /수출동물검역신청/],
   [/advance-noti(ce|fication)$|^hi-import-declaration$/, /사전 ?(통지|통보|신고|서류)/],
   [/^us-cdc-dog-import-form$/, /CDC/],
@@ -95,8 +98,10 @@ function stepsFor(country: string, species: 'dog' | 'cat', trip: 'round' | 'one_
 
 /** 날짜 없이 보여 줄 시점 문구 + 출국일 기준 날짜. */
 function timing(step: StepDefinition, titles: Map<string, string>) {
+  if (step.timingLabel) return { when: step.timingLabel, due: null }
   const d = step.deadline
   if (d && d.anchor !== 'created') {
+    if (d.anchor === 'kr-export') return { when: 'CVI 발급 전 ' + d.daysBefore + '일 이내', due: null }
     const base = d.anchor === 'entry' ? '입국' : '출국'
     // 구간('출국 며칠 이내')은 문구로 다시 적지 않는다 — 구간은 앱이 권하는 날짜 범위라 규정 문장과
     // 꼭 같지 않다(촌충 치료: 규정은 입국 24~120시간 전). 규정은 설명 첫 줄이 말한다.
@@ -130,7 +135,7 @@ function latestDays(steps: StepDefinition[]) {
   const out = new Map<string, number>()
   let carry: number | undefined
   for (const s of [...steps].reverse()) {
-    const own = s.deadline && s.deadline.anchor !== 'created' ? -s.deadline.daysBefore
+    const own = s.deadline && s.deadline.anchor !== 'created' && s.deadline.anchor !== 'kr-export' ? -s.deadline.daysBefore
       : s.done === 'has-flight-date' ? 0 : undefined
     let bound = chain.get(s.id)
     if (bound === undefined && own === undefined) bound = carry
@@ -165,8 +170,7 @@ function anchorFor(stepId: string, heads: readonly (readonly [string, string])[]
 
 /**
  * 이 글에 실을 준비 순서. 나라별 총정리 글(<나라>-pet-travel-guide)이고 **앱에서 고를 수 있는 나라**일 때만.
- * 앱에 아직 구성이 끝나지 않은 나라(인도)는 카탈로그가 기본 틀을 돌려준다 — 다른 나라용 문구가 섞여
- * 본문과 전혀 다른 절차가 실리므로 싣지 않는다(2026-12-27 본문 대조에서 발견).
+ * 지원 목록 밖의 목적지는 다른 국가의 기본 문구가 섞이지 않도록 제외한다.
  */
 export function guideSteps(slug: string, html: string): GuideStepsData | null {
   const country = COUNTRIES.find((c) => countryGuideSlug(c) === slug)

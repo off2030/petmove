@@ -1,6 +1,6 @@
 'use client'
 
-import { generateIN, generateNZDesexing, generateNZLepto } from '@/lib/actions/generate-pdf'
+import { generateIN, generateMA, generateNZDesexing, generateNZLepto } from '@/lib/actions/generate-pdf'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useCases } from './cases-context'
@@ -64,6 +64,7 @@ const CERT_ACTIONS: Record<string, CertAction> = {
   sgp: generateSGP,
   tw: generateTW,
   in: generateIN,
+  ma: generateMA,
   tk: generateTK,
   aqs: generateAQS,
   ch: generateCH,
@@ -91,6 +92,7 @@ const CERT_FORM_KEYS: Record<string, string> = {
   sgp: 'SGP',
   tw: 'TW',
   in: 'IN',
+  ma: 'MA',
   tk: 'TK',
   aqs: 'AQS_279',
   ch: 'CH',
@@ -361,6 +363,7 @@ function Inner({ moveTargetName = null }: { moveTargetName?: string | null }) {
             | 'SGP'
             | 'TW'
             | 'IN'
+            | 'MA'
             | 'TK'
             | 'AQS_279'
             | 'CH'

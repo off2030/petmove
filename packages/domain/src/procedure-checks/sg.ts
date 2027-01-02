@@ -1,6 +1,5 @@
 import {
   buildDateRuleContext,
-  validateAeImportPermitWithin90Days,
   validateImportPermitNotAfterDeparture,
   validateSgImportPermitAfterDogLicence,
   validateSgDepartureVsQuarantineReservation,
@@ -35,7 +34,7 @@ import { msgMicrochipBeforeGeneralVaccine, msgMicrochipBeforeRabies, msgRabiesPr
  *
  * 출처: NParks/AVS "Veterinary Certificate for Import of Dogs and Cats — Schedule III",
  * Section IV (Veterinary Certification).
- * Schedule III = Schedule I/II 국가 발 (한국 포함).
+ * 한국 출발은 Schedule III에 해당한다.
  *
  * 컨벤션: jp.ts 와 동일.
  *  - 필수 입력 누락 시 SKIP (ok: true, 색상·알림 없음)
@@ -207,20 +206,21 @@ export const SG_CHECKS: ProcedureCheck[] = [
       const titers = readTiterEntries(caseRow)
       if (!dep || titers.length === 0) return SKIP
 
-      const valid = titers.find((t) => addYears(t.date, 1) >= dep)
+      // 만료된 검사와 아직 90일이 안 된 검사가 각각 한 조건만 충족해도 통과하는 경우를 막는다.
+      const ready = titers.filter((t) => (daysBetween(t.date, dep) ?? 0) >= 90)
+      if (!ready.length) return SKIP // 최소 대기 기간은 별도 규칙이 안내한다.
+      const valid = ready.find((t) => addYears(t.date, 1) >= dep)
       if (valid) {
         return {
           ok: true,
           message: `항체 검사(${valid.date}) 유효(${addYears(valid.date, 1)}) ≥ 출국일(${dep}).`,
         }
       }
-      const newest = [...titers].sort((a, b) => b.date.localeCompare(a.date))[0]
-      const newestValidUntil = addYears(newest.date, 1)
       const offending: string[] = ['departure_date']
       for (const t of titers) offending.push(`rabies_titer_records[${t.originalIndex}].date`)
       return {
         ok: false,
-        message: '광견병 항체 검사 결과는 12개월간 유효해요. 유효기간이 지나기 전에 출국해야 해요.',
+        message: '출국일 기준으로 채혈 후 90일 이상, 12개월 이내인 광견병 항체 검사 결과가 필요해요.',
         offendingPaths: offending,
       }
     },
@@ -509,9 +509,9 @@ export const SG_CHECKS: ProcedureCheck[] = [
     id: 'sg.import-permit-within-90days',
     country: 'singapore',
     category: '수입허가',
-    title: '수입 허가는 도착 90일 이내 신청',
+    title: '수입 허가는 발급 후 90일간 유효',
     description:
-      '싱가포르 수입 허가(Licence to Import)는 발급일로부터 90일 유효 — 너무 일찍 신청하면 도착 전에 만료된다. 입력 차단과 같은 함수(validateAeImportPermitWithin90Days — 목적지 중립 90일 로직 재사용).',
+      '발급일이 저장되지 않으므로 신청이 이른 경우 도착일에 허가가 유효한지 확인하도록 안내한다.',
     severity: 'warning',
     addedAt: '2026-07-25',
     run: ({ caseRow, destination }) => {
@@ -520,11 +520,13 @@ export const SG_CHECKS: ProcedureCheck[] = [
       if (!/^\d{4}-\d{2}-\d{2}$/.test(filed)) return SKIP
       const dep = readDepartureDate(caseRow, destination)
       if (!dep) return SKIP
-      const msg = validateAeImportPermitWithin90Days(filed, dep)
-      if (msg) {
+      const arrival = typeof data.sg_quarantine_reservation_date === 'string'
+        ? data.sg_quarantine_reservation_date.slice(0, 10) || dep : dep
+      if ((daysBetween(filed, arrival) ?? 0) >= 90) {
+        const msg = '수입 허가증은 발급일로부터 90일간 유효해요. 도착일에 유효한지 확인하세요.'
         return { ok: false, message: msg, offendingPaths: ['import_permit_application_date'] }
       }
-      return { ok: true, message: `신청일(${filed}) 출국일(${dep}) 기준 90일 이내.` }
+      return { ok: true, message: '수입 허가 신청 시기를 확인했어요.' }
     },
   },
   {
@@ -665,12 +667,12 @@ export const SG_CHECKS: ProcedureCheck[] = [
     id: 'sg.quarantine-reservation-date-within-titer-window',
     country: 'singapore',
     category: '검역',
-    title: '계류장 예약 날짜는 항체 검사 90일 후·12개월 이내',
+    title: '계류장 예약일과 출국 가능한 날짜 확인',
     description:
-      '계류장(AQC) 예약 날짜(정보성·선택 입력)는 격리 시작 = 입국 시점이므로, RNATT 채혈일 + 90일 이후 ~ + 12개월 이내여야 함. 출국일 창(sg.departure-min-90days-after-titer / -within-12months-of-titer)과 같은 기준. 미입력이면 검사 안 함. (Schedule III IV(a)(iii))',
+      '출국일이 미정이면 계류 시작 당일 또는 전날에 채혈 후 90일 이상, 12개월 이내로 출국할 수 있는지 확인한다. (Schedule III IV(a)(iii))',
     severity: 'warning',
     addedAt: '2026-07-24',
-    run: ({ caseRow }) => {
+    run: ({ caseRow, destination }) => {
       const data = (caseRow.data ?? {}) as Record<string, unknown>
       const reservation =
         typeof data.sg_quarantine_reservation_date === 'string'
@@ -685,9 +687,10 @@ export const SG_CHECKS: ProcedureCheck[] = [
       const err = validateSgQuarantineReservationDate(
         reservation,
         titers.map((t) => t.date),
+        readDepartureDate(caseRow, destination),
       )
       if (!err) {
-        return { ok: true, message: `계류장 예약 날짜(${reservation}) 항체 검사 창(90일~12개월) 내.` }
+        return { ok: true, message: `계류장 예약일과 항체 검사 일정을 확인했어요.` }
       }
       const offending: string[] = ['sg_quarantine_reservation_date']
       for (const t of titers) offending.push(`rabies_titer_records[${t.originalIndex}].date`)

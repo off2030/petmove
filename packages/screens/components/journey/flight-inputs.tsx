@@ -96,6 +96,7 @@ export function FlightInputs({
   showReturn,
   showTransport = true,
   departureFirst = false,
+  showArrivalDate = false,
   departureDetailFieldKeys,
   collapsible = false,
   entryFieldKeys,
@@ -115,6 +116,8 @@ export function FlightInputs({
    * 도착일 등은 '세부 정보' 접기 안에 선택 입력. 검증 기준일도 출발일.
    */
   departureFirst?: boolean
+  /** 도착일이 허가 마감의 기준일인 경우 출발일 옆에 표시한다. */
+  showArrivalDate?: boolean
   /**
    * departureFirst 일 때 '세부 정보'에 노출할 필드 한정(미지정=전체: 도착일·시간·공항·편명).
    * 예: EU 패밀리는 도착일만(entry_date), 필리핀은 도착일+도착공항만.
@@ -163,6 +166,7 @@ export function FlightInputs({
     let outboundDetail: readonly FlightField[]
     if (departureFirst) {
       outboundPrimary = [DEPARTURE_PRIMARY_FIELD]
+      if (showArrivalDate) outboundPrimary = [...outboundPrimary, { key: 'entry_date', label: '도착일', kind: 'date' }]
       outboundDetail = withPlaceholders(
         drop(
           departureDetailFieldKeys
@@ -175,6 +179,7 @@ export function FlightInputs({
       outboundPrimary = entryFields.slice(0, 1)
       outboundDetail = entryFields.slice(1)
     }
+    if (showArrivalDate && departureFirst) outboundDetail = outboundDetail.filter(f => f.key !== 'entry_date')
     const returnFields = drop(selectedReturnFields)
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>

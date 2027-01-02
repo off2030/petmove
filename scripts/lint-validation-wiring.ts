@@ -41,6 +41,7 @@ import {
   GENERAL_VACCINE_WAIT_DAYS,
   INFECTIOUS_TEST_DEPARTURE_WINDOWS,
   PARASITE_DEPARTURE_WINDOWS,
+  CVI_DESTINATIONS,
   RABIES_ENTRY_WAIT_DAYS,
   generalVaccineEntryWaitDays,
   rabiesEntryWaitDays,
@@ -427,7 +428,8 @@ const TITER_NO_ENTRY_WAIT_KNOWN: Record<string, string> = {
  * 들어 있는지 검사한다. 새 목적지는 PARASITE_DEPARTURE_WINDOWS 한 줄이면 자동 커버·통과.
  */
 const PARASITE_BLOCK_COVERED = new Set<string>([
-  ...Object.keys(PARASITE_DEPARTURE_WINDOWS), // turkey·mexico·brazil·uae·hawaii (출국일 앵커)
+  ...Object.keys(PARASITE_DEPARTURE_WINDOWS), // 출국일 기준
+  ...CVI_DESTINATIONS, // 한국 수출 검역증 발급일 기준
   'singapore', // 2~7일 창(validateSgParasiteWindow, dispatch 내 분기)
   'philippines', // 수입허가 신청일 앵커(validatePhInternalParasiteWindow, client 전용 분기)
   // EU 촌충 5국 — 입국일 앵커(validateEchinococcusWindow, client 전용 분기).
@@ -490,6 +492,15 @@ const REACHABILITY_PROBES: Array<{
   /** 선언된 목적지 키 → 그 목적지에서 시험할 항목들(항목명, 위반 입력 판정) */
   entries: () => Array<{ key: string; item: string; violating: (form: string) => string | null }>
 }> = [
+  {
+    label: 'CVI 발급 전 기생충 처치',
+    entries: () => CVI_DESTINATIONS.flatMap(key => (['internal', 'external'] as const).map(kind => ({
+      key, item: kind,
+      violating: (form: string) => validateParasiteDateForDestination(addDays(DEPARTURE, -16), {
+        destinationKey: form, kind, departureDate: '', cviDate: DEPARTURE,
+      }),
+    }))),
+  },
   {
     label: '기생충 처치 창',
     entries: () =>

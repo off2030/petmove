@@ -258,7 +258,7 @@ function vietnamFamilyDocSpecs(
      * 튀르키예 = 펫무브워크 TK 서식(Veterinary Health and Origin Certificate). 별지25호 다음,
      * 한국 수출 검역증 앞에 온다. 입국 요건이라 편도·왕복 모두 필요(roundTripOnly 아님).
      */
-    entryHealthCert?: { name: string; source?: string; description: string }
+    entryHealthCert?: { name: string; source?: string; description: string; issuanceStepId?: 'vet-visit' | 'certificate-issue' }
     exportQuarantineDoc?: { name: string; source: string; description: string }
   } = {},
 ): RequiredDocSpec[] {
@@ -304,7 +304,7 @@ function vietnamFamilyDocSpecs(
             name: opts.entryHealthCert.name,
             source: opts.entryHealthCert.source ?? '동물병원 · 농림축산검역본부',
             kind: 'manual' as const,
-            issuanceStepId: 'vet-visit',
+            issuanceStepId: opts.entryHealthCert.issuanceStepId ?? 'vet-visit',
             description: opts.entryHealthCert.description,
           },
         ]
@@ -811,7 +811,7 @@ const SPECS: Record<string, RequiredDocSpec[]> = {
       kind: 'step',
       stepRef: 'rabies-titer',
       description:
-        '검사를 의뢰한 동물병원을 통해 발급받아요. 검사는 WOAH 표준검사실 또는 Schedule I·II 국가의 승인 검사기관에서 이뤄져야 해요(한국은 Schedule III).\n\n싱가포르 입국에 반드시 원본이 필요해요. 채혈일로부터 1년간 유효해요.\n\n앱에 사본 이미지를 저장해두면 검사 관련 정보를 확인할 때 편리해요.',
+        '검사를 의뢰한 동물병원을 통해 발급받아요. 검사는 WOAH 표준검사실 또는 Schedule I·II 국가의 승인 검사기관에서 이뤄져야 해요(한국은 Schedule III).\n\n싱가포르 입국에 반드시 원본이 필요해요. 채혈일부터 한국 출국일까지 최소 90일이 지나야 하고, 12개월을 넘기면 안 돼요.\n\n앱에 사본 이미지를 저장해두면 검사 관련 정보를 확인할 때 편리해요.',
       previewStepId: 'rabies-titer',
     },
     {
@@ -1377,6 +1377,23 @@ const SPECS: Record<string, RequiredDocSpec[]> = {
         '캄보디아 수출 검역 후 발급받아요.\n\n한국 입국 때 필요하니 원본을 잘 보관하세요.\n\n앱에 사본 이미지를 저장해두면 관련 정보를 확인할 때 편리해요.',
     },
   }),
+  '인도': vietnamFamilyDocSpecs('인도', 'in', {
+    importPermitDoc: {
+      name: '인도 사전 승인서(Advance NOC)',
+      source: '인도 AQCS',
+      description: 'ATITHI 2.0에 신청해 탑승 전에 발급받으세요. 도착 후 받는 최종 승인서와 별개예요.',
+    },
+    entryHealthCert: {
+      name: '인도 지정 건강증명서',
+      description: '강아지는 Annexure 1.1.1, 고양이는 Annexure 2.1.1을 준비하고 정부 수의사의 확인을 받으세요.',
+    },
+    importQuarantineDoc: { source: '인도 AQCS', description: '도착 검역 후 받은 최종 승인서(Final NOC)를 보관하세요.' },
+    exportQuarantineDoc: {
+      name: '인도 수출 건강증명서',
+      source: '인도 AQCS',
+      description: '한국 귀국 전 발급받아 한국 입국 검역 때 원본을 제시하세요.',
+    },
+  }),
   '몽골': vietnamFamilyDocSpecs('몽골', 'mn', {
     noLocalTiterLab: true,
     exportQuarantineDoc: {
@@ -1450,6 +1467,12 @@ const SPECS: Record<string, RequiredDocSpec[]> = {
   // factory 가 왕복 전용으로 고정하고 있어 titerEntryDoc 로 갈아끼운다.
   '모로코': vietnamFamilyDocSpecs('모로코', 'ma', {
     titerEntryDoc: true,
+    entryHealthCert: {
+      name: '모로코 입국용 건강증명서(I.CT.CN.JUIL.2025)',
+      issuanceStepId: 'certificate-issue',
+      description:
+        '동물병원에서 모로코 지정 양식을 준비하세요. 선적 전 24시간 이내의 검진 사실을 정부 수의사가 확인하는 항목이 있어요.\n\n검역소에 서명 가능 여부를 미리 확인하고, 한국 수출 검역 때 양식과 증빙 서류를 지참하세요.',
+    },
     importQuarantineDoc: {
       source: '모로코 검역기관(ONSSA)',
       description:
@@ -1711,10 +1734,9 @@ function euFamilyDocSpecs(
       issuanceStepId: 'vet-visit',
       // EU 회원국+스위스(Annex III)는 EU 공식 양식 안내, 공식 명칭이 확인된 나라(영국)는
       // 그 명칭을 문구에도 노출, 그 외는 ${label} 기반 일반 문구 유지.
-      description: opts?.euAhc
+      description: opts?.certDescription ?? (opts?.euAhc
         ? '유럽연합(EU) 입국용 건강증명서예요.\n\n출국 전 10일 이내에 동물병원에서 발급받아요. 이 서류는 발급하지 않는 동물병원이 많으므로 미리 확인하세요.\n\n한국 수출 검역 때 검역관 확인·서명을 받아야 해요.\n\n앱에 사본 이미지를 저장해두면 관련 정보를 확인할 때 편리해요.'
-        : (opts?.certDescription ??
-          `${label} 입국용 건강증명서예요.\n\n출국 전 10일 이내에 임상 수의사가 검진 후 작성하고, 한국 수출 검역 때 검역관의 확인을 받아요.\n\n마이크로칩 번호, 광견병 백신 접종 내용, 항체 검사 결과가 기재되어야 해요.\n\n앱에 사본 이미지를 저장해두면 관련 정보를 확인할 때 편리해요.`),
+        : `${label} 입국용 건강증명서예요.\n\n출국 전 10일 이내에 임상 수의사가 검진 후 작성하고, 한국 수출 검역 때 검역관의 확인을 받아요.\n\n마이크로칩 번호, 광견병 백신 접종 내용, 항체 검사 결과가 기재되어야 해요.\n\n앱에 사본 이미지를 저장해두면 관련 정보를 확인할 때 편리해요.`),
     },
     {
       id: 'eu-kr-export-quarantine-cert',
@@ -1960,7 +1982,11 @@ const SPECS_BY_KEY: Record<string, RequiredDocSpec[]> = {
     // Veterinarian) 인증 체계 — APHA(Animal and Plant Health Agency) 소관.
     exportCertSource: '영국 동식물보건청(APHA) · 공인 수의사',
   }),
-  ireland: euFamilyDocSpecs('아일랜드', { euAhc: true }),
+  ireland: euFamilyDocSpecs('아일랜드', {
+    euAhc: true,
+    certDescription:
+      '광견병 항체 검사 채혈 후 최소 90일이 지나야 EU 동물건강증명서를 공식 발급받을 수 있어요.\n\n동물병원에 서식 작성이 가능한지 미리 확인하고 한국 수출 검역 때 검역관의 확인과 서명을 받으세요. 항공편은 공식 발급일부터 10일 이내에 첫 EU 지정 입국지에서 서류와 마이크로칩 확인을 받아야 해요.\n\n항체 검사 결과 사본과 서명한 비상업 이동 신고서(Annex V Part 2)를 첨부하고 원본도 챙기세요.',
+  }),
   malta: euFamilyDocSpecs('몰타', { euAhc: true }),
   norway: euFamilyDocSpecs('노르웨이'),
   finland: euFamilyDocSpecs('핀란드', { euAhc: true }),

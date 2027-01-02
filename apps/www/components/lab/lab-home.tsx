@@ -10,6 +10,7 @@ import { APP_URL } from '@/lib/lab-links'
 import { AppLink } from '@/components/app-link'
 import {
   COUNTRIES,
+  COUNTRY_COUNT,
   OTHER_GROUPS,
   CONTACT,
   buildSearchIndex,
@@ -78,7 +79,7 @@ export function LabHome() {
 
       <section className="lhero">
         <div className="container">
-          <span className="eyebrow">{COUNTRIES.length}개국 반려동물 검역 정보 · 수의사 감수</span>
+          <span className="eyebrow">{COUNTRY_COUNT}개국 반려동물 검역 정보 · 수의사 감수</span>
           <h1>어디로 떠나시나요?</h1>
           <p className="lead">나라를 고르면 필요한 접종·검사·서류와 준비 기간을 바로 알려드려요</p>
 
@@ -195,7 +196,7 @@ export function LabHome() {
 
       <div className="ltrust">
         <div className="container">
-          <div><b>{COUNTRIES.length}개국</b><span>나라별 가이드</span></div>
+          <div><b>{COUNTRY_COUNT}개국</b><span>나라별 가이드</span></div>
           <div><b>5,300+</b><span>누적 출국</span></div>
           <div><b>{YEARS}년+</b><span>검역 경험</span></div>
           <div><b>수의사</b><span>직접 감수</span></div>
@@ -206,7 +207,7 @@ export function LabHome() {
         <div className="container">
           <div className="sec-head">
             <h2>준비 기간으로 보는 나라</h2>
-            <a href="/guide/">전체 {COUNTRIES.length}개국 <i className="ti ti-chevron-right" /></a>
+            <a href="/guide/">전체 {COUNTRY_COUNT}개국 <i className="ti ti-chevron-right" /></a>
           </div>
           <div className="tiers">
             {TIERS.map((t) => (

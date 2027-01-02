@@ -424,6 +424,9 @@ export function validateGeneralVaccineEntryWait(v: string, ctx: DateRuleContext)
     const latest = dates.reduce((a, b) => (a > b ? a : b))
     const earliest = addDays(latest, days)
     if (earliest && target < earliest) {
+      if (matchesDestinationKey(ctx.destination, 'singapore')) {
+        return '종합백신 접종 후 14일이 지나야 출국할 수 있어요. 날짜를 확인하세요.'
+      }
       return `${label} 접종 후 ${days}일이 지나야 입국할 수 있어요. 날짜를 확인하세요.`
     }
   }
@@ -949,15 +952,6 @@ export function validateSgQuarantineReservationFiled(
 }
 
 /**
- * 싱가포르 — 관세청 GST 납부 허가(Customs In-Payment permit)는 도착 전 + 도착일 기준
- * 14일 이내 창에서 받아야 함. (NParks 수입 절차 "Within 14 days of arrival, obtain a
- * Customs In-Payment (GST) permit" — 수입허가 90일과 같은 before-arrival 창 해석,
- * 2026-07-25 사용자 확정. 당일 도착 노선이라 출발일 앵커 = 도착일 근사.)
- *
- * client(발급일 입력 시 저장 거부)·procedure-check(출국일을 나중에 수정해 어긋난 경우
- * '주의') 공용 단일 출처. 출국일이 없으면 비교 불가라 통과.
- */
-/**
  * 호주 계류 시작일 — 항체 검체 접수일 + 180일 이후여야 한다.
  *
  * 계류 시작일은 곧 호주 도착일이라 출국일과 같은 제약을 받는다(DAFF 4.3 — 검체가 검사실에
@@ -1025,32 +1019,6 @@ export function validateQuarantineStartNotBeforeDeparture(
 }
 
 /**
- * ⛔ **지금 어디에도 배선돼 있지 않다**(2026-08-21 확인). 두 카드(sg-gst-permit·
- *   sg-border-inspection)가 2026-07-28 에 **버튼 완료**로 바뀌면서 저장 거부를 지웠기
- *   때문이다 — 저장값이 '버튼 누른 날'이라 실제 발급일·예약일 기준의 이 계산은 어긋난다
- *   (대행 절차라 보호자가 실제 날짜를 알 수도 없다).
- *
- *   규정 계산 자체는 맞고, 카드가 다시 **날짜 입력형**으로 돌아오면 그대로 쓸 수 있어
- *   지우지 않고 남긴다. 그 전에는 다시 호출하지 말 것 — 거짓 거부만 낸다.
- */
-export function validateSgGstPermitDate(
-  issuedDate: string,
-  departureDate: string,
-): string | null {
-  if (!issuedDate || !departureDate) return null
-  const issued = issuedDate.slice(0, 10)
-  const dep = departureDate.slice(0, 10)
-  if (issued > dep) {
-    return 'GST 납부 허가는 싱가포르 도착 전에 받아야 해요. 날짜를 확인하세요.'
-  }
-  const earliest = addDays(dep, -14)
-  if (earliest && issued < earliest) {
-    return 'GST 납부 허가는 도착일 기준 14일 이내에 받을 수 있어요. 날짜를 확인하세요.'
-  }
-  return null
-}
-
-/**
  * 싱가포르 — 내·외부 구충 처치는 출국일 기준 2~7일 창에서 해야 함.
  * (Schedule III IV(a)(vi) "between 2 and 7 days of export".)
  *
@@ -1085,11 +1053,6 @@ export const PARASITE_DEPARTURE_WINDOWS: Record<
 > = {
   turkey: { maxGap: 30, windowLabel: '출국 전 30일 이내', kinds: ['external', 'internal'] },
   mexico: { maxGap: 180, windowLabel: '멕시코 도착 6개월 이내', kinds: ['external', 'internal'] },
-  brazil: { maxGap: 14, windowLabel: '출국 전 15일 이내', kinds: ['external', 'internal'] },
-  // 아르헨티나 — SENASA "dentro de los 15 días previos a la fecha de emisión del CVI".
-  //   브라질과 같은 '증명서 발급일 앵커'이고, 한국 수출 검역이 출국 전 10일 이내라
-  //   출국일 앵커 15일 창이 같은 근사가 된다(브라질과 동일 처리).
-  argentina: { maxGap: 14, windowLabel: '출국 전 15일 이내', kinds: ['external', 'internal'] },
   uae: { maxGap: 13, windowLabel: '출국 전 14일 이내', kinds: ['external', 'internal'] },
   hawaii: { maxGap: 13, windowLabel: '출국 전 14일 이내', kinds: ['external'] },
   // 괌 — 내·외부 기생충 + 심장사상충을 '도착 14일 이내'에 함께 처치한다(www 괌 가이드·gu.ts).
@@ -1119,17 +1082,24 @@ export const PARASITE_DEPARTURE_WINDOWS: Record<
   south_africa: { maxGap: 30, windowLabel: '출국 전 30일 이내', kinds: ['external'] },
 }
 
+// MAPA 741 제13·14조 / SENASA. 기준일은 한국에서 발급하는 국제수의증명서(CVI) 발급일.
+export const CVI_DESTINATIONS = ['brazil', 'argentina'] as const
+export function usesCviDate(destination: string | null | undefined): boolean {
+  return CVI_DESTINATIONS.some(key => matchesDestinationKey(destination, key))
+}
+
 function validateParasiteWithinDays(
   treatDate: string,
-  departureDate: string,
+  anchorDate: string,
   maxGap: number,
   windowLabel: string,
   treatLabel: string,
+  anchorLabel = '출국일',
 ): string | null {
-  if (!treatDate || !departureDate) return null
-  const gap = daysBetween(treatDate.slice(0, 10), departureDate.slice(0, 10))
+  if (!treatDate || !anchorDate) return null
+  const gap = daysBetween(treatDate.slice(0, 10), anchorDate.slice(0, 10))
   if (gap === null) return null
-  if (gap < 0) return `${treatLabel}일이 출국일보다 늦어요. 날짜를 확인하세요.`
+  if (gap < 0) return `${treatLabel}일이 ${anchorLabel}보다 늦어요. 날짜를 확인하세요.`
   if (gap > maxGap) return `${treatLabel}는 ${windowLabel}에 해야 해요.`
   return null
 }
@@ -1147,6 +1117,7 @@ export function validateParasiteDateForDestination(
     destinationKey: string | null | undefined
     kind: 'external' | 'internal'
     departureDate: string
+    cviDate?: string
     /**
      * 문구에 쓸 항목 이름 — 기본은 kind 로 정한다('내부/외부 기생충 치료').
      * 같은 창을 공유하지만 이름이 다른 항목(심장사상충 검사)이 넘긴다. 안 넘기면 심장사상충
@@ -1155,13 +1126,17 @@ export function validateParasiteDateForDestination(
     label?: string
   },
 ): string | null {
-  if (!treatDate || !ctx.departureDate) return null
+  if (!treatDate) return null
   const label = ctx.label ?? (ctx.kind === 'internal' ? '내부 기생충 치료' : '외부 기생충 치료')
+  if (usesCviDate(ctx.destinationKey)) {
+    return validateParasiteWithinDays(treatDate, ctx.cviDate ?? '', 15, '국제수의증명서(CVI) 발급 전 15일 이내', label, 'CVI 발급일')
+  }
+  if (!ctx.departureDate) return null
   // 싱가포르 — 2~7일 창(내·외부 동일).
   if (matchesDestinationKey(ctx.destinationKey, 'singapore')) {
     return validateSgParasiteWindow(treatDate, ctx.departureDate, label)
   }
-  // 출국일 앵커 '~N일 이내' 창 (터키·멕시코·브라질·UAE·하와이).
+  // 출국일 앵커 '~N일 이내' 창 (터키·멕시코·UAE·하와이).
   for (const key of Object.keys(PARASITE_DEPARTURE_WINDOWS)) {
     if (!matchesDestinationKey(ctx.destinationKey, key)) continue
     const w = PARASITE_DEPARTURE_WINDOWS[key]
@@ -1181,27 +1156,6 @@ export function validateHiTickWindow(treatDate: string, departureDate: string): 
     kind: 'external',
     departureDate,
   })
-}
-
-/**
- * 싱가포르 — 국경 검사(CAPQ 도착 검사)는 도착 최소 5일 전에 예약해야 함.
- * (NParks "Book an inspection ... five days before the animal's arrival, or earlier."
- * 당일 도착 노선이라 출발일 앵커 = 도착일 근사.) 도착 이후 예약(간격 음수)도 같은 위반.
- *
- * client(예약일 입력 시 저장 거부)·procedure-check(출국일을 나중에 수정해 어긋난 경우
- * '주의') 공용 단일 출처. 출국일이 없으면 비교 불가라 통과.
- */
-/** ⛔ 위 validateSgGstPermitDate 와 같은 이유로 미배선 — 배선 전 그 주석을 먼저 읽을 것. */
-export function validateSgBorderInspectionDate(
-  bookedDate: string,
-  departureDate: string,
-): string | null {
-  if (!bookedDate || !departureDate) return null
-  const gap = daysBetween(bookedDate.slice(0, 10), departureDate.slice(0, 10))
-  if (gap < 5) {
-    return '국경 검사는 도착 최소 5일 전에 예약해야 해요. 날짜를 확인하세요.'
-  }
-  return null
 }
 
 /**
@@ -1246,12 +1200,8 @@ export function validateSgReservationVsDeparture(
 }
 
 /**
- * 싱가포르 — 계류장(AQC) 예약 날짜(계류 시작일)는 채혈 + 90일 이후 ~ + 12개월 이내여야 함.
- *
- * 규정 창의 정식 앵커는 출발(export) — NParks Schedule III IV(a)(iii) "not less than 90 days /
- * not more than 12 months prior to export". 한국→싱가포르는 당일 도착이라 계류 시작(입국) ≈
- * 출발이므로 예약일에도 같은 창을 적용한다(출발일 직접 검증은 항공권 카드 룰이 담당).
- *
+ * 싱가포르 Schedule III IV(a)(iii) — 채혈 후 90일~12개월 기준은 한국 출국일이다.
+ * 항공편이 미정이면 계류 시작 당일과 전날 중 가능한 출국일이 하나라도 있으면 된다.
  * client(예약일 입력 시 저장 거부)·procedure-check(sg.quarantine-reservation-date-within-
  * titer-window, 채혈 수정으로 어긋난 경우 '주의') 공용 단일 출처. 어떤 채혈이든 창에 들면
  * 통과, 채혈 기록 없으면 비교 불가라 통과.
@@ -1259,19 +1209,19 @@ export function validateSgReservationVsDeparture(
 export function validateSgQuarantineReservationDate(
   reservationDate: string,
   titerDates: string[],
+  departureDate?: string | null,
 ): string | null {
   if (!reservationDate) return null
   const valid = titerDates.filter((d) => typeof d === 'string' && d.length >= 10)
   if (valid.length === 0) return null
-  const within = valid.some(
-    (d) => daysBetween(d, reservationDate) >= 90 && addYears(d, 1) >= reservationDate,
-  )
-  if (within) return null
-  const passes90 = valid.some((d) => daysBetween(d, reservationDate) >= 90)
-  // 문구 통일(2026-07-25 사용자안): 라벨('예약일')로 시작 + '날짜를 확인하세요' 마무리.
-  return passes90
-    ? '예약일은 항체 검사 유효기간(12개월) 이내여야 해요. 날짜를 확인하세요.'
-    : '예약일은 채혈일로부터 90일이 지난 후여야 해요. 날짜를 확인하세요.'
+  const dep = departureDate?.slice(0, 10)
+  // 예약일과 출국일 사이의 간격은 validateSgReservationVsDeparture에서 따로 확인한다.
+  if (dep && validateSgReservationVsDeparture(reservationDate, dep)) return null
+  const flights = dep ? [dep] : [reservationDate, addDays(reservationDate, -1)]
+  const possible = flights.some((flight) => flight && valid.some(
+    (sample) => daysBetween(sample, flight) >= 90 && addYears(sample, 1) >= flight,
+  ))
+  return possible ? null : '채혈 후 90일이 지난 날부터 12개월 이내에 출국할 수 있도록 계류장 예약일을 확인하세요.'
 }
 
 /**
@@ -1529,6 +1479,7 @@ export function validateEuEntryDate(v: string, ctx: DateRuleContext): string | n
       return !!earliest && earliest <= v
     })
     if (ok) return null
+    if (daysKey === 'singapore') return '광견병 항체 검사 채혈일로부터 90일이 지난 후에 출국할 수 있어요.'
     // 기준일이 검체 수령일(하와이 — 앱 미입력, 채혈일 proxy)인 경우엔 계산된 특정 날짜를
     // 단정하지 않고 요건만 안내한다(hi.favn '안내'와 같은 문구 — 검사일 기준 아님).
     if (DESTINATION_OVERRIDES[daysKey]?.titer?.entryWaitAfterTiter?.basisReceivedDate) {
@@ -1555,13 +1506,13 @@ export function validateEuEntryDate(v: string, ctx: DateRuleContext): string | n
 }
 
 /**
- * 아일랜드 사전 통지일 — 입국일 24시간(1일) 전까지 제출해야 함.
+ * 아일랜드 사전 통지일 — 도착 전 예약이 필요하다. 날짜만으로 당일의 선후는 판정할 수 없다.
  * client(통지 입력 시 입력 불가)·procedure-check(입국일 수정 후 주의) 공용. 한쪽 비면 통과.
  */
 export function validateIeAdvanceNoticeDate(noticeDate: string, entryDate: string): string | null {
   if (!noticeDate || !entryDate) return null
-  if (daysBetween(noticeDate, entryDate) < 1) {
-    return '입국 24시간(1일) 전까지 사전 통지를 해야 해요. 통지가 늦은 경우 입국일을 변경해야 해요.'
+  if (daysBetween(noticeDate, entryDate) < 0) {
+    return '사전 통지일이 입국일보다 늦어요. 날짜를 확인하세요.'
   }
   return null
 }
@@ -1631,6 +1582,8 @@ export function validateEntryDateForDestination(
   const departure = (departureDate ?? '').trim()
   const outbound = departure || entry
   const entryOrDeparture = entry || departure
+  // Schedule III의 종합백신·항체 검사 대기 기간은 한국 출국일 기준이다.
+  const vaccineAndTiterDate = matchesDestinationKey(ctx.destination, 'singapore') ? outbound : entryOrDeparture
   return (
     // 미국 — 항공권 카드에서 도착일 입력을 없애(2026-07-26 사용자 결정) 출발일 기준으로 통일.
     // `outbound`(출발일 우선)를 쓴다 — 예전 케이스에 남아 있는 stale entry_date 가 판정을
@@ -1655,8 +1608,8 @@ export function validateEntryDateForDestination(
     // 와 별개라 여기서 나이만 따로 막는다. 둘 중 늦은 날짜가 실제 입국 가능일.
     validateChEntryDate(entryOrDeparture, ctx) ??
     // 종합백신 접종 후 대기(싱가포르 14·UAE 21·카자흐/러시아 20) — 프로파일 파생 저장 거부.
-    validateGeneralVaccineEntryWait(entryOrDeparture, ctx) ??
-    validateEuEntryDate(entryOrDeparture, ctx) ??
+    validateGeneralVaccineEntryWait(vaccineAndTiterDate, ctx) ??
+    validateEuEntryDate(vaccineAndTiterDate, ctx) ??
     // 뉴질랜드 — 광견병 유효 1차 + 6개월(IHS 2.1.3(2)) · 마이크로칩 1차 인증 + 6개월(1.11(4)).
     // 항체 3개월 대기는 위 validateEuEntryDate(프로파일 titer.entryWaitAfterTiter)가 담당.
     validateNzPrimaryRabiesWait(outbound, ctx) ??
@@ -1750,13 +1703,11 @@ export function validateImportPermitFiledDate(
     //   30일 마감은 주의(gu.import-permit-30days-before-arrival)가 담당 — 마감을 놓쳐도 신청
     //   자체는 가능하므로 차단으로 올리지 말 것(gu.ts 룰 주석 명시).
     case 'guam':
+    case 'india':
       return validateImportPermitNotAfterDeparture(filedDate, departureDate)
     // 아랍에미리트 — 검증 없음(2026-07-26, 홍콩·말레이시아·인도네시아와 같은 정리).
     //   카드가 버튼 완료 모델로 바뀌어 신청일 입력 자체가 없다. 90일 유효는 카드 문구가 안내.
-    //   (validateAeImportPermitWithin90Days 는 싱가포르가 계속 쓰므로 함수는 남는다.)
-    // 싱가포르 — 출국일 이후 신청 불가 + 허가 90일 유효(도착일 기준 90일 이내 신청 — 더
-    // 이르면 도착 전 만료. 당일 도착 노선이라 출발일 앵커 = 도착일 근사). UAE 와 동일
-    // 구조(90일 유효)라 같은 함수 재사용 — 문구도 목적지 중립.
+    // 싱가포르 — 90일 유효기간은 발급일부터다. 신청일만으로 저장을 막지 않는다.
     case 'singapore': {
       // 개·고양이 라이선스 → 수입 허가 선행 순서 — sg.dog-licence-before-import-permit 주의와
       // 같은 함수(단일 출처, 두 종 공통). 라이선스 쪽을 나중에 고쳐 어긋난 경우는 그 주의가 잡는다.
@@ -1766,7 +1717,6 @@ export function validateImportPermitFiledDate(
           : ''
       return (
         validateImportPermitNotAfterDeparture(filedDate, departureDate) ??
-        validateAeImportPermitWithin90Days(filedDate, departureDate) ??
         validateSgImportPermitAfterDogLicence(filedDate, sgLicence)
       )
     }
@@ -2720,6 +2670,17 @@ export function validateImportQuarantineDate(v: string, ctx: DateRuleContext): s
  */
 export function validateVetVisitDate(v: string, ctx: DateRuleContext): string | null {
   if (!v) return null
+  // 국내 별지 제25호의 발급 기한과 목적지의 검진 기한을 구분한다.
+  // CVI 발급일이 미정이면 출국일로 검진 기한을 추정하지 않는다.
+  if (usesCviDate(ctx.destination)) {
+    const issue = readDate(ctx.data, 'kr_export_quarantine_date')
+    if (issue && daysBetween(v, issue) > 10) {
+      return '임상검사와 건강증명서 발급은 국제수의증명서(CVI) 발급 전 10일 이내에 진행하세요.'
+    }
+    // 검진일이 발급일보다 늦으면 기존 validateKrExportDate가 수출 검역 단계에서 알린다.
+    return ctx.departureDate && v > ctx.departureDate.slice(0, 10)
+      ? '입력한 날짜가 출국일보다 늦어요. 출국 전 임상검사는 출국 전에 받아야 해요.' : null
+  }
   const dep = ctx.departureDate ? ctx.departureDate.slice(0, 10) : ''
   if (dep && /^\d{4}-\d{2}-\d{2}$/.test(dep)) {
     if (v > dep) return '입력한 날짜가 출국일보다 늦어요. 출국 전 임상검사는 출국 전에 받아야 해요.'
@@ -2971,6 +2932,7 @@ export function buildDateRuleContext(caseRow: CaseRow, destination?: string | nu
       // 키가 by_dest 에 없으면 undefined 로 덮어 top-level leak 차단.
       const SCOPED_DATA_KEYS = [
         'vet_visit_date',
+        'kr_export_quarantine_date',
         'entry_date',
         'departure_flight_date',
         'return_date',
@@ -2992,7 +2954,11 @@ export function buildDateRuleContext(caseRow: CaseRow, destination?: string | nu
     // 단일 목적지: by_dest 우선 + top-level/column fallback (기존 동작).
     const scopedVisit = getVetVisitDate(caseRow, destination)
     const scopedDep = getDepartureDate(caseRow, destination)
-    const data = { ...baseData, vet_visit_date: scopedVisit ?? undefined }
+    const issue = readByDestValue(baseData, destination, 'kr_export_quarantine_date')
+    const data = {
+      ...baseData, vet_visit_date: scopedVisit ?? undefined,
+      kr_export_quarantine_date: issue === undefined ? baseData.kr_export_quarantine_date : issue,
+    }
     return {
       data,
       destination,

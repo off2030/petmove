@@ -4,13 +4,16 @@ import { QUICK_FACTS } from './lab-home-data'
 import { guideSteps, type GuideStep } from './guide-steps'
 import { COUNTRIES, countryGuideSlug } from './site-data'
 
-// 검색은 첫 출국 전 병원 방문까지. 검역소 방문과 귀국 절차는 상세 가이드에 남긴다.
+// 병원 방문 뒤에도 인도는 수입 허가까지, 모로코는 24시간 이내 권장하는 한국 수출 검역까지 표시한다.
 // 나라·종마다 순서가 다르므로 일본의 단계 번호를 기준으로 자르지 않는다.
-function preparation(steps: GuideStep[]) {
-  const end = steps.findIndex(s => s.id === 'vet-visit')
+function preparation(steps: GuideStep[], ko: string) {
+  const end = Math.max(steps.findIndex(s => s.id === 'vet-visit'), steps.findIndex(s => s.id === 'import-permit'),
+    ko === '모로코' ? steps.findIndex(s => s.id === 'certificate-issue') : -1)
   return steps.slice(0, end + 1).map(s => ({
     title: s.id === 'vet-visit' ? '출국 전 임상검사 및 서류 준비' : s.title,
-    when: s.when,
+    when: ko === '모로코' && s.id === 'vet-visit' && s.due?.from != null
+      ? '출국 전 ' + (1 - s.due.from) + '일 이내'
+      : s.when,
     roundOnly: s.roundOnly,
   }))
 }
@@ -27,7 +30,7 @@ export function demoFacts() {
       slug, ko, pricingKey, isEU: EU_COUNTRIES.includes(ko),
       oneWayOnly: guide.oneWayOnly,
       minDays: guide.minDays,
-      steps: { dog: preparation(guide.steps.dog), cat: preparation(guide.steps.cat) },
+      steps: { dog: preparation(guide.steps.dog, ko), cat: preparation(guide.steps.cat, ko) },
       showPrice: QUICK_FACTS.some(f => f.slug === pricingKey),
     }
   }).filter(fact => fact !== null)

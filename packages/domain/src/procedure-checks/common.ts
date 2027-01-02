@@ -7,6 +7,7 @@ import {
   matchesDestinationKey,
 } from '../destination-config'
 import {
+  buildCaseJourneyContext,
   GENERAL_VACCINE_CARD_DESTINATIONS,
   TWO_DOSE_RABIES_DESTINATIONS,
 } from '../journey-steps/applicability'
@@ -15,6 +16,7 @@ import {
   validateKrExportDate,
   validateKrImportDate,
   validateVetVisitDate,
+  usesCviDate,
 } from '../journey-steps/date-rules'
 import { titerEntryValidUntil, TITER_EXTRA_CARD_DESTINATIONS } from '../journey-steps/titer-validity'
 import type { CaseRow } from '../types'
@@ -77,6 +79,10 @@ export const COMMON_CHECKS: ProcedureCheck[] = [
       if (msg) {
         return { ok: false, message: msg, offendingPaths: ['vet_visit_date'] }
       }
+      if (usesCviDate(ctx.destination)) {
+        if (!ctx.data.kr_export_quarantine_date) return SKIP
+        return { ok: true, message: '임상검사일과 CVI 발급일의 간격을 확인했어요.' }
+      }
       return { ok: true, message: `임상검사일(${raw}) 출국 전 윈도우 내.` }
     },
   },
@@ -90,13 +96,10 @@ export const COMMON_CHECKS: ProcedureCheck[] = [
     severity: 'warning',
     addedAt: '2026-06-11',
     run: ({ caseRow, destination }) => {
-      const data = (caseRow.data ?? {}) as Record<string, unknown>
-      const raw =
-        typeof data.kr_export_quarantine_date === 'string'
-          ? data.kr_export_quarantine_date.slice(0, 10)
-          : ''
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return SKIP
       const ctx = buildDateRuleContext(caseRow, destination)
+      const issue = ctx.data.kr_export_quarantine_date
+      const raw = typeof issue === 'string' ? issue.slice(0, 10) : ''
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return SKIP
       const msg = validateKrExportDate(raw, ctx)
       if (msg) {
         return { ok: false, message: msg, offendingPaths: ['kr_export_quarantine_date'] }
@@ -330,6 +333,9 @@ function buildVaccineValidityRule(opts: {
     addedAt: '2026-07-25',
     run: ({ caseRow, destination }) => {
       if (usesPh2027(caseRow, destination)) return SKIP
+      // 인도 고양이의 기존 종합백신 기록은 입국 요건이 아니다.
+      if (opts.dataKey === 'general_vaccine_dates' && matchesDestinationKey(destination ?? caseRow.destination, 'india')
+        && buildCaseJourneyContext(caseRow).species === 'cat') return SKIP
       const entries = opts.reader(caseRow)
       if (entries.length === 0) return SKIP
       // reader 는 날짜순 정렬을 보장.

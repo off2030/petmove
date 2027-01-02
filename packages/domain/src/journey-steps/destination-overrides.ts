@@ -1,6 +1,33 @@
 import type { StepDefinition } from './types'
 import { DESTINATION_OVERRIDES, isEuCertIssueBasisKey } from '../destination-config'
 
+// 한국 출발편의 CVI는 한국 수출 검역증이다. 귀국편 현지 증명서와 구분한다.
+function cviPreparation(code: 'br' | 'ar'): Partial<Record<string, Partial<StepDefinition>>> {
+  const parasite = (kind: 'internal' | 'external'): Partial<StepDefinition> => ({
+    description: (kind === 'internal' ? '내부' : '외부') + ' 기생충 치료를 하세요.\n한국에서 국제수의증명서(CVI)를 발급받기 전 15일 이내에 치료하세요. 치료 날짜와 약품명을 기록해 두세요.',
+    deadline: { anchor: 'kr-export', daysBefore: 15, window: true },
+    validationIds: kind === 'internal'
+      ? [code === 'br' ? 'br.internal-parasite-within-15days' : 'ar.internal-parasite-within-15days']
+      : [code === 'br' ? 'br.external-parasite-within-15days' : 'ar.external-parasite-within-15days'],
+  })
+  return {
+    'external-parasite': parasite('external'),
+    'internal-parasite': parasite('internal'),
+    'vet-visit': {
+      description: (code === 'br'
+        ? '국제수의증명서(CVI) 발급 전 10일 이내에 동물병원에서 임상검사를 받으세요.'
+        : '국제수의증명서(CVI) 발급 전 10일 이내에 동물병원에서 검진을 받고 건강증명서를 발급받으세요.') +
+        '\n\nCVI는 한국 수출 검역 때 발급받는 증명서예요.\n한국 수출 검역용 접종 및 건강증명서(별지 제25호)는 출국일 기준 10일 이내에 발급받아야 해요. 두 기간이 겹치는 날에 방문하세요.',
+      deadline: { anchor: 'kr-export', daysBefore: 10, window: true },
+    },
+  }
+}
+
+function irelandArrival(dog = false) {
+  const records = 'EU 동물건강증명서·광견병 항체 검사 결과지' + (dog ? '·촌충 치료 기록' : '')
+  return '아일랜드 도착 후 예약한 입국 검사(Compliance Check)를 받으세요.\n사전 통지 후 이메일로 안내받은 장소로 이동하세요.\n검역관이 마이크로칩과 서류(' + records + ')를 확인해요.\n서류가 완비되고 건강에 이상이 없으면 격리 없이 바로 인도돼요.'
+}
+
 /**
  * step 의 일부 속성을 목적지별로 override 하기 위한 매핑.
  *
@@ -344,7 +371,9 @@ export const STEP_DESTINATION_OVERRIDES: Record<
     'import-permit': {
       title: '수입 허가 신청',
       description:
-        '괌 농무부(DOAG)에 수입 허가(Animal Entry Permit)를 신청하세요.\n\n계류시설 예약확인서와 접종·검사 서류를 함께 이메일로 제출해요.\n도착 30일 전까지 제출해야 하고, 늦으면 계류가 길어지거나 입국이 거부될 수 있어요.\n수수료는 반려동물 1마리당 65달러예요.',
+        '괌 농무부(DOAG)에 수입 허가(Animal Entry Permit)를 신청하세요.\n\n계류시설 예약확인서와 접종·검사 서류를 함께 이메일로 제출해요.\n괌 도착 30일 전까지 제출하세요. 항공권 구매 단계에 괌 도착일을 입력하면 신청 마감을 확인할 수 있어요.\n제출이 늦으면 계류가 길어지거나 입국이 거부될 수 있어요.\n수수료는 반려동물 1마리당 65달러예요.',
+      deadline: { anchor: 'entry', daysBefore: 30, requireEntryDate: true },
+      timingLabel: '괌 도착 30일 전까지',
       doneSummary: '괌 수입 허가증을 받았어요.',
       cardLine: '괌 수입 허가를 신청하세요.',
       // **신청 → 발급 2단계 모델**(신청일 입력=진행 중, 허가증 첨부·완료 버튼=완료).
@@ -379,11 +408,11 @@ export const STEP_DESTINATION_OVERRIDES: Record<
       //   ⛔ '검역시설이 공항에서 동물을 받을 수 있는 시간'으로 되돌리지 말 것 — 공항에 상주
       //   창구가 있는 것처럼 읽히고, 그런 시간대는 공식 문서에 없다.
       description:
-        '괌 입국 일정에 맞춰 항공권을 구매하세요.\n\n광견병 항체 검사 검체가 검사기관에 접수된 날로부터 120일이 지난 후에 입국하면 계류를 최소화할 수 있어요.\n그 전에도 입국할 수 있지만, 이 경우 남은 기간만큼 괌 지정 시설에서 계류돼요.\n검사 결과는 채혈일로부터 1년간 유효해요.\n항공권 구매 후 계류시설 예약과 수입 허가 신청을 해요.\n예약한 계류시설의 운영시간에 맞는 도착 시간인지 확인하세요.\n항공사에 반려동물 동반 가능 여부를 꼭 확인하세요.',
+        '괌 입국 일정에 맞춰 항공권을 구매하세요.\n\n광견병 항체 검사 검체가 검사기관에 접수된 날로부터 120일이 지난 후에 입국하면 계류를 최소화할 수 있어요.\n그 전에도 입국할 수 있지만, 이 경우 남은 기간만큼 괌 지정 시설에서 계류돼요.\n검사 결과는 채혈일로부터 1년간 유효해요.\n항공권 구매 후 계류시설 예약과 수입 허가 신청을 해요.\n수입 허가 마감 알림을 받으려면 현지 도착일도 입력하세요.\n예약한 계류시설의 운영시간에 맞는 도착 시간인지 확인하세요.\n항공사에 반려동물 동반 가능 여부를 꼭 확인하세요.',
       descriptionBySpecies: {
         // 생후 6개월은 CDC 규칙이라 **개 전용**(필리핀 4개월령·홍콩 5개월령과 같은 자리).
-        dog: '괌 입국 일정에 맞춰 항공권을 구매하세요.\n\n괌 도착일에 생후 6개월 이상이어야 해요.\n광견병 항체 검사 검체가 검사기관에 접수된 날로부터 120일이 지난 후에 입국하면 계류를 최소화할 수 있어요.\n그 전에도 입국할 수 있지만, 이 경우 남은 기간만큼 괌 지정 시설에서 계류돼요.\n검사 결과는 채혈일로부터 1년간 유효해요.\n항공권 구매 후 계류시설 예약과 수입 허가 신청을 해요.\n예약한 계류시설의 운영시간에 맞는 도착 시간인지 확인하세요.\n항공사에 반려동물 동반 가능 여부를 꼭 확인하세요.',
-        cat: '괌 입국 일정에 맞춰 항공권을 구매하세요.\n\n광견병 항체 검사 검체가 검사기관에 접수된 날로부터 120일이 지난 후에 입국하면 계류를 최소화할 수 있어요.\n그 전에도 입국할 수 있지만, 이 경우 남은 기간만큼 괌 지정 시설에서 계류돼요.\n검사 결과는 채혈일로부터 1년간 유효해요.\n항공권 구매 후 계류시설 예약과 수입 허가 신청을 해요.\n예약한 계류시설의 운영시간에 맞는 도착 시간인지 확인하세요.\n항공사에 반려동물 동반 가능 여부를 꼭 확인하세요.',
+        dog: '괌 입국 일정에 맞춰 항공권을 구매하세요.\n\n괌 도착일에 생후 6개월 이상이어야 해요.\n광견병 항체 검사 검체가 검사기관에 접수된 날로부터 120일이 지난 후에 입국하면 계류를 최소화할 수 있어요.\n그 전에도 입국할 수 있지만, 이 경우 남은 기간만큼 괌 지정 시설에서 계류돼요.\n검사 결과는 채혈일로부터 1년간 유효해요.\n항공권 구매 후 계류시설 예약과 수입 허가 신청을 해요.\n수입 허가 마감 알림을 받으려면 현지 도착일도 입력하세요.\n예약한 계류시설의 운영시간에 맞는 도착 시간인지 확인하세요.\n항공사에 반려동물 동반 가능 여부를 꼭 확인하세요.',
+        cat: '괌 입국 일정에 맞춰 항공권을 구매하세요.\n\n광견병 항체 검사 검체가 검사기관에 접수된 날로부터 120일이 지난 후에 입국하면 계류를 최소화할 수 있어요.\n그 전에도 입국할 수 있지만, 이 경우 남은 기간만큼 괌 지정 시설에서 계류돼요.\n검사 결과는 채혈일로부터 1년간 유효해요.\n항공권 구매 후 계류시설 예약과 수입 허가 신청을 해요.\n수입 허가 마감 알림을 받으려면 현지 도착일도 입력하세요.\n예약한 계류시설의 운영시간에 맞는 도착 시간인지 확인하세요.\n항공사에 반려동물 동반 가능 여부를 꼭 확인하세요.',
       },
       cardLine: '괌에 입국할 수 있어요.',
       // 계류시설 예약(95) **앞**(2026-07-27 사용자 지적). 시설은 도착 날짜를 잡아 예약하고,
@@ -522,16 +551,7 @@ export const STEP_DESTINATION_OVERRIDES: Record<
       earliest: undefined,
       validationIds: ['ar.rabies-min-21days-before-departure'],
     },
-    // 구충 — SENASA "dentro de los 15 días previos a la fecha de emisión del CVI".
-    //   그 증명서는 **한국이 발급하는 수출 검역증**이라 브라질과 같은 구조·같은 문구를 쓴다.
-    'external-parasite': {
-      description: '외부 기생충 치료를 하세요.\n\n출국 전 15일 이내에 해야 해요.',
-      validationIds: ['ar.external-parasite-within-15days'],
-    },
-    'internal-parasite': {
-      description: '내부 기생충 치료를 하세요.\n\n출국 전 15일 이내에 해야 해요.',
-      validationIds: ['ar.internal-parasite-within-15days'],
-    },
+    ...cviPreparation('ar'),
     departure: importQuarantineCard({
       label: '아르헨티나',
       fieldKey: 'ar_import_quarantine_date',
@@ -898,6 +918,14 @@ export const STEP_DESTINATION_OVERRIDES: Record<
       earliest: undefined,
       validationIds: ['ma.rabies-min-21days-before-departure'],
     },
+    'certificate-issue': {
+      // ONSSA I.CT.CN.JUIL.2025 V.2는 검진 시점을 명시한다. 검역 방문 시각은 권장 사항이다.
+      deadline: undefined,
+      timingLabel: '항공기 출발 전 24시간 이내 권장',
+      cardLine: '항공기 출발 전 24시간 이내에 한국 수출 검역을 받는 것을 권장해요.',
+      description:
+        '동물병원에서 출국 전 임상검사를 받은 뒤, 항공기 출발 전 24시간 이내에 한국 수출 검역을 받는 것을 권장해요.\n\n모로코 입국용 건강증명서에는 정부 수의사가 선적 전 24시간 이내의 검진 사실을 확인하는 항목이 있어요. 검역소에 미리 연락해 서명 가능 여부와 방문 시간을 확인하세요.\n\n반려동물과 함께 방문하고 신분증, 모로코 입국용 건강증명서와 준비한 서류 원본을 챙기세요.',
+    },
     departure: importQuarantineCard({
       label: '모로코',
       fieldKey: 'ma_import_quarantine_date',
@@ -991,7 +1019,7 @@ export const STEP_DESTINATION_OVERRIDES: Record<
     // 기본 카드 문구('진드기·벼룩 … 호주·뉴질랜드 등에서 요구돼요')를 덮어쓴다(2026-07-22).
     // SENASICA 원문은 **"desparasitados interna y externamente dentro de los seis meses
     // previos"** — 내·외부를 묶어 '도착 전 6개월 이내'만 말하고 특정 기생충을 지목하지 않는다.
-    // ⚠️ **6개월이 맞다 — 브라질(출국 15일)과 혼동해 15일로 바꾸지 말 것**(2026-07-22 확인).
+    // ⚠️ **6개월이 맞다 — 브라질(CVI 발급 전 15일)과 혼동해 15일로 바꾸지 말 것**(2026-07-22 확인).
     //   두 나라는 근거도 방향도 다르다: 멕시코는 **입국국의 수입 요건**(도착 전 6개월),
     //   브라질은 증명서 발급 기준 15일. 참고로 멕시코 요건 중 '15일'은 기생충이 아니라
     //   **건강증명서 유효기간**(Certificado de Buena Salud, 발급 후 최대 15일)이다.
@@ -1049,24 +1077,7 @@ export const STEP_DESTINATION_OVERRIDES: Record<
       earliest: undefined,
       validationIds: ['br.rabies-min-21days-before-departure'],
     },
-    // 기본 카드 문구를 덮어쓴다(2026-07-22). 두 가지가 어긋나 있었다:
-    //  ① 15일 창이 카드에 없어 배지가 뜨고 나서야 알게 됐다.
-    //  ② 기본 문구의 '진드기·벼룩'과 '호주·뉴질랜드 등에서 요구돼요'는 **브라질 원문에 없다** —
-    //     MAPA 는 "broad-spectrum treatment against internal and external parasites"로
-    //     내·외부를 묶어 말할 뿐 특정 기생충을 지목하지 않는다. 브라질 화면에서 다른 나라
-    //     이름을 나열하는 것도 맞지 않는다.
-    // ⚠️ 15일의 기준점 — 원문은 "국제수의증명서 발급일 기준 15일"이고 그 증명서는 **한국이
-    //   발급하는 수출 검역증**이다(가는 방향 요건이므로). 브라질 CVI(귀국 편 서류)로 착각해
-    //   기준을 바꾸지 말 것 — 2026-07-22 그렇게 고칠 뻔했다. 한국 수출 검역은 출국 전 10일 이내라
-    //   출국일 기준이 실무상 타당한 근사다.
-    'external-parasite': {
-      description: '외부 기생충 치료를 하세요.\n\n출국 전 15일 이내에 해야 해요.',
-      validationIds: ['br.external-parasite-within-15days'],
-    },
-    'internal-parasite': {
-      description: '내부 기생충 치료를 하세요.\n\n출국 전 15일 이내에 해야 해요.',
-      validationIds: ['br.internal-parasite-within-15days'],
-    },
+    ...cviPreparation('br'),
     departure: importQuarantineCard({
       label: '브라질',
       fieldKey: 'br_import_quarantine_date',
@@ -1337,21 +1348,70 @@ export const STEP_DESTINATION_OVERRIDES: Record<
       validationIds: ['ru.import-quarantine-date-valid'],
     }),
   },
-  // ── 인도 — 종합백신 종별 분리만 ──────────────────────────────────────
-  // 종합백신 카드국 중 인도만 override 가 없어 base 통합문('강아지는 DHPP(C), 고양이는
-  //   FVRCP를…')이 고양이 카드에도 '강아지는…' 채로 노출됐다(2026-08-01 종별 분리).
-  //   인도 규정 세부는 조사된 바 없어 base 내용을 종별로 나누는 수준만 — 새 규정 문구 금지.
+  // AQCS 개·고양이 SOP 부속서 1.1.1 / 2.1.1. 영업일과 달력일을 혼용하지 않는다.
   india: {
+    'rabies-vaccine-1': {
+      ...buildRabiesCard({
+        destKey: 'india', label: '인도',
+        validationIds: ['in.rabies-booster-within-prime-validity', 'in.rabies-before-embarkation'],
+      }),
+      earliest: undefined,
+      links: [{ url: 'https://aqcsindia.gov.in/Home/ImportPetUnderBaggage', label: 'AQCS 수하물 반입 기준' }],
+    },
     'general-vaccine': {
-      // 종 미상 폴백 — base 통합문 그대로(descriptionBySpecies 를 쓰는 카드는 description 도
-      //   항상 채운다 — types.ts 주석).
-      description:
-        '강아지는 DHPP(C), 고양이는 FVRCP를 접종하세요. 출국 시점에 유효기간이 남아있어야 해요.',
+      order: 35,
+      title: '종합백신 및 렙토스피라 접종 확인',
+      description: '디스템퍼, 파보바이러스, 렙토스피라 예방접종이 유효한지 확인하세요.\n종합백신에 렙토스피라가 포함되지 않을 수 있어요. 각 백신의 제품명과 제조번호, 접종일을 접종 기록에 남기세요.',
+    },
+    'rabies-titer': {
+      validationIds: RETURN_ONLY_TITER_CHECKS,
+      title: '한국 귀국용 광견병 항체 검사',
+      description: '인도 입국용 검사는 아니에요. 한국에 돌아올 때 생후 90일 이상이라면 공인 검사기관의 항체검사 결과를 준비하세요.\n채혈일부터 한국 입국일까지 2년 이내이고 0.5 IU/mL 이상이어야 해요.',
+    },
+    'flight-purchase': {
+      description: 'AQCS 검역이 가능한 지정 공항과 반려동물 운송 가능 여부를 확인한 후 예약하세요.\n예약 전에 관할 AQCS와 사전 승인 신청일, 검진일, 공식 건강증명서 제출 일정을 조율하세요. 사전 승인서가 있어야 탑승할 수 있어요.',
+      cardLine: '인도 도착 공항과 검역 일정을 확인하세요.',
+      earliest: undefined,
+      validationIds: [],
+    },
+    'vet-visit': {
+      deadline: undefined,
+      validationIds: ['common.vet-visit-date-valid', 'in.cat-examination'],
+      description: '인도 지정 건강증명서와 예방접종 기록을 동물병원에 가져가세요.',
       descriptionBySpecies: {
-        dog: '종합백신(DHPP(C))을 접종하세요.\n\n출국 시점에 유효기간이 남아있어야 해요.',
-        cat: '종합백신(FVRCP)을 접종하세요.\n\n출국 시점에 유효기간이 남아있어야 해요.',
+        dog: '동물병원에서 건강검진을 받고 인도 지정 건강증명서(Annexure 1.1.1)를 준비하세요.\n마이크로칩, 접종 기록, 최근 2년간 방문 국가와 치료 이력을 확인하세요. 정부 수의사의 확인이 필요해요.',
+        cat: '선적 전 7일 이내에 검진을 받고 호흡곤란 등 인플루엔자 유사 증상이 없음을 인도 지정 건강증명서(Annexure 2.1.1)에 기재하세요.\n정부 수의사의 확인이 필요해요. 사전 승인 신청 기한과 검진 시점이 달라 관할 AQCS에 서류 보완 방법을 미리 확인하세요.\n조류인플루엔자 발생국에서 출발할 때는 입국 후 14일 내 호흡기 증상이 나타나면 신고하겠다는 서약도 확인하세요.',
       },
     },
+    'certificate-issue': {
+      deadline: undefined,
+      description: '반려동물과 함께 한국 동물검역소를 방문해 수출 검역을 받으세요.\n인도 지정 건강증명서에 정부 수의사의 서명을 받고 한국 수출 검역증과 함께 원본을 지참하세요. 사전 승인에 필요하므로 출국 당일까지 미루지 마세요.',
+    },
+    'import-permit': {
+      title: '인도 사전 승인(Advance NOC) 신청',
+      timingLabel: '탑승 최소 7영업일 전까지',
+      validationIds: ['in.import-permit-not-after-departure'],
+      order: 125,
+      deadline: undefined,
+      description: 'AQCS 절차도에 따라 탑승 최소 7영업일 전까지 보호자 여권으로 ATITHI 2.0에 신청하세요.\n여권, 반입 자격 증빙, 항공권이나 항공화물운송장, 마이크로칩과 접종 기록, 공식 건강증명서를 준비하세요. 출발 전에 승인서를 내려받아 항공사에 제시하세요.',
+      cardLine: '탑승 전 AQCS 사전 승인서를 받으세요.',
+      doneSummary: '인도 사전 승인서를 받았어요.',
+      attachmentLabel: '인도 사전 승인서(Advance NOC)',
+      attachmentHint: 'AQCS 사전 승인서를 보관하세요.',
+      links: [
+        { url: 'https://aqcsindia.gov.in/pdfs/india-dogs-guidance.pdf', label: 'AQCS 강아지 반입 절차와 서식' },
+        { url: 'https://aqcsindia.gov.in/pdfs/india-cats-guidance.pdf', label: 'AQCS 고양이 반입 절차와 서식' },
+      ],
+    },
+    departure: importQuarantineCard({
+      label: '인도',
+      fieldKey: 'in_import_quarantine_date',
+      description: '도착 공항에서 AQCS에 승인서와 원본 서류를 제시하고 반려동물 검사를 받으세요.\n검사를 통과하면 최종 승인서(Final NOC)를 받아 세관을 통과해요. 이상 증상이 있으면 15일간 계류 검사를 받을 수 있어요.',
+      helpText: '인도 도착 후 AQCS 검역을 받은 날짜',
+      attachmentHint: '최종 승인서(Final NOC) 사본을 보관하세요.',
+      attachmentLabel: '인도 수입 검역 서류',
+      validationIds: ['in.import-quarantine-date-valid'],
+    }),
   },
   turkey: {
     // 임상검사·한국 수출 검역 — 튀르키예 창은 2일(프로파일 vetVisitWindowDays: 2, TK 증명서).
@@ -2610,9 +2670,6 @@ export const STEP_DESTINATION_OVERRIDES: Record<
       'sg.rabies-booster-within-prime-validity',
       'sg.rabies-valid-until-on-departure',
     ],
-    // 항체(RNATT) = 싱가포르 **입국 요건**(귀국용 아님). 접종 28일 후 채혈, 채혈 후 3개월 대기.
-    titerDescription:
-      'WOAH 표준검사실 또는 Schedule I·II 국가의 승인 검사기관에서 광견병 항체 검사(RNATT)를 받으세요.\n\n국내에 검사기관이 없어서 일반적인 동물병원에서는 이 검사를 진행하지 않아요. 병원 방문 전 검사 가능 여부를 확인하세요.\n광견병 접종 28일 후에 채혈해야 해요.\n0.5 IU/mL 이상이면 합격이에요.\n검사 결과는 채혈일로부터 1년간 유효해요.',
     // ✅ NParks Schedule III 필수 코어만(2026-07-24 원문 확인): 개 = 디스템퍼·전염성간염(개
     //   아데노바이러스 1형)·파보바이러스(DHP), 고양이 = 칼리시·허피스1·범백혈구감소증. 말레이시아
     //   복제 잔재였던 개 '파라인플루엔자·렙토스피라'는 싱가포르 요건이 아니라 삭제.
@@ -2632,7 +2689,7 @@ export const STEP_DESTINATION_OVERRIDES: Record<
     },
     flight: {
       description:
-        '계류장(AQC) 예약 날짜에 맞춰 항공권을 구매하세요.\n\n광견병 항체 검사 채혈일로부터 90일이 지난 후에 입국할 수 있어요.\n창이 공항 검역소(CAPQ) 운영시간에 맞는 도착 시간인지 확인하세요.\n항공사에 반려동물 동반 가능 여부를 꼭 확인하세요.',
+        '계류장(AQC) 예약 날짜에 맞춰 항공권을 구매하세요.\n\n광견병 항체 검사 채혈일부터 출국일까지 최소 90일이 지나야 하고, 12개월을 넘기면 안 돼요.\n기내·위탁 수하물 동반과 화물 운송 모두 도착 전에 AVS 공인 반려동물 대리인에게 통관을 맡기세요.\n창이 공항 검역소(CAPQ) 운영시간에 맞는 도착 시간인지 확인하세요.\n항공사에 반려동물 동반 가능 여부를 꼭 확인하세요.',
       order: 90,
       validationIds: [
         'sg.departure-min-90days-after-titer',
@@ -2654,21 +2711,16 @@ export const STEP_DESTINATION_OVERRIDES: Record<
       //   라이선스 2024-09 시행). 같은 날 오전의 종별 분리(고양이 줄 제거)는 반나절 만에
       //   되돌림 — 낡은 '고양이 불요' 전제가 원인이었다.
       description:
-        '도착일 기준 90일 이내에 GoBusiness 포털에서 개인용 수입 허가(Licence to Import)를 신청하세요.\n\n개·고양이 라이선스를 먼저 받아야 신청할 수 있어요.\n외국인은 GoBusiness 이용이 어려워 현지 에이전트를 이용하는 경우가 많아요.',
+        'GoBusiness에서 개인용 수입 허가(Licence to Import)를 신청하세요.\n\n계류장 예약과 개·고양이 라이선스 발급을 먼저 마치세요.\n수입 허가는 발급일부터 90일간 유효해요. 싱가포르 도착일에 유효하도록 신청 시기를 정하세요.',
       doneSummary: '싱가포르 수입 허가증을 받았어요.',
       cardLine: '싱가포르 수입 허가를 신청하세요.',
       attachmentHint: '수입 허가증을 사진·PDF로 보관하세요.',
       attachmentLabel: '수입허가증',
-      // 마감 배지 제거(2026-07-26) — base 의 '출국 30일 전'을 물려받고 있었는데, GoBusiness
-      //   수입 허가는 '도착 90일 이내 신청·발급 90일 유효'라 확정 마감일이 없다. 같은 근거로
-      //   마감 알림은 진작 만들지 않았는데(reminders.ts 싱가포르 주석) 배지만 남아 없는 기한을
-      //   말하고 있었다. 말레이시아·인도네시아·아랍에미리트와 같은 정리.
-      // ⚠️ 카드 모델은 그대로(신청→발급 2단계) — 보호자가 직접 신청해 신청일을 알고, 90일
-      //   유효·강아지 라이선스 선행 등 실제로 걸리는 검증 3종이 신청일을 기준으로 돈다.
+      // 수입 허가는 발급일부터 90일 유효하다. 신청일에 고정 마감은 없다.
       deadline: undefined,
       validationIds: [
         'sg.import-permit-not-after-departure',
-        // 허가 90일 유효 — 너무 이른 신청(도착 전 만료) 주의. 입력 차단과 같은 함수.
+        // 이른 신청은 도착 시 유효 여부를 확인하라는 주의만 표시한다.
         'sg.import-permit-within-90days',
         // 강아지 라이선스 선행 — 두 신청일이 모두 입력된 경우에만 순서 비교.
         'sg.dog-licence-before-import-permit',
@@ -2679,7 +2731,7 @@ export const STEP_DESTINATION_OVERRIDES: Record<
     importQuarantine: {
       fieldKey: 'sg_import_quarantine_date',
       description:
-        '싱가포르 도착 후 창이 공항 검역소(CAPQ)에서 도착 검사를 받아요.\n검사 후 검역소(AQC)로 이동해 최소 30일간 격리돼요.\n도착 후 광견병 예방접종을 다시 받아요.',
+        '기내에 동반했다면 입국 심사와 통관 전에 수하물 수취대 근처 분실물 센터(Lost & Found)에 반려동물을 인계하세요. 위탁 수하물로 보냈다면 같은 곳에 신고하세요.\n지상 조업사가 창이 공항 검역소(CAPQ)로 이송하고 AVS 공인 대리인이 통관을 진행해요. 보호자는 CAPQ에 직접 들어갈 수 없어요.\n검사 후 검역소(AQC)로 이동해 최소 30일간 격리돼요.\n도착 후 광견병 예방접종을 다시 받아요.',
       helpText: '싱가포르 도착 후 수입 검역을 시작한 날짜',
       attachmentHint: '검역 서류 사본을 사진·PDF로 보관하세요.',
       attachmentLabel: '싱가포르 수입 검역 서류',
@@ -2692,7 +2744,8 @@ export const STEP_DESTINATION_OVERRIDES: Record<
       //   싱가포르는 광견병 비발생국이라 귀국 항체 면제 → 귀국용 룰 불필요.
       'rabies-titer': {
         description:
-          'WOAH 표준검사실 또는 Schedule I·II 국가의 승인 검사기관에서 광견병 항체 검사(RNATT)를 받으세요.\n\n국내에 검사기관이 없어서 일반적인 동물병원에서는 이 검사를 진행하지 않아요. 병원 방문 전 검사 가능 여부를 확인하세요.\n광견병 접종 28일 후에 채혈해야 해요.\n0.5 IU/mL 이상이면 합격이에요.\n검사 결과는 채혈일로부터 1년간 유효해요.',
+          'WOAH 표준검사실 또는 Schedule I·II 국가의 승인 검사기관에서 광견병 항체 검사(RNATT)를 받으세요.\n\n광견병 접종 후 최소 28일이 지나면 채혈할 수 있어요. 검사 의뢰가 가능한지 동물병원에 미리 확인하세요.\n결과는 0.5 IU/mL 이상이어야 해요.\n채혈 후 최소 90일이 지난 날부터 12개월 이내에 한국에서 출국해야 해요.',
+        timingLabel: '채혈 후 90일~12개월 사이 출국',
         order: 55,
         validationIds: [
           'sg.titer-min-28days-after-vaccine',
@@ -2772,14 +2825,13 @@ export const STEP_DESTINATION_OVERRIDES: Record<
     },
     // 인도네시아 반입은 실제로 ① 농업부 반입 추천서(Rekomendasi Pemasukan) → ② 검역청 도착 전
     //   검역 신청(PTK·사전 통보)의 2단계이고 **모두 인도네시아 수입자/현지 대행업체가 신청**한다
-    //   (현지 계정·인니어 서류 필요 — 한국 보호자가 직접 못 함). 자세한 구조는 서류탭(id-import-
-    //   permit-doc)에 두고, 카드 문구는 사용자 지정으로 2줄만 남긴다(2026-07-23).
+    //   계류시설 확보와 검역 신청·사전 통지는 수입 허가 카드에서 함께 안내한다.
     //   ⛔ 링크 없음(2026-07-23 사용자 지정) — PTK·검역청 홈은 보호자가 직접 쓰는 곳이 아니고
     //     (현지 신청자용 시스템·인니어 기관 포털), IPATA 대행업체 디렉터리도 사용자 지정으로 뺐다.
     //   ⚠️ 유효기간은 발급 서류의 berlaku sejak/sampai 로만 — 일률 90/60/30일 단정 금지(서류탭 참고).
     importPermit: {
       description:
-        '인도네시아 수입 허가 신청을 하세요.\n\n한국에서는 신청할 수 없어요.\n수입자가 현지에서 직접, 또는 현지 에이전트를 통해 신청해야 해요.',
+        '인도네시아 수입 허가 신청을 하세요.\n\n한국에서는 신청할 수 없어요.\n수입자가 현지에서 직접, 또는 현지 에이전트를 통해 신청해야 해요.\n계류시설 확보, 온라인 검역 신청 및 출발 전 사전 통지도 현지 에이전시를 통해 함께 진행하세요.',
       doneSummary: '인도네시아 반입 추천서를 받았어요.',
       cardLine: '인도네시아 수입 허가를 신청하세요.',
       attachmentHint: '반입 추천서(Rekomendasi Pemasukan)를 사진·PDF로 보관하세요.',
@@ -3126,12 +3178,19 @@ export const STEP_DESTINATION_OVERRIDES: Record<
       },
     }
   })(),
-  ireland: euFamilyOverrides({
-    label: '아일랜드',
-    certIssueBasis: true,
-    departureDescription:
-      '아일랜드 도착 후 공항에서 입국 검사(Compliance Check)를 받으세요.\n사전 통지 후 이메일로 안내받은 절차에 따라 진행돼요.\n검역관이 마이크로칩과 서류(건강증명서·광견병 항체 검사 결과지·촌충 치료 기록)를 확인해요.\n서류가 완비되고 건강에 이상이 없으면 격리 없이 바로 인도돼요.',
-  }),
+  ireland: {
+    ...euFamilyOverrides({
+      label: '아일랜드',
+      certIssueBasis: true,
+      flightExtraLine: '아일랜드 당국은 채혈 후 3개월이 지난 뒤에 EU로 여행하도록 안내해요.',
+      departureDescription: irelandArrival(),
+      departureDescriptionBySpecies: { dog: irelandArrival(true) },
+    }),
+    'vet-visit': {
+      description:
+        '출국 전 10일 이내에 동물병원에서 임상검사를 받고 접종 및 건강증명서(별지 제25호)를 준비하세요.\n\nEU 동물건강증명서(Annex III)는 채혈 후 최소 90일이 지나야 공식 발급받을 수 있어요. 한국 수출 검역 때 검역관의 확인과 서명을 받으세요.\n항공편은 공식 발급일부터 10일 이내에 첫 EU 지정 입국지에서 서류와 마이크로칩 확인을 받아야 해요.\n항체 검사 결과 사본과 서명한 비상업 이동 신고서(Annex V Part 2)를 첨부하고 원본도 챙기세요.',
+    },
+  },
   malta: euFamilyOverrides({ label: '몰타', certIssueBasis: true }),
   portugal: euFamilyOverrides({ label: '포르투갈', certIssueBasis: true }),
   norway: {
@@ -3638,6 +3697,7 @@ function euFamilyOverrides(opts: {
   flightExtraLine?: string
   /** 입국 검사 카드 본문 교체 (기본: 여행자 입국 지점 TPE 안내). */
   departureDescription?: string
+  departureDescriptionBySpecies?: StepDefinition['descriptionBySpecies']
   /** EU 회원국(24개국)만 true — 출국 전 임상검사 카드에 EU 동물건강증명서(Annex III) 안내를
    *  덧붙인다. 비EU(영국·노르웨이·스위스)는 자체 증명서라 끈다. */
   euAhc?: boolean
@@ -3690,6 +3750,7 @@ function euFamilyOverrides(opts: {
       description:
         departureDescription ??
         `${label} 도착 후 공항 세관/검역 당국에서 입국 검사를 받으세요.\n마이크로칩과 서류를 확인해요.`,
+      descriptionBySpecies: opts.departureDescriptionBySpecies,
       doneSummary: `${label} 입국 검사를 받았어요.`,
       done: 'quarantine:eu_import_quarantine_date',
       inputs: [

@@ -71,7 +71,7 @@ export const FEATURED: FeaturedGuide[] = [
   },
 ]
 
-// ── 나라별 가이드 62개국 — 5그룹(2026-07-15 재편: 괌=오세아니아, 중동·아프리카 신설.
+// ── 나라별 가이드와 유럽 통합 안내 — 5그룹(2026-07-15 재편: 괌=오세아니아, 중동·아프리카 신설.
 //    2026-07-26 남아프리카공화국 가이드 추가 — 앱 지원 목록(APP_DEST_*)엔 아직 없다.
 //    2026-07-31~08-01 노르웨이·핀란드·키프로스·몰타 가이드 신설 — 넷 다 앱은 이미
 //    지원 중이라 APP_DEST_EU 엔 이미 있다.
@@ -155,6 +155,9 @@ export const COUNTRIES: Country[] = [
   { ko: '모로코', slug: 'morocco', region: '중동·아프리카' },
   { ko: '남아프리카공화국', slug: 'southafrica', region: '중동·아프리카' },
 ]
+
+// 유럽 통합 가이드는 개별 목적지 수에 포함하지 않는다.
+export const COUNTRY_COUNT = COUNTRIES.filter(c => c.slug !== 'eu').length
 
 export const countryGuideSlug = (c: Country) => `${c.slug}-pet-travel-guide`
 
