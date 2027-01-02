@@ -9,11 +9,12 @@ import { APP_DESTINATIONS } from '@petmove/screens/lib/app-destinations'
 import { demoFacts } from '../lib/demo-facts'
 import { destinationSearch } from '../lib/demo-plan'
 import { guideSteps, type GuideStep } from '../lib/guide-steps'
-import { COUNTRY_COUNT } from '../lib/site-data'
+import { APP_DEST_TOTAL, COUNTRY_COUNT } from '../lib/site-data'
 
 const facts = demoFacts()
 const search = destinationSearch(facts)
 assert.equal(facts.length, COUNTRY_COUNT)
+assert.equal(facts.length, APP_DEST_TOTAL)
 assert.equal(facts.length, APP_DESTINATIONS.length)
 assert.equal(search.lookup('유럽').suggestions.some(c => c.slug === 'eu'), false)
 for (const [term, slug] of [['Czech Republic', 'czech'], ['Czechia', 'czech'], ['인도', 'india'], ['인도네시아', 'indonesia']]) {

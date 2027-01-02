@@ -275,6 +275,22 @@ const DEST_PHOTO_CANDIDATES: Record<string, string[]> = {
     '/destinations/india-01.webp',
     // Annie Spratt https://unsplash.com/photos/WCgioEcEVNc
     '/destinations/india-02.webp',
+    // Aditya Parikh https://unsplash.com/photos/LBgkfHU-_mY
+    '/destinations/india-03.webp',
+    // Chetan Rana https://unsplash.com/photos/Ldx-idnfIRg
+    '/destinations/india-04.webp',
+    // ABHIRAM PH https://unsplash.com/photos/Z_S1ZdDWxrc
+    '/destinations/india-05.webp',
+    // Jayanth Muppaneni https://unsplash.com/photos/GfSRwUeGcc0
+    '/destinations/india-06.webp',
+    // Renzo D'souza https://unsplash.com/photos/MxabbMSLr_M
+    '/destinations/india-07.webp',
+    // gurpreet singh https://unsplash.com/photos/OivSqnJLMbs
+    '/destinations/india-08.webp',
+    // Digvijay Tiwari https://unsplash.com/photos/ISHsIj7hIKg
+    '/destinations/india-09.webp',
+    // Aniket Kumar https://unsplash.com/photos/FdUh3xLgXqA
+    '/destinations/india-10.webp',
   ],
   인도네시아: [
     // 리드(첫 장) = indonesia-02(브로모 화산) — 2026-07-23 사용자 지정. indonesia-10(발리 마을)은 삭제됨.
@@ -876,6 +892,11 @@ function buildHeroPhotoState(destination: string): HeroPhotoState {
 const HERO_PHOTO_POSITION: Record<string, string> = {
   '/destinations/india-01.webp': 'center 10%',
   '/destinations/india-02.webp': 'center 40%',
+  '/destinations/india-03.webp': 'center 58%',
+  '/destinations/india-04.webp': 'center 60%',
+  '/destinations/india-06.webp': 'center 72%',
+  '/destinations/india-08.webp': 'center 72%',
+  '/destinations/india-10.webp': 'center 80%',
   '/destinations/norway-17.webp': 'top', // 오슬로 오페라하우스(안개) — 지붕 위쪽이 잘리지 않게
   '/destinations/malta-00.webp': 'bottom', // 몰타 국기·건물 문장 — 하단 피사체가 잘리지 않게
   '/destinations/switzerland-03.webp': 'bottom', // 푸르카 고개 호텔·도로 U턴 — 하단이 최대한 보이게
