@@ -6,10 +6,11 @@ import {
   validateEntryDateForDestination, validateIeAdvanceNoticeDate, validateImportPermitFiledDate, validateSgQuarantineReservationDate,
 } from '@petmove/domain'
 import { APP_DESTINATIONS } from '@petmove/screens/lib/app-destinations'
+import { demoPeriod } from '../lib/demo-data'
 import { demoFacts } from '../lib/demo-facts'
 import { destinationSearch } from '../lib/demo-plan'
 import { guideSteps, type GuideStep } from '../lib/guide-steps'
-import { APP_DEST_TOTAL, COUNTRY_COUNT } from '../lib/site-data'
+import { APP_DEST_EU, APP_DEST_TOTAL, COUNTRY_COUNT } from '../lib/site-data'
 
 const facts = demoFacts()
 const search = destinationSearch(facts)
@@ -24,12 +25,20 @@ for (const [term, slug] of [['Czech Republic', 'czech'], ['Czechia', 'czech'], [
 }
 
 let cases = 0
+const missingPeriods = new Set<string>()
 for (const { ko, en } of APP_DESTINATIONS) {
   const fact = facts.find(c => c.ko === ko)
   assert.ok(fact, ko)
   for (const name of [ko, en]) assert.ok(search.lookup(name).suggestions.includes(fact), name)
   const guide = guideSteps(fact.slug + '-pet-travel-guide', '')
   assert.ok(guide, ko)
+  for (const trip of ['one_way', 'round'] as const) {
+    if (trip === 'round' && fact.oneWayOnly) continue
+    const period = demoPeriod(fact.pricingKey, trip)
+    assert.equal(period, demoPeriod(guide.pricingKey, trip), ko)
+    if (APP_DEST_EU.includes(ko)) assert.equal(period, '약 4개월', ko)
+    if (!period && fact.minDays === null) missingPeriods.add(ko)
+  }
   for (const species of ['dog', 'cat'] as const) {
     for (const trip of ['one_way', 'round'] as const) {
       if (trip === 'round' && fact.oneWayOnly) continue
@@ -164,3 +173,4 @@ for (const eligible of [false, true]) {
   assert.equal(expiry({ caseRow }).ok, eligible)
 }
 console.log(`목적지 ${facts.length}곳, 여정 ${cases}개 조합 일치`)
+console.log(`준비기간 표시 ${facts.length - missingPeriods.size}곳, 상담 후 안내 ${missingPeriods.size}곳`, [...missingPeriods].join(', '))

@@ -1,9 +1,14 @@
 import { CARE_COST, DEST_PRICING, carePeriod } from '@petmove/screens/lib/service-pricing'
 import { QUICK_FACTS } from './lab-home-data'
+import { APP_DEST_EU, COUNTRIES } from './site-data'
 
-// 필리핀은 편도·왕복 모두 2027년 기준의 홈페이지 예상 기간을 쓴다.
-// 서비스 앱의 별도 배포 시점에 관계없이 데모 홈과 상세 가이드에 같은 값을 표시한다.
+// 공통 기간만 묶고 각 나라의 절차와 비용은 원래 키로 조회한다.
+const europe = new Set(COUNTRIES.filter(c => APP_DEST_EU.includes(c.ko)).map(c => c.slug))
+const europePeriod = QUICK_FACTS.find(f => f.slug === 'eu')?.prepLabel
+
 export function demoPeriod(slug: string, trip: 'one_way' | 'round') {
+  if (slug === 'eu' || europe.has(slug)) return europePeriod
+  // 필리핀은 편도·왕복 모두 2027년 기준의 홈페이지 예상 기간을 쓴다.
   if (slug === 'philippines') return QUICK_FACTS.find(f => f.slug === slug)?.prepLabel
   return carePeriod(slug, trip)
 }
