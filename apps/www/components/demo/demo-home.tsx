@@ -473,7 +473,7 @@ export function DemoHome({ facts, initialYear }: { facts: ReturnType<typeof demo
         <div className="container care">
           <div className="care-intro">
             <h2 id="service-title">출국 준비, <br />이렇게 도와드려요</h2>
-            <p>어떤 서비스가 적합할지 고민되시나요? <br />펫무브에 편하게 문의해 주세요.</p>
+            <p>펫무브에 편하게 문의해 주세요.</p>
           </div>
 
           <div className="care-options">
@@ -498,10 +498,8 @@ export function DemoHome({ facts, initialYear }: { facts: ReturnType<typeof demo
             <a className="btn-main" href={CONTACT.kakao} target="_blank" rel="noopener noreferrer">
               <i className="ti ti-message-circle" aria-hidden="true" /> 카카오톡 상담하기
             </a>
-            <div>
-              <a href={`tel:${CONTACT.tel}`}><i className="ti ti-phone" aria-hidden="true" /> {CONTACT.tel}</a>
-              <span>{CONTACT.hours}</span>
-            </div>
+            <a href={`tel:${CONTACT.tel}`}><i className="ti ti-phone" aria-hidden="true" /> {CONTACT.tel}</a>
+            <span>{CONTACT.hours}</span>
           </div>
         </div>
       </section>

@@ -65,13 +65,17 @@ html:has(.pg-demo .destination-picker){scroll-behavior:auto}
   .care-option h3{font-size:18px;margin:0;line-height:1.4;letter-spacing:-.025em}
   .care-option p{grid-column:1/-1}
   .care-option a,.care-contact a[href^="tel"]{display:inline-flex;align-items:center;gap:4px;
-    font-size:14px;font-weight:600;color:var(--accent-ink);min-height:36px}
+    font-weight:600;color:var(--accent-ink)}
+  .care-option a{font-size:14px;min-height:36px}
   .care-option a:hover,.care-contact a[href^="tel"]:hover{text-decoration:underline;text-underline-offset:3px}
-  .care-contact{text-align:center}
-  .care-contact .btn-main{width:100%;min-height:50px;font-size:16px;padding:13px 24px}
+  .care-contact{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 18px;text-align:center}
+  .care-contact .btn-main{min-height:50px;font-size:16px;padding:13px 24px}
   .care-contact .btn-main:hover{background:#005986}
-  .care-contact > div{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;column-gap:12px;
-    font-size:13px;line-height:1.45;color:var(--ink3);margin-top:8px}
+  .care-contact a[href^="tel"]{font-size:16px;min-height:44px;white-space:nowrap}
+  .care-contact > span{flex-basis:100%;font-size:13px;line-height:1.45;color:var(--ink3)}
+  @media(max-width:379px){
+    .care-contact .btn-main{width:100%}
+  }
   @media(max-width:359px){
     .care-intro h2 br{display:revert}
     .care-option{column-gap:6px}
@@ -90,9 +94,7 @@ html:has(.pg-demo .destination-picker){scroll-behavior:auto}
     .care-option h3{font-size:22px}
     .care-option a{font-size:15px}
     .care-option p{grid-column:2/-1;margin-top:6px}
-    .care-contact{text-align:left;align-self:start}
-    .care-contact .btn-main{width:auto}
-    .care-contact > div{justify-content:flex-start}
+    .care-contact{text-align:left;align-self:start;justify-content:flex-start}
   }
 
   /* ── 운영 병원과 함께한 아이들 ── */
