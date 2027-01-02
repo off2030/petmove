@@ -270,7 +270,7 @@ export function DemoHome({ facts, initialYear }: { facts: ReturnType<typeof demo
                 수의사가 직접 운영하는 반려동물 출국 준비 서비스
               </span>
               <h1>함께, 어디로 떠나시나요?</h1>
-              <p className="lead">목적지를 선택하면<br />준비 절차와 예상 비용을 알려드려요.</p>
+              <p className="lead">목적지를 선택하면<br />준비 절차와 기간, 예상 비용을 알려드려요.</p>
               <div className="dhero-photo" role="img" aria-label="공항에서 보호자와 함께 출국을 기다리는 반려견" />
 
               <div className="qbox" ref={searchBox}>
