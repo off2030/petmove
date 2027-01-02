@@ -93,7 +93,8 @@ for (const q of ['유럽', '유럽연합', 'EU', 'Europe']) {
   assert.ok(destinationSuggestions(q).includes('france'))
   assert.ok(search.lookup(q).suggestions.every(c => APP_DESTINATIONS_KO.includes(c.ko)))
 }
-assert.deepEqual(destinationSuggestions('인도'), ['indonesia'])
+assert.deepEqual(destinationSuggestions('인도'), ['india', 'indonesia'])
+assert.equal(findCountry('인도')?.slug, 'india')
 assert.equal(findCountry('프랑스')?.pricingKey, 'eu')
 assert.equal(findCountry('프랑스')?.slug, 'france')
 assert.equal(findCountry('스위스')?.pricingKey, 'switzerland')
@@ -118,9 +119,11 @@ for (const { slug } of COUNTRIES) {
       const prep = fact.steps[species].filter(include)
       const last = all.findIndex(s => s.id === 'vet-visit')
       assert.ok(last >= 0, slug)
-      assert.equal(prep.length, last + 1, slug)
-      assert.deepEqual(prep.slice(0, last).map(s => s.title), all.slice(0, last).map(s => s.title), slug)
-      assert.equal(prep[last].title, '출국 전 임상검사 및 서류 준비', slug)
+      const end = slug === 'india' ? all.findIndex(s => s.id === 'import-permit')
+        : slug === 'morocco' ? all.findIndex(s => s.id === 'certificate-issue') : last
+      assert.ok(end >= last, slug)
+      assert.deepEqual(prep.map(s => s.title), all.slice(0, end + 1).map(s =>
+        s.id === 'vet-visit' ? '출국 전 임상검사 및 서류 준비' : s.title), slug)
       assert.equal(all[last + 1].id, 'certificate-issue', slug)
       if (slug === 'japan') {
         assert.equal(prep.length, trip === 'round' ? 8 : 7)
@@ -129,10 +132,18 @@ for (const { slug } of COUNTRIES) {
     }
   }
 }
-console.log('Demo preparation through vet visit:', facts.filter(f => f.steps).length)
+console.log('Demo preparation steps:', facts.filter(f => f.steps).length)
 for (const key of REVIEW_PERIOD) assert.equal(carePeriod(key, 'round'), undefined)
-assert.equal(carePeriod('thailand', 'one_way'), '2~4주')
-assert.equal(carePeriod('thailand', 'round'), '최소 2~6주')
+for (const ko of ['태국', '베트남', '캄보디아', '몽골', '인도', '카자흐스탄', '우즈베키스탄', '러시아']) {
+  const { pricingKey } = findCountry(ko)!
+  assert.equal(demoPeriod(pricingKey, 'one_way'), '1개월', ko)
+  assert.equal(demoPeriod(pricingKey, 'round'), '2개월', ko)
+}
+for (const trip of ['one_way', 'round'] as const) {
+  assert.equal(demoPeriod('malaysia', trip), '2개월')
+  assert.equal(demoPeriod('ukraine', trip), '4개월')
+}
+assert.equal(demoPeriod('indonesia', 'one_way'), '2개월')
 assert.equal(carePeriod('newzealand', 'round'), '최소 7~8개월')
 
 const minDays = facts.find(f => f.slug === 'japan')!.minDays

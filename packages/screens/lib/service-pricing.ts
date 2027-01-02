@@ -6,6 +6,9 @@ export const CARE_COST = {
   online: '15만원 정도',
 }
 
+const ONE_OR_TWO_MONTHS = { one_way: '1개월', round: '2개월' } as const
+type Trip = 'one_way' | 'round'
+
 /**
  * 목적지별 비용·기간 — **사업 판단 값이라 코드가 만들 수 없는 유일한 부분**.
  *
@@ -13,11 +16,9 @@ export const CARE_COST = {
  * 여기에 두 값만 채우면 맡기기 상세가 완성된다. 안 채우면 FAQ 가 '상담 후 안내'로 답한다
  * — 가상의 숫자를 지어내지 않는다. (명시 항목이 있는 나라는 각 블록의 cost·period 가 우선.)
  *
- * period 는 '정도 걸려요' 앞에 그대로 들어간다. 출처 = 펫무브 웹사이트 여행지 가이드
- * (`apps/www/content/docs/<나라>-pet-travel-guide.json`)의 "…입국 준비는 최소 N~M개월
- * 걸립니다" 문장. 웹에 그 문장이 없는 나라는 비워 둔다 — 추정해서 채우지 않는다.
+ * period는 운영 기준에 따른 예상 준비 기간이다. 편도와 왕복이 다르면 각각 지정한다.
  */
-export const DEST_PRICING: Record<string, { offlineCost?: string; period?: string }> = {
+export const DEST_PRICING: Record<string, { offlineCost?: string; period?: string | Record<Trip, string> }> = {
   // 중국 — 광견병 2회(30일 간격 권고) + 항체검사. 항체검사 후 대기 기간이 없어 EU(3개월 대기)보다 짧다.
   china: { offlineCost: '36~52', period: '약 2개월' },
 
@@ -28,24 +29,19 @@ export const DEST_PRICING: Record<string, { offlineCost?: string; period?: strin
   // (2026-07-26 확인. 구 주석 '문장 없음'은 사실이 아니었다).
   hongkong: { offlineCost: '21~27', period: '최소 1.5~2개월' },
   singapore: { offlineCost: '76~92' }, // 웹 가이드에 기간 문장 없음
-  malaysia: { offlineCost: '14~54', period: '최소 2~3개월' },
-  indonesia: { offlineCost: '40~51', period: '최소 2~3개월' },
-  // 기간은 www 가이드 문장 그대로 — '편도 이동의 경우 최소 한달, 왕복인 경우 최소 1달 반~2달'.
-  vietnam: { offlineCost: '36~46', period: '최소 1~2개월' },
-  // 가이드가 2026-07-20 갱신되며 기간 문장이 생겼다 — '편도 이동의 경우 최소 한달,
-  // 왕복인 경우 최소 1달 반~2달'. 베트남과 같은 표기로 맞춘다.
-  cambodia: { offlineCost: '36~46', period: '최소 1~2개월' },
-  // 가이드가 2026-07-20 갱신되며 기간 문장이 생겼다 — '편도 이동의 경우 최소 한달,
-  // 왕복인 경우 최소 1달 반~2달'. 베트남·캄보디아와 같은 표기로 맞춘다.
-  mongolia: { offlineCost: '36~46', period: '최소 1~2개월' },
-  india: { offlineCost: '24~58', period: '최소 1~2개월' },
-  uzbekistan: { offlineCost: '36~46', period: '최소 1~2개월' },
+  malaysia: { offlineCost: '14~54', period: '2개월' },
+  indonesia: { offlineCost: '40~51', period: '2개월' },
+  vietnam: { offlineCost: '36~46', period: ONE_OR_TWO_MONTHS },
+  cambodia: { offlineCost: '36~46', period: ONE_OR_TWO_MONTHS },
+  mongolia: { offlineCost: '36~46', period: ONE_OR_TWO_MONTHS },
+  india: { offlineCost: '24~58', period: ONE_OR_TWO_MONTHS },
+  uzbekistan: { offlineCost: '36~46', period: ONE_OR_TWO_MONTHS },
 
   // ── 유럽·중동·아프리카 ────────────────────────────────────
-  ukraine: { offlineCost: '36~46', period: '최소 3~4개월' },
+  ukraine: { offlineCost: '36~46', period: '4개월' },
   // 종합백신까지 필요해 다른 4국(36~46)보다 상단이 높다(사용자 지정 2026-07-22: 36~49).
-  kazakhstan: { offlineCost: '36~49', period: '최소 1~2개월' },
-  russia: { offlineCost: '15~49', period: '최소 1~2개월' },
+  kazakhstan: { offlineCost: '36~49', period: ONE_OR_TWO_MONTHS },
+  russia: { offlineCost: '15~49', period: ONE_OR_TWO_MONTHS },
   israel: { offlineCost: '45~56', period: '최소 1~2개월' },
   uae: { offlineCost: '10~27', period: '최소 1~2개월' },
   turkey: { offlineCost: '36~49', period: '최소 1~2개월' },
@@ -77,15 +73,20 @@ export const REVIEW_PERIOD = new Set(['taiwan', 'guam', 'turkey'])
 export const CARE_PERIOD = {
   japan: '최소 6~7개월',
   singapore: '최소 4~6개월',
-  thailand: { one_way: '2~4주', round: '최소 2~6주' },
+  thailand: ONE_OR_TWO_MONTHS,
   philippines: { one_way: '최소 1~4주', round: '최소 2~6주' },
   eu: '최소 3~4개월',
 } as const
 
-export function carePeriod(slug: string, trip: 'one_way' | 'round') {
+export function destinationPeriod(key: string, trip: Trip) {
+  const period = DEST_PRICING[key]?.period
+  return typeof period === 'string' ? period : period?.[trip]
+}
+
+export function carePeriod(slug: string, trip: Trip) {
   if (REVIEW_PERIOD.has(slug)) return undefined
   if (slug === 'thailand' || slug === 'philippines') return CARE_PERIOD[slug][trip]
   if (slug === 'japan' || slug === 'singapore') return CARE_PERIOD[slug]
   if (slug === 'eu' || slug === 'switzerland') return CARE_PERIOD.eu
-  return DEST_PRICING[slug === 'newzealand' ? 'new_zealand' : slug]?.period
+  return destinationPeriod(slug === 'newzealand' ? 'new_zealand' : slug, trip)
 }
