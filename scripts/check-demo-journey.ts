@@ -134,7 +134,8 @@ for (const { slug } of COUNTRIES) {
 }
 console.log('Demo preparation steps:', facts.filter(f => f.steps).length)
 for (const key of REVIEW_PERIOD) assert.equal(carePeriod(key, 'round'), undefined)
-for (const ko of ['태국', '베트남', '캄보디아', '몽골', '인도', '카자흐스탄', '우즈베키스탄', '러시아']) {
+for (const ko of ['태국', '베트남', '캄보디아', '몽골', '인도', '카자흐스탄', '우즈베키스탄', '러시아',
+  '멕시코', '브라질', '아르헨티나']) {
   const { pricingKey } = findCountry(ko)!
   assert.equal(demoPeriod(pricingKey, 'one_way'), '1개월', ko)
   assert.equal(demoPeriod(pricingKey, 'round'), '2개월', ko)
@@ -157,7 +158,18 @@ for (const trip of ['round', 'one_way'] as const) {
   assert.ok(!estimate('2027-02-28', period))
   assert.equal(findCountry('필리핀')!.minDays, null)
 }
-assert.ok(estimate('2027-03-05', carePeriod('australia', 'one_way')))
+for (const ko of ['미국 본토', '캐나다']) {
+  const { pricingKey } = findCountry(ko)!
+  const oneWay = demoPeriod(pricingKey, 'one_way')
+  assert.equal(oneWay, '2주', ko)
+  assert.equal(demoPeriod(pricingKey, 'round'), '2개월', ko)
+  assert.ok(estimate('2027-01-13', oneWay))
+  assert.ok(!estimate('2027-01-14', oneWay))
+}
+const australia = demoPeriod('australia', 'one_way')
+assert.equal(australia, '8개월')
+assert.ok(estimate('2027-08-30', australia))
+assert.ok(!estimate('2027-08-31', australia))
 assert.ok(estimate('2027-02-27', '2~3개월'))
 assert.ok(!estimate('2027-02-28', '2~3개월'))
 assert.ok(estimate('2027-01-13', '최소 2~6주'))
