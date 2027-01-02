@@ -490,7 +490,7 @@ export function DemoHome({ facts, initialYear }: { facts: ReturnType<typeof demo
               <span className="care-icon" aria-hidden="true"><i className="ti ti-device-mobile" /></span>
               <h3>온라인 안심케어</h3>
               <p>예방접종과 검사는 가까운 동물병원에서 받으세요.<br />
-                펫무브가 서류 검토부터 국가별 신고와 신청까지 도와드려요.</p>
+                펫무브가 절차 안내부터 서류 점검, 국가별 신고까지 도와드려요.</p>
             </div>
           </div>
 
