@@ -46,13 +46,13 @@ export const DEST_PRICING: Record<string, { offlineCost?: string; period?: strin
   israel: { offlineCost: '45~56', period: '최소 1~2개월' },
   uae: { offlineCost: '10~27', period: '최소 1~2개월' },
   turkey: { offlineCost: '36~49', period: '최소 1~2개월' },
-  morocco: { offlineCost: '36~46', period: '최소 1~2개월' },
+  morocco: { offlineCost: '36~46', period: ONE_OR_TWO_MONTHS },
   south_africa: { offlineCost: '95~107' }, // 웹 가이드 문서 자체가 없음
 
   // ── 아메리카 ──────────────────────────────────────────────
   usa: { offlineCost: '10~51', period: US_CANADA_PERIOD },
-  hawaii: { offlineCost: '36~63' }, // '추가 1~2개월' 언급만 있어 기본 기간 도출 불가
-  guam: { offlineCost: '45~64', period: '최소 5~6개월' },
+  hawaii: { offlineCost: '36~63', period: '3개월' },
+  guam: { offlineCost: '45~64', period: '6개월' },
   canada: { offlineCost: '36~46', period: US_CANADA_PERIOD },
   mexico: { offlineCost: '36~46', period: ONE_OR_TWO_MONTHS },
   brazil: { offlineCost: '36~46', period: ONE_OR_TWO_MONTHS },
@@ -61,12 +61,10 @@ export const DEST_PRICING: Record<string, { offlineCost?: string; period?: strin
   // ── 오세아니아 ────────────────────────────────────────────
   // 광견병 항체검사 후 180일 대기가 필수라 준비가 가장 길다.
   australia: { offlineCost: '107~142', period: '8개월' },
-  // 기간은 인증 6개월 하한만 보고 '최소 6개월'로 적혀 있었는데, 1차 접종이면 접종 6개월 +
-  //   채혈·허가·계류 예약이 뒤에 붙는다 → 7~8개월(2026-07-30 사용자 지정).
-  new_zealand: { offlineCost: '126~149', period: '최소 7~8개월' },
+  new_zealand: { offlineCost: '126~149', period: '7개월' },
 }
 // 기간 표기와 상세 가이드의 전제가 다른 곳은 검토 후 다시 노출한다.
-export const REVIEW_PERIOD = new Set(['taiwan', 'guam', 'turkey'])
+export const REVIEW_PERIOD = new Set(['taiwan', 'turkey'])
 
 // 앱 오프라인 올케어와 데모 검색이 같은 기간을 사용한다. 검역상 최단 출국일과는 다르다.
 export const CARE_PERIOD = {

@@ -135,7 +135,7 @@ for (const { slug } of COUNTRIES) {
 console.log('Demo preparation steps:', facts.filter(f => f.steps).length)
 for (const key of REVIEW_PERIOD) assert.equal(carePeriod(key, 'round'), undefined)
 for (const ko of ['태국', '베트남', '캄보디아', '몽골', '인도', '카자흐스탄', '우즈베키스탄', '러시아',
-  '멕시코', '브라질', '아르헨티나']) {
+  '멕시코', '브라질', '아르헨티나', '모로코']) {
   const { pricingKey } = findCountry(ko)!
   assert.equal(demoPeriod(pricingKey, 'one_way'), '1개월', ko)
   assert.equal(demoPeriod(pricingKey, 'round'), '2개월', ko)
@@ -143,9 +143,11 @@ for (const ko of ['태국', '베트남', '캄보디아', '몽골', '인도', '�
 for (const trip of ['one_way', 'round'] as const) {
   assert.equal(demoPeriod('malaysia', trip), '2개월')
   assert.equal(demoPeriod('ukraine', trip), '4개월')
+  assert.equal(demoPeriod(findCountry('하와이')!.pricingKey, trip), '3개월')
+  assert.equal(demoPeriod(findCountry('괌')!.pricingKey, trip), '6개월')
 }
 assert.equal(demoPeriod('indonesia', 'one_way'), '2개월')
-assert.equal(carePeriod('newzealand', 'round'), '최소 7~8개월')
+assert.equal(demoPeriod(findCountry('뉴질랜드')!.pricingKey, 'one_way'), '7개월')
 
 const minDays = facts.find(f => f.slug === 'japan')!.minDays
 assert.equal(minDays, 210)
