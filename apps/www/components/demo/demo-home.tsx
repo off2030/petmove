@@ -7,7 +7,7 @@
 // 푸터는 다른 시안과 같은 lab-chrome.
 // 화면에 '데모' 표시는 두지 않는다 — 공개 헤더의 운영자 전용 '데모' 메뉴로 들어오고,
 // 여기서 보이는 그대로가 앞으로 쓸 홈이어야 한다.
-import { useState, useEffect, useMemo, useRef } from 'react'
+import { useState, useEffect, useMemo, useRef, useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import { LabFooter } from '@/components/lab/lab-chrome'
 import { destinationLabel, destinationSearch, savedSearch } from '@/lib/demo-plan'
@@ -18,8 +18,27 @@ import { useToday } from '@/lib/lab-quick-answer'
 import { COUNTRIES, REVIEWS, CONTACT } from '@/lib/site-data'
 import type { Species } from '@/lib/lab-home-data'
 import { carePrice, demoPeriod, CLINIC } from '@/lib/demo-data'
+import { homeStats, koreaYear } from '@/lib/home-stats'
 
-const YEARS = new Date().getFullYear() - 2006
+// 정적 페이지를 재배포하지 않아도 새해에 열린 탭까지 한국 시각 기준으로 갱신한다.
+function subscribeYearChange(notify: () => void) {
+  let timer: number
+  function schedule() {
+    const newYear = Date.parse(`${koreaYear() + 1}-01-01T00:00:00+09:00`)
+    // 브라우저의 타이머 최대 지연 시간(약 24.8일)을 넘기지 않는다.
+    timer = window.setTimeout(() => {
+      notify()
+      schedule()
+    }, Math.min(newYear - Date.now(), 2_147_483_647))
+  }
+  schedule()
+  document.addEventListener('visibilitychange', notify)
+  return () => {
+    window.clearTimeout(timer)
+    document.removeEventListener('visibilitychange', notify)
+  }
+}
+
 const guideHref = (slug: string) => `/lab/demo/docs/${slug}-pet-travel-guide/`
 const estimatedPeriod = (period: string) => '약 ' + period.replace(/^(최소|약)\s*/, '')
 
@@ -134,7 +153,9 @@ function ScheduleAnswer({ schedule, pickDate }: {
   )
 }
 
-export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
+export function DemoHome({ facts, initialYear }: { facts: ReturnType<typeof demoFacts>; initialYear: number }) {
+  const year = useSyncExternalStore(subscribeYearChange, koreaYear, () => initialYear)
+  const { departures, experienceYears } = homeStats(year)
   const [query, setQuery] = useState('')
   const [species, setSpecies] = useState<Species>('dog')
   const [depart, setDepart] = useState('')
@@ -440,12 +461,10 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
         </div>
       </section>
 
-      {/* 숫자 줄 — 실제 숫자 세 개만. 숫자가 아닌 칸('수의사 · 직접 준비·감수')은 뺐다(같은 말은
-          아래 '운영 병원' 구역에 있다). 라벨에는 그 숫자가 무엇인지 근거를 붙인다. */}
       <div className="ltrust three">
         <div className="container">
-          <div><b>5,300+</b><span>누적 출국</span></div>
-          <div><b>{YEARS}년+</b><span>검역 경험</span></div>
+          <div><b>{departures}+</b><span>누적 출국(추정)</span></div>
+          <div><b>{experienceYears}년+</b><span>검역 경험</span></div>
           <div><b>{COUNTRIES.length}개국</b><span>나라별 준비 가이드</span></div>
         </div>
       </div>
@@ -493,7 +512,7 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
             <div className="dkick">{CLINIC.name}</div>
             <h2 id="clinic-title">접종부터 서류까지<br />수의사가 직접 챙겨요</h2>
             <p className="clinic-p">
-              <strong>반려동물 해외 출국 준비 21년</strong><br />
+              <strong>반려동물 해외 출국 준비 {experienceYears}년</strong><br />
               풍부한 경험을 갖춘 수의사가 함께해요.
             </p>
             <div className="clinic-bio">

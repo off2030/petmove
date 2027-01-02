@@ -1,4 +1,5 @@
 import { demoFacts } from '@/lib/demo-facts'
+import { koreaYear } from '@/lib/home-stats'
 import type { Metadata } from 'next'
 import { DemoHome } from '@/components/demo/demo-home'
 
@@ -11,5 +12,5 @@ export const metadata: Metadata = {
 }
 
 export default function DemoHomePage() {
-  return <DemoHome facts={demoFacts()} />
+  return <DemoHome facts={demoFacts()} initialYear={koreaYear()} />
 }
