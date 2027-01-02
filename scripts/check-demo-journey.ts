@@ -1,7 +1,6 @@
 import { demoFacts } from '../apps/www/lib/demo-facts'
 import { demoArticleHtml } from '../apps/www/lib/demo-article'
 import { readdirSync, readFileSync } from 'node:fs'
-import { carePeriod, REVIEW_PERIOD } from '../packages/screens/lib/service-pricing'
 import assert from 'node:assert/strict'
 import { COUNTRIES, REVIEWS } from '../apps/www/lib/site-data'
 import { APP_DESTINATIONS_KO } from '../packages/screens/lib/app-destinations'
@@ -133,7 +132,10 @@ for (const { slug } of COUNTRIES) {
   }
 }
 console.log('Demo preparation steps:', facts.filter(f => f.steps).length)
-for (const key of REVIEW_PERIOD) assert.equal(carePeriod(key, 'round'), undefined)
+for (const { ko, pricingKey, oneWayOnly } of facts) {
+  assert.ok(demoPeriod(pricingKey, 'one_way'), ko + ' 편도 준비기간')
+  if (!oneWayOnly) assert.ok(demoPeriod(pricingKey, 'round'), ko + ' 왕복 준비기간')
+}
 for (const ko of ['태국', '베트남', '캄보디아', '몽골', '인도', '카자흐스탄', '우즈베키스탄', '러시아',
   '멕시코', '브라질', '아르헨티나', '모로코']) {
   const { pricingKey } = findCountry(ko)!
@@ -145,9 +147,13 @@ for (const trip of ['one_way', 'round'] as const) {
   assert.equal(demoPeriod('ukraine', trip), '4개월')
   assert.equal(demoPeriod(findCountry('하와이')!.pricingKey, trip), '3개월')
   assert.equal(demoPeriod(findCountry('괌')!.pricingKey, trip), '6개월')
+  assert.equal(demoPeriod(findCountry('아랍에미리트')!.pricingKey, trip), '2개월')
+  assert.equal(demoPeriod(findCountry('튀르키예')!.pricingKey, trip), '4개월')
+  assert.equal(demoPeriod(findCountry('대만')!.pricingKey, trip), '7개월')
 }
 assert.equal(demoPeriod('indonesia', 'one_way'), '2개월')
 assert.equal(demoPeriod(findCountry('뉴질랜드')!.pricingKey, 'one_way'), '7개월')
+assert.equal(demoPeriod(findCountry('남아프리카공화국')!.pricingKey, 'one_way'), '2개월')
 
 const minDays = facts.find(f => f.slug === 'japan')!.minDays
 assert.equal(minDays, 210)

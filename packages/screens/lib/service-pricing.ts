@@ -25,7 +25,7 @@ export const DEST_PRICING: Record<string, { offlineCost?: string; period?: strin
 
   // ── 아시아 ────────────────────────────────────────────────
   // 수입 허가 신청(APHIA e-permit)을 로잔이 대행하게 되며 상·하한 +5만원(2026-08-03 사용자 지정).
-  taiwan: { offlineCost: '45~56', period: '최소 4~5개월' },
+  taiwan: { offlineCost: '45~56', period: '7개월' },
   // 기간은 www 홍콩 가이드 문장 그대로 — '홍콩 입국 준비는 최소 1.5~2개월 걸립니다'
   // (2026-07-26 확인. 구 주석 '문장 없음'은 사실이 아니었다).
   hongkong: { offlineCost: '21~27', period: '최소 1.5~2개월' },
@@ -44,10 +44,10 @@ export const DEST_PRICING: Record<string, { offlineCost?: string; period?: strin
   kazakhstan: { offlineCost: '36~49', period: ONE_OR_TWO_MONTHS },
   russia: { offlineCost: '15~49', period: ONE_OR_TWO_MONTHS },
   israel: { offlineCost: '45~56', period: '최소 1~2개월' },
-  uae: { offlineCost: '10~27', period: '최소 1~2개월' },
-  turkey: { offlineCost: '36~49', period: '최소 1~2개월' },
+  uae: { offlineCost: '10~27', period: '2개월' },
+  turkey: { offlineCost: '36~49', period: '4개월' },
   morocco: { offlineCost: '36~46', period: ONE_OR_TWO_MONTHS },
-  south_africa: { offlineCost: '95~107' }, // 웹 가이드 문서 자체가 없음
+  south_africa: { offlineCost: '95~107', period: '2개월' },
 
   // ── 아메리카 ──────────────────────────────────────────────
   usa: { offlineCost: '10~51', period: US_CANADA_PERIOD },
@@ -63,8 +63,6 @@ export const DEST_PRICING: Record<string, { offlineCost?: string; period?: strin
   australia: { offlineCost: '107~142', period: '8개월' },
   new_zealand: { offlineCost: '126~149', period: '7개월' },
 }
-// 기간 표기와 상세 가이드의 전제가 다른 곳은 검토 후 다시 노출한다.
-export const REVIEW_PERIOD = new Set(['taiwan', 'turkey'])
 
 // 앱 오프라인 올케어와 데모 검색이 같은 기간을 사용한다. 검역상 최단 출국일과는 다르다.
 export const CARE_PERIOD = {
@@ -81,9 +79,10 @@ export function destinationPeriod(key: string, trip: Trip) {
 }
 
 export function carePeriod(slug: string, trip: Trip) {
-  if (REVIEW_PERIOD.has(slug)) return undefined
   if (slug === 'thailand' || slug === 'philippines') return CARE_PERIOD[slug][trip]
   if (slug === 'japan' || slug === 'singapore') return CARE_PERIOD[slug]
   if (slug === 'eu' || slug === 'switzerland') return CARE_PERIOD.eu
-  return destinationPeriod(slug === 'newzealand' ? 'new_zealand' : slug, trip)
+  if (slug === 'newzealand') return destinationPeriod('new_zealand', trip)
+  if (slug === 'southafrica') return destinationPeriod('south_africa', trip)
+  return destinationPeriod(slug, trip)
 }

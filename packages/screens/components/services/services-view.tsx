@@ -1,6 +1,6 @@
 'use client'
 
-import { CARE_PERIOD, CARE_COST, DEST_PRICING, REVIEW_PERIOD, destinationPeriod } from '@petmove/screens/lib/service-pricing'
+import { CARE_PERIOD, CARE_COST, DEST_PRICING, destinationPeriod } from '@petmove/screens/lib/service-pricing'
 
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useRouter, useSearchParams } from '@petmove/screens/lib/nav'
@@ -786,7 +786,7 @@ function derivedDetail(kind: 'offline' | 'online', dest: string, trip: TripType)
   const destKey = profileKeyForDest(dest)
   if (!destKey) return null
   const offlineCost = DEST_PRICING[destKey]?.offlineCost
-  const period = process.env.NEXT_PUBLIC_PM_APP_BASE && REVIEW_PERIOD.has(destKey) ? undefined : destinationPeriod(destKey, trip)
+  const period = destinationPeriod(destKey, trip)
   // 나라 고유 절차 — 프로파일에서만 파생한다(지어내지 않는다). 현재 파생 가능한 선언은
   // importPermit(수입허가국: 대만 등) 하나 — 스위스 '수입 허가 신청'과 같은 기존 표현을 쓴다.
   // 표기 통일: 신청 대상은 '허가'라 **'수입 허가 신청'**(신청 결과물이 '허가증'). 2026-07-23.
