@@ -10,21 +10,25 @@ html:has(.pg-demo .destination-picker){scroll-behavior:auto}
   .danswer{max-width:none}
   .dans-info,.dans-steps{min-width:0}
   .danswer .verdict{line-height:1.55;word-break:keep-all}
-  .result-heading{container-type:inline-size}
-  .result-heading .ans-t{font-size:20px;line-height:1.4;word-break:keep-all}
-  .prep-period,.prep-duration{display:flex;align-items:center;gap:7px;font-size:14px;line-height:1.5;color:var(--ink2)}
-  .prep-period{margin-top:8px;flex-wrap:wrap;gap:4px 16px;font-variant-numeric:tabular-nums}
-  .prep-duration svg{color:var(--accent-ink);flex:none}
-  .prep-duration strong{font-size:19px;line-height:1.4;color:var(--accent-ink);letter-spacing:-.02em;word-break:keep-all}
-  .prep-countdown{padding-left:16px;border-left:1px solid var(--border);white-space:nowrap}
-  @media(max-width:540px){
-    .result-heading .ans-t{font-size:18px;gap:4px 6px}
-    .prep-duration strong{font-size:17px}
-    .prep-period{gap:4px 10px}
-    .prep-countdown{padding-left:10px;font-size:13px}
+  .result-heading{container-type:inline-size;display:flex;justify-content:space-between;align-items:baseline;gap:6px 8px;flex-wrap:wrap}
+  .result-heading .ans-t{flex:1 1 min-content;font-size:20px;line-height:1.4;white-space:nowrap}
+  .prep-period{margin-left:auto;text-align:right;color:var(--ink2);font-size:14px;line-height:1.5;font-variant-numeric:tabular-nums}
+  .prep-duration{white-space:nowrap}
+  .prep-duration b{font-size:16px;font-weight:600;color:var(--ink)}
+  .prep-duration strong{font-size:18px;color:var(--accent-ink);letter-spacing:-.02em}
+  .prep-countdown{display:block;font-size:13px}
+  @container (max-width:480px){
+    .result-heading .ans-t{font-size:17px;gap:4px 6px}
+    .prep-period,.prep-countdown{font-size:13px}
+    .prep-duration b{font-size:14px}
+    .prep-duration strong{font-size:16px}
   }
-  @container (max-width:300px){
-    .prep-countdown{flex-basis:100%;padding-left:25px;border:0}
+  @container (max-width:320px){
+    .result-heading .ans-t{font-size:16px}
+    .prep-period{font-size:12px}
+  }
+  @container (max-width:265px){
+    .prep-duration span:last-child{display:block}
   }
   .danswer .schedule b{font-size:16px;letter-spacing:-.015em}
   .danswer .schedule span{margin-top:5px;font-size:14px}

@@ -40,7 +40,6 @@ function subscribeYearChange(notify: () => void) {
 }
 
 const guideHref = (slug: string) => `/lab/demo/docs/${slug}-pet-travel-guide/`
-const estimatedPeriod = (period: string) => '약 ' + period.replace(/^(최소|약)\s*/, '')
 
 // 첫 장은 크게, 나머지 사진은 오른쪽 위부터 행 순서로 배치한다.
 const PETS = [
@@ -100,8 +99,7 @@ function ResultHeading({ country, species, oneWayOnly, minDays, period, left }: 
   left: number | null
 }) {
   // 안내용 범위와 검증된 최소 일수를 구분한다. 공유 비용표의 문구는 바꾸지 않는다.
-  const duration = minDays != null ? `최소 ${minDays}일`
-    : period ? estimatedPeriod(period) : '상담 후 안내'
+  const duration = minDays != null ? `${minDays}일` : period?.replace(/^(최소|약)\s*/, '')
   const countdown = left !== null && left >= 0 ? `출국까지 ${left}일` : null
   return (
     <div className="result-heading">
@@ -111,11 +109,9 @@ function ResultHeading({ country, species, oneWayOnly, minDays, period, left }: 
       </div>
       <div className="prep-period" role="status">
         <span className="prep-duration">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-            <rect x="3" y="5" width="18" height="16" rx="3" />
-            <path d="M7.5 3v4M16.5 3v4M3 10h18M8 14h2M14 14h2M8 17h2" />
-          </svg>
-          준비 기간 <strong>{duration}</strong>
+          <span>준비 기간</span>{' '}
+          {duration ? <b>{minDays != null ? '최소' : '약'} <strong>{duration}</strong></b> : <b>상담 후 안내</b>}
+          {minDays != null && minDays >= 30 && <span> (약 {Math.round(minDays / 30)}개월)</span>}
         </span>
         {countdown && <span className="prep-countdown">{countdown}</span>}
       </div>
