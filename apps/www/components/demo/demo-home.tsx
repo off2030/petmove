@@ -510,10 +510,15 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
                 </button>
               </div>
               <div id="clinic-info" hidden={!showClinic}>
-                <p>{CLINIC.address}<br />{CONTACT.hours} · <a href={`tel:${CONTACT.tel}`}>{CONTACT.tel}</a></p>
+                <p>
+                  {CLINIC.address}<br />
+                  검역 상담 시간　{CONTACT.consultationHours}<br />
+                  {CONTACT.consultationDaysOff} 상담 휴무<br />
+                  전화　<a href={`tel:${CONTACT.tel}`}>{CONTACT.tel}</a>
+                </p>
                 <div className="clinic-links">
                   <a href={CLINIC.mapHref} target="_blank" rel="noopener noreferrer">지도 보기 <i className="ti ti-chevron-right" aria-hidden="true" /></a>
-                  <Link href="/lab/demo/contact/">상담 방법 보기 <i className="ti ti-chevron-right" aria-hidden="true" /></Link>
+                  <a href={CONTACT.kakao} target="_blank" rel="noopener noreferrer">카카오톡 상담 <i className="ti ti-chevron-right" aria-hidden="true" /></a>
                 </div>
               </div>
             </div>
