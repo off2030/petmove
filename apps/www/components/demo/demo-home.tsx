@@ -498,8 +498,10 @@ export function DemoHome({ facts, initialYear }: { facts: ReturnType<typeof demo
             <a className="btn-main" href={CONTACT.kakao} target="_blank" rel="noopener noreferrer">
               <i className="ti ti-message-circle" aria-hidden="true" /> 카카오톡 상담하기
             </a>
-            <a href={`tel:${CONTACT.tel}`}><i className="ti ti-phone" aria-hidden="true" /> {CONTACT.tel}</a>
-            <span>{CONTACT.hours}</span>
+            <div>
+              <a href={`tel:${CONTACT.tel}`}><i className="ti ti-phone" aria-hidden="true" /> {CONTACT.tel}</a>
+              <span>{CONTACT.hours}</span>
+            </div>
           </div>
         </div>
       </section>
