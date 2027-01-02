@@ -135,7 +135,6 @@ function ScheduleAnswer({ schedule, pickDate }: {
 }
 
 export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
-  const [showClinic, setShowClinic] = useState(false)
   const [query, setQuery] = useState('')
   const [species, setSpecies] = useState<Species>('dog')
   const [depart, setDepart] = useState('')
@@ -505,21 +504,8 @@ export function DemoHome({ facts }: { facts: ReturnType<typeof demoFacts> }) {
                 현 펫무브 동물검역 컨설턴트
               </p>
               <div className="clinic-links">
-                <button type="button" aria-expanded={showClinic} aria-controls="clinic-info" onClick={() => setShowClinic(!showClinic)}>
-                  병원 위치 및 상담 안내 <i className={showClinic ? 'ti ti-chevron-up' : 'ti ti-chevron-right'} aria-hidden="true" />
-                </button>
-              </div>
-              <div id="clinic-info" hidden={!showClinic}>
-                <p>
-                  {CLINIC.address}<br />
-                  검역 상담 시간　{CONTACT.consultationHours}<br />
-                  {CONTACT.consultationDaysOff} 상담 휴무<br />
-                  전화　<a href={`tel:${CONTACT.tel}`}>{CONTACT.tel}</a>
-                </p>
-                <div className="clinic-links">
-                  <a href={CLINIC.mapHref} target="_blank" rel="noopener noreferrer">지도 보기 <i className="ti ti-chevron-right" aria-hidden="true" /></a>
-                  <a href={CONTACT.kakao} target="_blank" rel="noopener noreferrer">카카오톡 상담 <i className="ti ti-chevron-right" aria-hidden="true" /></a>
-                </div>
+                <a href={CLINIC.mapHref} target="_blank" rel="noopener noreferrer">병원 위치 보기 <i className="ti ti-chevron-right" aria-hidden="true" /></a>
+                <a href={CONTACT.kakao} target="_blank" rel="noopener noreferrer">카카오톡 상담 <i className="ti ti-chevron-right" aria-hidden="true" /></a>
               </div>
             </div>
           </div>

@@ -106,9 +106,9 @@ html:has(.pg-demo .destination-picker){scroll-behavior:auto}
   .clinic-bio strong{font-size:20px}
   .clinic-bio p{color:#37516a;font-size:14px;line-height:1.62;margin:9px 0}
   .clinic-links{display:flex;flex-wrap:wrap;gap:0 20px}
-  .clinic-links :is(a,button){display:inline-flex;align-items:center;gap:3px;background:none;padding:0;border:0;cursor:pointer;
+  .clinic-links a{display:inline-flex;align-items:center;gap:3px;
     min-height:36px;font-size:14px;font-weight:650;color:var(--accent-ink)}
-  .clinic-links :is(a,button):hover{text-decoration:underline;text-underline-offset:3px}
+  .clinic-links a:hover{text-decoration:underline;text-underline-offset:3px}
   .clinic-lobby{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:47% center;border-radius:16px}
   .stories{color:#142f45;background:#fff}
   .pet-collage{display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(3,minmax(0,1fr));gap:5px;aspect-ratio:10/9;
@@ -142,7 +142,7 @@ html:has(.pg-demo .destination-picker){scroll-behavior:auto}
     .stories .container{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(30px,5vw,64px);align-items:start}
     .stories .sec-head{grid-column:1/-1;min-height:38px;align-items:center}
     .pet-collage{aspect-ratio:4/3;gap:6px}
-    .clinic-bio p,.clinic-links :is(a,button){font-size:15px}
+    .clinic-bio p,.clinic-links a{font-size:15px}
     .clinic h2{font-size:24px}
     .consult .container{flex-direction:row;gap:32px}
     .consult h2{font-size:22px}

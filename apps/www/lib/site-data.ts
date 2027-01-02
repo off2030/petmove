@@ -396,16 +396,11 @@ export const REVIEWS = [
 ]
 
 // 연락처 (확정값 — HANDOFF 2026-07-04)
-// 카카오톡·전화 상담 시간은 병원 진료 시간과 다르다(2027-01-01 사용자 확인).
-const consultationHours = '월–토 10:00–18:00'
-const consultationDaysOff = '일요일·공휴일'
-
 export const CONTACT = {
   kakao: 'https://pf.kakao.com/_zDDxhj/chat',
   naverBooking: 'https://naver.me/GUwSYQ9h',
   tel: '02-872-7588',
   email: 'petmove@naver.com',
-  consultationHours,
-  consultationDaysOff,
-  hours: `${consultationHours} · ${consultationDaysOff} 휴무`,
+  // 카카오톡·전화 상담 시간은 병원 진료 시간과 다르다(2027-01-01 사용자 확인).
+  hours: '월–토 10:00–18:00 · 일요일·공휴일 휴무',
 }
