@@ -619,7 +619,7 @@ export const ONLINE_DETAIL: Record<string, DestDetail> = {
   싱가포르: onlineDetail({
     items: [],
     cost: CARE_COST.online,
-    period: '최소 4~6개월',
+    period: CARE_PERIOD.singapore,
   }),
   // 태국·필리핀 온라인 안심케어 — intro·단계·included 는 트립 무관 공통, 준비 기간만
   // 트립별로 다름(왕복은 귀국용 광견병 항체검사로 길어짐).

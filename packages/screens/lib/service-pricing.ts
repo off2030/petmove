@@ -72,7 +72,7 @@ export const REVIEW_PERIOD = new Set(['taiwan', 'guam', 'turkey'])
 // 앱 오프라인 올케어와 데모 검색이 같은 기간을 사용한다. 검역상 최단 출국일과는 다르다.
 export const CARE_PERIOD = {
   japan: '최소 6~7개월',
-  singapore: '최소 4~6개월',
+  singapore: '4개월',
   thailand: ONE_OR_TWO_MONTHS,
   philippines: { one_way: '최소 1~4주', round: '최소 2~6주' },
   eu: '최소 3~4개월',
