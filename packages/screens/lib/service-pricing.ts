@@ -19,7 +19,7 @@ export const CARE_COST = {
  */
 export const DEST_PRICING: Record<string, { offlineCost?: string; period?: string }> = {
   // 중국 — 광견병 2회(30일 간격 권고) + 항체검사. 항체검사 후 대기 기간이 없어 EU(3개월 대기)보다 짧다.
-  china: { offlineCost: '36~52', period: '1~2개월' },
+  china: { offlineCost: '36~52', period: '약 2개월' },
 
   // ── 아시아 ────────────────────────────────────────────────
   // 수입 허가 신청(APHIA e-permit)을 로잔이 대행하게 되며 상·하한 +5만원(2026-08-03 사용자 지정).
