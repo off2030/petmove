@@ -23,14 +23,14 @@ const YEARS = new Date().getFullYear() - 2006
 const guideHref = (slug: string) => `/lab/demo/docs/${slug}-pet-travel-guide/`
 const estimatedPeriod = (period: string) => '약 ' + period.replace(/^(최소|약)\s*/, '')
 
-// 펫무브 고객 사진만 쓴다. 첫 장이 크게 놓이고, 같은 아이의 사진 두 장은 떨어뜨려 둔다.
+// 첫 장은 크게, 나머지 사진은 오른쪽 위부터 행 순서로 배치한다.
 const PETS = [
   { photo: 'ringo', alt: '푸른 바다와 해안 절벽 앞에서 웃는 강아지', position: '66% center' },
+  { photo: 'yumi', alt: '분홍색 담요에 안긴 줄무늬 고양이', scale: 1.32, origin: '50% 28%' },
   { photo: 'gunyu', alt: '병원 창가에 앉아 있는 강아지', position: 'center 12%' },
-  { photo: 'jiman-city', alt: '해외 거리에 앉아 활짝 웃는 강아지', position: 'center 14%' },
   { photo: 'jiman-lake', alt: '산이 보이는 호수에서 배를 탄 강아지', position: 'center 38%' },
   { photo: 'bomi', alt: '잔디밭에서 눈을 감고 웃는 강아지', position: 'center 24%' },
-  { photo: 'poodle', alt: '혀를 내밀고 앉아 있는 회색 푸들', position: 'center 45%' },
+  { photo: 'dongja', alt: '하얀 턱과 가슴이 돋보이는 검은 고양이', scale: 1.44, origin: '65% 30%' },
 ]
 
 // 공개 홈과 공유하는 후기 원문에서 데모에 보여 줄 문장만 고른다.
@@ -53,9 +53,11 @@ function PetCollage() {
   return (
     <div className="pet-collage">
       {PETS.map(pet => (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img key={pet.photo} src={`/lab/demo/photos/${pet.photo}/`} alt={pet.alt} loading="lazy"
-          style={{ objectPosition: pet.position }} />
+        <div key={pet.photo}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`/lab/demo/photos/${pet.photo}/`} alt={pet.alt} loading="lazy"
+            style={{ objectPosition: pet.position, scale: pet.scale, transformOrigin: pet.origin }} />
+        </div>
       ))}
     </div>
   )
