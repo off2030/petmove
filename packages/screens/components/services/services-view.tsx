@@ -1,6 +1,7 @@
 'use client'
 
-import { CARE_PERIOD, CARE_COST, DEST_PRICING, destinationPeriod } from '@petmove/screens/lib/service-pricing'
+import { CARE_PERIOD, CARE_COST, destinationPeriod } from '@petmove/screens/lib/service-pricing'
+import { offlineCareCost, SERVICE_ADVANCE_NOTICE_DESTINATIONS } from '@petmove/screens/lib/offline-care-cost'
 
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useRouter, useSearchParams } from '@petmove/screens/lib/nav'
@@ -8,7 +9,6 @@ import {
   isOneWayOnlyDestination,
   destinationKoLabel,
   matchesDestinationKey,
-  ADVANCE_NOTICE_DESTINATIONS,
   DESTINATION_OVERRIDES,
   JOURNEY_STEP_CATALOG,
   getStepsForCase,
@@ -317,12 +317,11 @@ function offlineDetail(opts: {
    * 예: [{ label: '사전 신고', card: 'advance-notification' }].
    */
   procedureItems?: Array<{ label: string; card: string }>
-  /** 비용 범위(만원) — '50~60' 형태. 미정이면 생략 → '상담 후 안내'. */
-  cost?: string
   /** 준비 기간 — '최소 6~7개월' / '2~4주' 형태('정도 걸려요' 앞부분 그대로). 미정이면 생략. */
   period?: string
   reviews?: Review[]
 }): DestDetail {
+  const cost = offlineCareCost(opts.destKey, opts.trip ?? 'one_way')
   const o = DESTINATION_OVERRIDES[opts.destKey]
   const euFam = o?.archetype === 'eu-family'
   // 항체검사 포함 판정 — **여정에 항체 카드가 있는 목적지인지부터** 본다(2026-07-26).
@@ -417,8 +416,8 @@ function offlineDetail(opts: {
       },
       {
         q: '비용은 얼마인가요?',
-        a: opts.cost
-          ? `오프라인 올케어의 비용은 약 ${opts.cost}만원이에요. 정확한 비용은 상담 후 결정돼요.`
+        a: cost
+          ? `오프라인 올케어의 비용은 약 ${cost}만원이에요. 정확한 비용은 상담 후 결정돼요.`
           : '오프라인 올케어의 비용은 여행지와 준비 상황에 따라 달라져요. 정확한 비용은 상담 후 안내해 드려요.',
       },
       {
@@ -492,7 +491,6 @@ export const OFFLINE_DETAIL: Record<string, DestDetail> = {
       { label: '사전 신고', card: 'advance-notification' },
       { label: '일본 수출 검역 신청 · 예약', card: 'jp-export-quarantine' },
     ],
-    cost: CARE_COST.japan,
     period: CARE_PERIOD.japan,
     reviews: JAPAN_REVIEWS,
   }),
@@ -500,7 +498,6 @@ export const OFFLINE_DETAIL: Record<string, DestDetail> = {
   //   대행 목록에서 제외(사용자 확정 2026-07-25). 의료 절차 + 서류 준비만. 후기 없음(빈 배열).
   싱가포르: offlineDetail({
     destKey: 'singapore',
-    cost: CARE_COST.singapore,
     period: CARE_PERIOD.singapore,
   }),
   // 태국 편도(한국→태국) / 왕복(태국→한국 재입국) — 왕복은 귀국용 광견병 항체검사가
@@ -510,7 +507,6 @@ export const OFFLINE_DETAIL: Record<string, DestDetail> = {
     trip: 'one_way',
     introHighlight: '태국 수입 허가 신청',
     procedureItems: [{ label: '수입 허가 신청', card: 'import-permit' }],
-    cost: CARE_COST.thailand.one_way,
     period: CARE_PERIOD.thailand.one_way,
     reviews: THAILAND_REVIEWS,
   }),
@@ -519,7 +515,6 @@ export const OFFLINE_DETAIL: Record<string, DestDetail> = {
     trip: 'round',
     introHighlight: '태국 수입 허가 신청',
     procedureItems: [{ label: '수입 허가 신청', card: 'import-permit' }],
-    cost: CARE_COST.thailand.round,
     period: CARE_PERIOD.thailand.round,
     reviews: THAILAND_REVIEWS,
   }),
@@ -529,7 +524,6 @@ export const OFFLINE_DETAIL: Record<string, DestDetail> = {
     trip: 'one_way',
     introHighlight: '필리핀 수입 허가증(SPSIC) 신청',
     procedureItems: [{ label: '수입 허가증(SPSIC) 신청', card: 'import-permit' }],
-    cost: CARE_COST.philippines.one_way,
     period: CARE_PERIOD.philippines.one_way,
     reviews: PHILIPPINE_REVIEWS,
   }),
@@ -538,13 +532,12 @@ export const OFFLINE_DETAIL: Record<string, DestDetail> = {
     trip: 'round',
     introHighlight: '필리핀 수입 허가증(SPSIC) 신청',
     procedureItems: [{ label: '수입 허가증(SPSIC) 신청', card: 'import-permit' }],
-    cost: CARE_COST.philippines.round,
     period: CARE_PERIOD.philippines.round,
     reviews: PHILIPPINE_REVIEWS,
   }),
   // 유럽(EU 24개국) — EU Reg 576/2013 공통 절차라 한 벌로 공유(resolveDetail 가 'eu' 로 정규화).
   // 한국은 EU 비지정국이라 광견병 항체검사 필수. 일본과 달리 검역소 사전신고·수출검역 신청 절차는 없음.
-  eu: offlineDetail({ destKey: 'eu', cost: CARE_COST.eu, period: CARE_PERIOD.eu }),
+  eu: offlineDetail({ destKey: 'eu', period: CARE_PERIOD.eu }),
   // 촌충국 5개 — EU 공통 절차는 같지만 **촌충 치료(에키노코쿠스)가 하나 더** 있다. 'eu'
   //   블록을 그대로 쓰면 destKey 가 'eu' 라 그 나라 프로파일(internal_parasite)을 못 봐서
   //   맡기기 목록에서 촌충이 통째로 빠졌다(2026-07-28 사용자 지적). 비용·기간은 EU 공통과
@@ -560,7 +553,7 @@ export const OFFLINE_DETAIL: Record<string, DestDetail> = {
       ] as const
     ).map(([ko, key]) => [
       ko,
-      offlineDetail({ destKey: key, cost: CARE_COST.eu, period: CARE_PERIOD.eu }),
+      offlineDetail({ destKey: key, period: CARE_PERIOD.eu }),
     ]),
   ),
   // 스위스 — EU 공통 + FSVO 수입허가 신청 추가. 그 절차로 비용 상한 +10만원(46→56만).
@@ -568,7 +561,6 @@ export const OFFLINE_DETAIL: Record<string, DestDetail> = {
     destKey: 'switzerland',
     introHighlight: '수입 허가 신청',
     procedureItems: [{ label: '수입 허가 신청', card: 'import-permit' }],
-    cost: '36~56',
     period: CARE_PERIOD.eu,
   }),
   default: {
@@ -584,24 +576,14 @@ export const OFFLINE_DETAIL: Record<string, DestDetail> = {
   },
 }
 
-// 사전 통지 국가(아일랜드·몰타·노르웨이·키프로스) — EU 공통 + 입국국 사전 통지 추가.
-// 그 절차로 오프라인 올케어 비용 상한 +5만원(46→51만). intro·included·비용만 다르고 나머지는 eu 와 동일.
+// 사전 통지 대행 국가의 절차를 추가한다. 금액은 offlineCareCost에서 국가별 가격을 우선한다.
 // ⚠️ 예전엔 destKey:'eu' 한 벌을 네 나라가 공유했다. 사전 통지 카드 id 가 나라마다 달라
 //   (ie/mt/no/cy-advance-notice) 순서 정렬을 못 하므로, 나라별 키로 각각 만든다.
-// ⚠️ **로잔이 사전 통지를 대행하는 나라만** 이 루프를 탄다(2026-07-26 사용자 지정).
-//   ADVANCE_NOTICE_DESTINATIONS 를 그대로 돌리면 홍콩까지 들어와서, 대행하지 않는 '사전 통지'가
-//   맡기기 항목에 뜨는 건 물론 **EU 비용(36~51만)·기간(3~4개월)·EU 동물건강증명서(Annex III)
-//   안내가 홍콩 프로파일 값(21~27만·1.5~2개월)을 통째로 덮어쓰고** 있었다. 홍콩 사전 통지는
-//   화물 운송이라 동물 운송업체가 대신한다 — derivedDetail 로 떨어뜨린다.
-const SERVICE_ADVANCE_NOTICE_DESTINATIONS = ADVANCE_NOTICE_DESTINATIONS.filter(
-  (k) => k !== 'hongkong',
-)
 for (const k of SERVICE_ADVANCE_NOTICE_DESTINATIONS) {
   OFFLINE_DETAIL[destinationKoLabel(k)] = offlineDetail({
     destKey: k,
     introHighlight: '사전 통지',
     procedureItems: [{ label: '사전 통지', card: `${ADVANCE_NOTICE_CARD_ID[k] ?? ''}` }],
-    cost: '36~51',
     period: CARE_PERIOD.eu,
   })
 }
@@ -785,7 +767,6 @@ const EXTRA_PROCEDURE_ITEMS: Record<
 function derivedDetail(kind: 'offline' | 'online', dest: string, trip: TripType): DestDetail | null {
   const destKey = profileKeyForDest(dest)
   if (!destKey) return null
-  const offlineCost = DEST_PRICING[destKey]?.offlineCost
   const period = destinationPeriod(destKey, trip)
   // 나라 고유 절차 — 프로파일에서만 파생한다(지어내지 않는다). 현재 파생 가능한 선언은
   // importPermit(수입허가국: 대만 등) 하나 — 스위스 '수입 허가 신청'과 같은 기존 표현을 쓴다.
@@ -808,7 +789,6 @@ function derivedDetail(kind: 'offline' | 'online', dest: string, trip: TripType)
     return offlineDetail({
       destKey,
       trip,
-      cost: offlineCost,
       period,
       // 항목이 하나뿐이던 시절엔 '수입 허가 신청' 고정이었다 — 이제 항목 전부를 이어 붙인다
       // (허가국은 결과가 종전과 같고, 미국·하와이만 새 절차가 문장에 들어간다).

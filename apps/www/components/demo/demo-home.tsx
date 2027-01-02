@@ -17,7 +17,7 @@ import { DEMO_URL } from '@/lib/lab-links'
 import { useToday } from '@/lib/lab-quick-answer'
 import { COUNTRY_COUNT, REVIEWS, CONTACT } from '@/lib/site-data'
 import type { Species } from '@/lib/lab-home-data'
-import { carePrice, demoPeriod, CLINIC } from '@/lib/demo-data'
+import { demoPeriod, CLINIC } from '@/lib/demo-data'
 import { homeStats, koreaYear } from '@/lib/home-stats'
 
 // 정적 페이지를 재배포하지 않아도 새해에 열린 탭까지 한국 시각 기준으로 갱신한다.
@@ -192,7 +192,7 @@ export function DemoHome({ facts, initialYear }: { facts: ReturnType<typeof demo
   const estimateWarning = belowEstimate(schedule, period)
   const short = schedule.status === 'short' || estimateWarning
   const choice = fact && {slug: fact.slug, species, depart: changeDate ? '' : depart, trip: selectedTrip}
-  const price = fact?.showPrice ? carePrice(fact.pricingKey, selectedTrip) : undefined
+  const price = fact?.cost[selectedTrip]
 
   useEffect(() => {
     const selected = new URLSearchParams(location.search).get('country')
@@ -427,24 +427,10 @@ export function DemoHome({ facts, initialYear }: { facts: ReturnType<typeof demo
               </div>
 
               <div className="path-care">
-                <div className="path-t">{price ? '서비스별 예상 비용' : '출국 준비 상담'}</div>
-                {price && <dl className="price">
-                  <div>
-                    <dt>
-                      접종·검사부터 서류까지<small>오프라인 올케어</small>
-                    </dt>
-                    <dd>{price?.offline ? `약 ${price.offline}만원` : '상담 후 안내'}</dd>
-                  </div>
-                  <div>
-                    <dt>
-                      신고·신청과 서류 점검<small>온라인 안심케어</small>
-                    </dt>
-                    <dd>{price?.online ?? '상담 후 안내'}</dd>
-                  </div>
-                </dl>}
-                <p className="path-n">
-                  {price ? '정확한 비용은 상담 후 결정돼요' : '준비 방법과 비용을 상담해 보세요.'}
-                </p>
+                <dl className="price" aria-live="polite">
+                  <dt>예상 비용</dt>
+                  <dd>{price ? `${price}만원` : '상담 후 안내'}</dd>
+                </dl>
                 <a className="btn-main" href={CONTACT.kakao} target="_blank" rel="noopener">
                   <i className="ti ti-message-circle" aria-hidden="true" /> {short ? '카카오톡으로 출국 일정 상담하기' : '카카오톡으로 일정·비용 상담하기'}
                 </a>

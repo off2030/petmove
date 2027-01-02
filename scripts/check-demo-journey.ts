@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { COUNTRIES, REVIEWS } from '../apps/www/lib/site-data'
 import { APP_DESTINATIONS_KO } from '../packages/screens/lib/app-destinations'
 import { destinationLabel, destinationSearch, planParams, readPlan, type Plan } from '../apps/www/lib/demo-plan'
-import { carePrice, demoPeriod } from '../apps/www/lib/demo-data'
+import { demoPeriod } from '../apps/www/lib/demo-data'
 import { belowEstimate, demoSchedule, formatDay } from '../apps/www/lib/demo-schedule'
 import { guideSteps } from '../apps/www/lib/guide-steps'
 
@@ -79,8 +79,14 @@ assert.equal(findCountry('기내반입'), undefined)
 assert.equal(findCountry('인도네'), undefined)
 assert.deepEqual(destinationSuggestions('인도네'), ['indonesia'])
 assert.deepEqual(destinationSuggestions('JAP'), ['japan'])
-assert.equal(carePrice('thailand','one_way').offline,'20~32')
-assert.equal(carePrice('thailand','round').offline,'20~60')
+for (const ko of ['태국', '필리핀']) {
+  assert.deepEqual(findCountry(ko)?.cost, { one_way: '20~32', round: '20~60' })
+}
+assert.equal(findCountry('일본')?.cost.round, '50~60')
+assert.equal(findCountry('스위스')?.cost.round, '36~56')
+assert.equal(findCountry('포르투갈')?.cost.round, '36~51')
+assert.deepEqual(findCountry('이스라엘')?.cost, { one_way: '45~56', round: '45~56' })
+assert.equal(findCountry('홍콩')?.cost.one_way, '21~27')
 for (const q of ['유럽', '유럽연합', 'EU', 'Europe']) {
   const union = q === '유럽연합' || q === 'EU'
   const slugs = destinationSuggestions(q)
@@ -132,9 +138,15 @@ for (const { slug } of COUNTRIES) {
   }
 }
 console.log('Demo preparation steps:', facts.filter(f => f.steps).length)
-for (const { ko, pricingKey, oneWayOnly } of facts) {
-  assert.ok(demoPeriod(pricingKey, 'one_way'), ko + ' 편도 준비기간')
-  if (!oneWayOnly) assert.ok(demoPeriod(pricingKey, 'round'), ko + ' 왕복 준비기간')
+for (const { ko, pricingKey, oneWayOnly, cost } of facts) {
+  for (const trip of ['one_way', 'round'] as const) {
+    if (oneWayOnly && trip === 'round') continue
+    assert.ok(demoPeriod(pricingKey, trip), ko + ' ' + trip + ' 준비기간')
+    const range = cost[trip] ?? ''
+    assert.match(range, /^\d+~\d+$/, ko + ' ' + trip + ' 예상 비용')
+    const [low, high] = range.split('~').map(Number)
+    assert.ok(low > 0 && low <= high, ko + ' ' + trip + ' 비용 범위')
+  }
 }
 for (const ko of ['태국', '베트남', '캄보디아', '몽골', '인도', '카자흐스탄', '우즈베키스탄', '러시아',
   '멕시코', '브라질', '아르헨티나', '모로코']) {

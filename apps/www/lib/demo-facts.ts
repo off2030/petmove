@@ -1,6 +1,6 @@
 import { isAppDestination } from '@petmove/screens/lib/app-destinations'
-import { EU_COUNTRIES } from '@petmove/domain'
-import { QUICK_FACTS } from './lab-home-data'
+import { offlineCareCost } from '@petmove/screens/lib/offline-care-cost'
+import { EU_COUNTRIES, findDestinationKey } from '@petmove/domain'
 import { guideSteps, type GuideStep } from './guide-steps'
 import { COUNTRIES, countryGuideSlug } from './site-data'
 
@@ -23,7 +23,8 @@ export function demoFacts() {
   return COUNTRIES.filter(c => isAppDestination(c.ko)).map(country => {
     const { slug, ko } = country
     const guide = guideSteps(countryGuideSlug(country), '')
-    if (!guide) return null
+    const key = findDestinationKey(ko)
+    if (!guide || !key) return null
     // 앱이 EU 공통 비용표를 쓰는 국가도 여정과 가이드 주소는 해당 국가로 유지한다.
     const { pricingKey } = guide
     return {
@@ -31,7 +32,10 @@ export function demoFacts() {
       oneWayOnly: guide.oneWayOnly,
       minDays: guide.minDays,
       steps: { dog: preparation(guide.steps.dog, ko), cat: preparation(guide.steps.cat, ko) },
-      showPrice: QUICK_FACTS.some(f => f.slug === pricingKey),
+      cost: {
+        one_way: offlineCareCost(key, 'one_way'),
+        round: guide.oneWayOnly ? undefined : offlineCareCost(key, 'round'),
+      },
     }
   }).filter(fact => fact !== null)
 }
